@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - '.github/workflows/client-cdn.yml'
+      - 'scripts/crafting_catalog.py'
 permissions:
   contents: read
 jobs:

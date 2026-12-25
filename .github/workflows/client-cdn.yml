@@ -211,7 +211,7 @@ jobs:
           mkdir -p /tmp/decode-probe
           chmod 777 /tmp/decode-probe
           patch=$(python3 -c 'import json;print(json.load(open("/tmp/patch-sample/gate.json"))["patch"])')
-          docker run --rm --read-only --cap-drop ALL --security-opt no-new-privileges --user 65534:65534 --memory 2g --cpus 2 --pids-limit 64 --tmpfs /tmp:rw,noexec,nosuid,size=32m -v /tmp/toolkit-dependencies/node_modules:/audit/node_modules:ro -v /tmp/decode-probe:/output -w /audit node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e node --input-type=module -e 'import {exportTables} from "@poe2-toolkit/ggpk"; const opts={patch:process.argv[1],tablesDir:"/output/tables",cacheDir:"/output/cache",fetchTimeoutMs:15000}; console.log(await exportTables({...opts,tables:["Characters","PassiveSkills","Ascendancy","PassiveSkillVariants","AscendancyPassiveSkillOverrides","Stats"]})); const {writeFileSync}=await import("node:fs"); const report=[]; for(const name of ["SkillGems","SupportGems","GemEffects","GemTags","SupportGemFamily","SupportGemSocketedVisualIdentity","SkillGemInfo","ActiveSkills","IndexableSupportGems","IndexableSkillGems","BaseItemTypes","Mods","ItemVisualIdentity","ModFamilies","Tags","ItemClasses","GrantedEffects","GrantedEffectsPerLevel","SkillStatSets","SkillStatSetsPerLevel","ModFamily"]){try{await exportTables({...opts,tables:[name],tablesDir:"/output/optional/"+name});report.push({name,status:"EXPORTED"});}catch(e){report.push({name,status:String(e.message).includes("has no table")?"ABSENT_IN_PATCH":"ERROR",message:String(e.message)});}} writeFileSync("/output/optional-table-audit.json",JSON.stringify(report,null,2)); console.log("OPTIONAL_TABLE_REPORT",JSON.stringify(report));' "$patch"
+          docker run --rm --read-only --cap-drop ALL --security-opt no-new-privileges --user 65534:65534 --memory 2g --cpus 2 --pids-limit 64 --tmpfs /tmp:rw,noexec,nosuid,size=32m -v /tmp/toolkit-dependencies/node_modules:/audit/node_modules:ro -v /tmp/decode-probe:/output -w /audit node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e node --input-type=module -e 'import {exportTables} from "@poe2-toolkit/ggpk"; const opts={patch:process.argv[1],tablesDir:"/output/tables",cacheDir:"/output/cache",fetchTimeoutMs:15000}; console.log(await exportTables({...opts,tables:["Characters","PassiveSkills","Ascendancy","PassiveSkillVariants","AscendancyPassiveSkillOverrides","Stats"]})); const {writeFileSync}=await import("node:fs"); const report=[]; for(const name of ["SkillGems","SupportGems","GemEffects","GemTags","SupportGemFamily","SupportGemSocketedVisualIdentity","SkillGemInfo","ActiveSkills","IndexableSupportGems","IndexableSkillGems","BaseItemTypes","Mods","ItemVisualIdentity","ModFamilies","Tags","ItemClasses","GrantedEffects","GrantedEffectsPerLevel","SkillStatSets","SkillStatSetsPerLevel","ModFamily","GrantedEffectStatSets","GrantedEffectStatSetsPerLevel","Characters","Ascendancy"]){try{await exportTables({...opts,tables:[name],tablesDir:"/output/optional/"+name});report.push({name,status:"EXPORTED"});}catch(e){report.push({name,status:String(e.message).includes("has no table")?"ABSENT_IN_PATCH":"ERROR",message:String(e.message)});}} writeFileSync("/output/optional-table-audit.json",JSON.stringify(report,null,2)); console.log("OPTIONAL_TABLE_REPORT",JSON.stringify(report));' "$patch"
       - name: Validate decoded table
         run: |
           python3 - <<'PY'
@@ -1424,7 +1424,7 @@ jobs:
           def walk(obj,path=()):
               if isinstance(obj,dict):
                   names=[v for k,v in obj.items() if k.lower() in ('name','tablename','table') and isinstance(v,str)]
-                  if any(any(t in n.lower() for t in ('gem','skill','itemvisual','icon')) for n in names):
+                  if any(any(t in n.lower() for t in ('gem','skill','itemvisual','icon','statset','granted','character','ascendancy')) for n in names):
                       matches.append({'path':list(path),'schema':obj})
                   for k,v in obj.items(): walk(v,path+(k,))
               elif isinstance(obj,list):
@@ -1624,6 +1624,28 @@ jobs:
           (p/'skill-level-audit.json').write_text(json.dumps(report,indent=2))
           print('SKILL_LEVEL_AUDIT',json.dumps(report))
           PY
+      - name: Index class independent crafting families
+        run: |
+          python3 - <<'PY'
+          import sqlite3,json,pathlib
+          p=pathlib.Path('/tmp/decode-probe')
+          db=sqlite3.connect(p/'optional-catalog.sqlite')
+          db.execute('PRAGMA foreign_keys=ON')
+          db.execute('CREATE TABLE crafting_family_lookup(mod_row INTEGER REFERENCES crafting_mods(row_id),ordinal INTEGER,family_row INTEGER,family_id TEXT,status TEXT,PRIMARY KEY(mod_row,ordinal))')
+          db.execute('CREATE INDEX idx_crafting_family_id ON crafting_family_lookup(family_id)')
+          families={i:json.loads(raw).get('Id') for i,raw in db.execute("SELECT row_index,raw_json FROM source_rows WHERE table_name='ModFamily'")}
+          for i,raw in db.execute('SELECT row_id,families_json FROM crafting_mods'):
+              values=json.loads(raw)
+              if not isinstance(values,list):continue
+              for n,v in enumerate(values):
+                  name=families.get(v) if type(v) is int else None
+                  db.execute('INSERT INTO crafting_family_lookup VALUES(?,?,?,?,?)',(i,n,v if type(v) is int else None,name,'REFERENCE_CANDIDATE' if name else 'UNVERIFIED'))
+          db.commit()
+          report={'rows':db.execute('SELECT count(*) FROM crafting_family_lookup').fetchone()[0],'named':db.execute('SELECT count(*) FROM crafting_family_lookup WHERE family_id IS NOT NULL').fetchone()[0],'status':'UNVERIFIED','scope':'all classes; raw family names are not certified exclusion rules'}
+          assert not db.execute('PRAGMA foreign_key_check').fetchall()
+          (p/'crafting-family-audit.json').write_text(json.dumps(report,indent=2))
+          print('CRAFTING_FAMILY_AUDIT',json.dumps(report))
+          PY
       - name: Preserve optional catalog
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -1637,6 +1659,7 @@ jobs:
             /tmp/decode-probe/crafting-bridge-audit.json
             /tmp/decode-probe/crafting-reference-audit.json
             /tmp/decode-probe/skill-level-audit.json
+            /tmp/decode-probe/crafting-family-audit.json
           retention-days: 90
           if-no-files-found: error
       - name: Generate unified validation report

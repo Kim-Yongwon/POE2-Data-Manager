@@ -63,7 +63,7 @@
     }
   ],
   "support": "빠른 공격 1",
-  "support_modifier_value": null,
+  "support_modifier_value": 15,
   "tests": [
     {
       "skill": "검 베기",
@@ -76,7 +76,9 @@
       "with": {
         "dps": 4689.88,
         "aps": 3.01
-      }
+      },
+      "observed_dps_ratio": 1.1189586022441778,
+      "inferred_existing_increased_attack_speed_percent": 26.09428588619913
     },
     {
       "skill": "피 묻은 칼날",
@@ -89,7 +91,9 @@
       "with": {
         "dps": 833.41,
         "aps": 1.16
-      }
+      },
+      "observed_dps_ratio": 1.115377408993576,
+      "inferred_existing_increased_attack_speed_percent": 30.008119707690597
     }
   ],
   "sword_slash": {
@@ -117,12 +121,24 @@
       5.72,
       5.72
     ],
-    "main_armour_break": 143
+    "main_armour_break": 143,
+    "skill_base": {
+      "gem_level": 14,
+      "modifier_levels": 3,
+      "effective_level": 17,
+      "attack_speed_multiplier": 1.3,
+      "attack_damage_multiplier": 2.69,
+      "mana_cost": 0,
+      "alternating_weapons": true
+    }
   },
   "limitations": [
-    "support tooltip numerical value not supplied",
     "display rounding",
     "not independent full damage prediction",
-    "original images not archived"
-  ]
+    "original images not archived",
+    "inferred preexisting increased attack speed is not independently verified"
+  ],
+  "support_modifier_operator": "increased",
+  "support_tooltip_ko": "보조 대상 스킬의 공격 속도 15% 증가",
+  "support_dexterity_requirement": 5
 }

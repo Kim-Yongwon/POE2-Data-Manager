@@ -23,9 +23,14 @@
       "facts": [
         "Gain one additional weapon set",
         "Select one free weapon mastery per weapon set",
+        "20% reduced attribute requirements of weapons",
         "Six passive skill points become weapon set passive skill points"
       ],
-      "status": "observed_tooltip_not_measured"
+      "status": "observed_tooltip_not_measured",
+      "source_image": {
+        "file_name": "image(20261225-130837).webp",
+        "sha256": "228736dd0dea527b258c645feac4e1742822e3b20c6533533fbf78000a68dbce"
+      }
     },
     {
       "id": "determination",
@@ -59,6 +64,18 @@
       ],
       "status": "user_reported_direct_test",
       "note": "No screenshot or exact tested mastery supplied; patch equivalence remains unverified."
+    },
+    {
+      "id": "mastery-single-set-tooltip",
+      "kind": "tooltip",
+      "status": "observed_tooltip_not_measured",
+      "facts": [
+        "The tooltip for the Weapon Mastery named 파탄 says it can be allocated to only one weapon set."
+      ],
+      "source_image": {
+        "file_name": "image(20261225-141041).webp",
+        "sha256": "d80b0bb3ebb0fb7cb52e6fe72d7c9257c711d2bd968eed8cfd421799847fea6e"
+      }
     }
   ],
   "limitations": [

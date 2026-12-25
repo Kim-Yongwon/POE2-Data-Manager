@@ -6,6 +6,7 @@ on:
       - '.github/workflows/client-cdn.yml'
       - 'scripts/crafting_catalog.py'
       - 'scripts/league_context.py'
+      - 'data/evidence/in-game/*-weapon-set-rules.json'
 permissions:
   contents: read
 jobs:

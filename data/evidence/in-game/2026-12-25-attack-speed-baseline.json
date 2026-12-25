@@ -31,7 +31,8 @@
     "rage_delay": 4,
     "rage_loss_per_second": 5,
     "deflection": 218,
-    "movement_speed_percent": 23
+    "movement_speed_percent": 23,
+    "league": "Conquerors of Wraeclast"
   },
   "weapons": [
     {
@@ -42,7 +43,8 @@
       ],
       "aps": 1.54,
       "crit": 7,
-      "accuracy": 276
+      "accuracy": 276,
+      "local_attack_speed_increased_percent": 10
     },
     {
       "name": "혼백 가시등",
@@ -59,7 +61,8 @@
         17
       ],
       "aps": 1.65,
-      "crit": 5
+      "crit": 5,
+      "local_attack_speed_increased_percent": 10
     }
   ],
   "support": "빠른 공격 1",
@@ -71,11 +74,13 @@
       "average_hit": 1558.1,
       "without": {
         "dps": 4191.29,
-        "aps": 2.69
+        "aps": 2.69,
+        "attack_time_seconds": 0.37
       },
       "with": {
         "dps": 4689.88,
-        "aps": 3.01
+        "aps": 3.01,
+        "attack_time_seconds": 0.33
       },
       "observed_dps_ratio": 1.1189586022441778,
       "inferred_existing_increased_attack_speed_percent": 26.09428588619913
@@ -86,11 +91,13 @@
       "average_hit": 718.46,
       "without": {
         "dps": 747.2,
-        "aps": 1.04
+        "aps": 1.04,
+        "attack_time_seconds": 0.96
       },
       "with": {
         "dps": 833.41,
-        "aps": 1.16
+        "aps": 1.16,
+        "attack_time_seconds": 0.86
       },
       "observed_dps_ratio": 1.115377408993576,
       "inferred_existing_increased_attack_speed_percent": 30.008119707690597
@@ -135,10 +142,48 @@
   "limitations": [
     "display rounding",
     "not independent full damage prediction",
-    "original images not archived",
+    "Original images are kept in the user library. This record stores their filenames and SHA-256 digests.",
     "inferred preexisting increased attack speed is not independently verified"
   ],
   "support_modifier_operator": "increased",
   "support_tooltip_ko": "보조 대상 스킬의 공격 속도 15% 증가",
-  "support_dexterity_requirement": 5
+  "support_dexterity_requirement": 5,
+  "source_images": {
+    "character_and_league": {
+      "file_name": "image(20261225-143927).webp",
+      "sha256": "0a83e6aabfc11ca987a2525db64d01bda18daae337fbafa1e2b49d9b3752a4ae"
+    },
+    "main_weapon": {
+      "file_name": "image(20261225-143144).webp",
+      "sha256": "b2d857d89c7640d61c3c32c6606456c5b0318cd14d11bb799cee02c4d6806ecf"
+    },
+    "off_weapon": {
+      "file_name": "image(20261225-143209).webp",
+      "sha256": "8bb142cd2055e001f66a890abe253c8f69d1066dad14a04243f64509f4b2ce55"
+    },
+    "sword_slash_skill": {
+      "file_name": "image(20261225-144346).webp",
+      "sha256": "146e11bf3420822aeffd6378484d60e7d2f66fa98d9017cc1cf41ba2742dcd10"
+    },
+    "faster_attacks_support": {
+      "file_name": "image(20261225-151813).webp",
+      "sha256": "31e543951566b701da1964efa02f8da52d5d7cfcf9030136426f261c3161b839"
+    },
+    "sword_slash_without_support": {
+      "file_name": "image(20261225-143434).webp",
+      "sha256": "82f232049b740dcef11951d9eed1a44af0cdc84dfb318d23028a8873a3ff5699"
+    },
+    "sword_slash_with_support": {
+      "file_name": "image(20261225-143417).webp",
+      "sha256": "ba8e6849cf016f7f0b5258ddf08d74dbffbcfa49c118c1299e1c05d587b0cbcc"
+    },
+    "bloodied_blade_without_support": {
+      "file_name": "image(20261225-143544).webp",
+      "sha256": "da52459e6ac49f2f92a9c1c1619f3284fbe9240897a39cc10edf66f236e591cb"
+    },
+    "bloodied_blade_with_support": {
+      "file_name": "image(20261225-143520).webp",
+      "sha256": "108d682d88af17631e1dc5eae6e898dc5a09543146a5793778f74dfe579eae87"
+    }
+  }
 }

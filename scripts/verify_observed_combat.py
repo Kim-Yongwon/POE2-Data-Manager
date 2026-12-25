@@ -1,14 +1,29 @@
 """Check observed tooltip arithmetic, not a full build prediction."""
 import json
-from decimal import Decimal as D
+from decimal import Decimal as D, ROUND_HALF_UP
 from pathlib import Path
 
+from pob_speed_candidate import alternating_rate, speed
 
+HISTORICAL_INCREASED_SOURCES = {"start_small": 9, "dual_wield_small": 9, "dual_wield_notable": 8, "brine_notable": 4}
+
+
+def displayed_interval(value):
+    """Bound nearest rounding using the digits visible in the tooltip."""
+    value = D(value)
+    half_unit = D(5).scaleb(value.as_tuple().exponent - 1)
+    return value - half_unit, value + half_unit
+
+
+def implied_aps_interval(dps, hit):
+    dps_min, dps_max = displayed_interval(dps)
+    hit_min, hit_max = displayed_interval(hit)
+    return dps_min / hit_max, dps_max / hit_min
 
 def check_speed_hypothesis(data):
     # Alternating attacks: average the time spent on each hand, not APS.
     a,b=(w["aps"] for w in data["weapons"])
-    base=2/(1/a+1/b)
+    base=alternating_rate(a, b)
     skill=data["sword_slash"]["skill_base"]["attack_speed_multiplier"]
     # 26% is a rounded calibration hypothesis, NOT an independently sourced modifier.
     calibrated=D("0.26")
@@ -20,26 +35,28 @@ def check_speed_hypothesis(data):
         rows.append({"state":state,"predicted_aps":str(predicted),"observed_implied_aps":str(observed),"relative_error":str((predicted/observed-1)*100)})
     # A mismatch is a diagnostic, not a reason to silently fit another coefficient.
     assert abs(base-D("1.5931"))<D("0.001")
-    assert base==2/(1/b+1/a)
-    assert 2/(1/a+1/a)==a
+    assert base == alternating_rate(b, a)
+    assert alternating_rate(a, a) == a
     return {"status":"UNVERIFIED_HYPOTHESIS","base_aps":str(base),"skill_multiplier":str(skill),"calibrated_increased":str(calibrated),"comparisons":rows}
 
 def audit_speed_sources(data):
     # Item tooltip APS already incorporates local weapon attack speed.
-    local_weapon_increased = [D("0.10"), D("0.10")]
+    local_weapon_increased = []
+    for weapon in data["weapons"]:
+        percent = weapon.get("local_attack_speed_increased_percent")
+        local_weapon_increased.append(str(D(percent) / 100) if percent is not None else None)
     support_increased = D(data["support_modifier_value"])/100
     a,b = (w["aps"] for w in data["weapons"])
-    base = 2/(1/a+1/b)
+    base = alternating_rate(a, b)
     skill = data["sword_slash"]["skill_base"]["attack_speed_multiplier"]
     t = data["tests"][0]
     observed = {s:t[s]["dps"]/t["average_hit"] for s in ("without","with")}
     # Difference isolates the coefficient of the additive support, conditional on unchanged state.
     inferred_coefficient = (observed["with"]-observed["without"])/support_increased
     theoretical_coefficient = base*skill
-    assert local_weapon_increased == [D("0.10"),D("0.10")]
     assert support_increased == D("0.15")
     return {"status":"PARTIAL_SOURCE_INVENTORY",
-            "local_weapon_increased_already_in_display_aps":[str(x) for x in local_weapon_increased],
+            "local_weapon_increased_already_in_display_aps":local_weapon_increased,
             "skill_base_multiplier":str(skill),
             "support_increased":str(support_increased),
             "unresolved_sources":["allocated passive modifiers","other support modifiers","stance and conditional effects","dual wield attack speed rule"],
@@ -49,41 +66,73 @@ def audit_speed_sources(data):
             "independent_prediction_certified":False}
 
 def passive_speed_review(data):
-    # Historical allocation record, not a certified current snapshot.
-    sources={"start_small":9,"dual_wield_small":9,"dual_wield_notable":8,"brine_notable":4}
-    inc=D(sum(sources.values()))/100
-    a,b=(w["aps"] for w in data["weapons"])
-    skill=data["sword_slash"]["skill_base"]["attack_speed_multiplier"]
-    t=data["tests"][0]
-    rows=[]
-    for state,extra in (("without",D(0)),("with",D(data["support_modifier_value"])/100)):
-        def calc(x,y): return 2/(1/x+1/y)*skill*(1+inc+extra)
-        pred=calc(a,b)
-        observed=t[state]["dps"]/t["average_hit"]
-        low=calc(a-D(".005"),b-D(".005"))
-        high=calc(a+D(".005"),b+D(".005"))
-        rows.append({"state":state,"predicted_aps":str(pred),"observed_aps":str(observed),"error_percent":str((pred/observed-1)*100),"weapon_rounding_interval":[str(low),str(high)],"within_interval":low<=observed<=high})
-    return {"status":"PARTIAL_HISTORICAL_ALLOCATION","source":"POE2_메디포토_패시브.md 2026-12-23","sources_percent":sources,"excluded_conditional_percent":[8,20],"latest_change":"독을 바른 무기 allocated; effect and intervening nodes not verified","comparisons":rows,"certified":False}
+    skill = data["sword_slash"]["skill_base"]
+    assert skill["alternating_weapons"], "The candidate comparison requires alternating weapons"
+    gem_percent = (skill["attack_speed_multiplier"] - 1) * 100
+    historical_increased = sum(HISTORICAL_INCREASED_SOURCES.values())
+    weapon_rates = [w["aps"] for w in data["weapons"]]
+    lower_rates, upper_rates = zip(*(displayed_interval(rate) for rate in weapon_rates))
+    test = data["tests"][0]
+
+    def combined_rate(rates, increased):
+        main, off = (speed(rate, gem_percent=gem_percent, increased=increased)["speed"] for rate in rates)
+        return alternating_rate(main, off)
+
+    comparisons = []
+    for state, extra in (("without", 0), ("with", data["support_modifier_value"])):
+        increased = historical_increased + extra
+        predicted = combined_rate(weapon_rates, increased)
+        low = combined_rate(lower_rates, increased)
+        high = combined_rate(upper_rates, increased)
+        observed = test[state]["aps"]
+        observed_low, observed_high = displayed_interval(observed)
+        comparisons.append({
+            "state": state,
+            "predicted_aps": str(predicted),
+            "observed_aps": str(observed),
+            "error_percent": str((predicted / observed - 1) * 100),
+            "weapon_rounding_interval": [str(low), str(high)],
+            "observed_rounding_interval": [str(observed_low), str(observed_high)],
+            "within_interval": low <= observed <= high,
+            "intervals_overlap": max(low, observed_low) <= min(high, observed_high),
+        })
+    return {
+        "status": "PARTIAL_HISTORICAL_ALLOCATION",
+        "model": "POB_WEAPON_ATTACK_SPEED_CANDIDATE",
+        "source": "POE2_메디포토_패시브.md 2026-12-23",
+        "sources_percent": HISTORICAL_INCREASED_SOURCES,
+        "excluded_conditional_percent": [8, 20],
+        "latest_change": "독을 바른 무기 allocated; effect and intervening nodes not verified",
+        "comparisons": comparisons,
+        "certified": False,
+    }
 
 def joint_speed_review(data):
-    """Test whether one shared coefficient can reproduce both observations."""
-    t=data["tests"][0]
-    inc=D(".30")
-    support=D(data["support_modifier_value"])/100
-    # DPS and average hit displayed to two decimals; allow half-unit rounding.
-    intervals={}
-    for state,extra in (("without",D(0)),("with",support)):
-        d=t[state]["dps"]; h=t["average_hit"]
-        factor=1+inc+extra
-        intervals[state]=((d-D(".005"))/(h+D(".005"))/factor,
-                          (d+D(".005"))/(h-D(".005"))/factor)
-    lo=max(x[0] for x in intervals.values())
-    hi=min(x[1] for x in intervals.values())
-    return {"status":"COMPATIBLE" if lo<=hi else "INCOMPATIBLE",
-            "assumed_historical_increased":str(inc),
-            "coefficient_intervals":{k:[str(v) for v in x] for k,x in intervals.items()},
-            "intersection":[str(lo),str(hi)],
-            "scope":"same coefficient, additive support, unchanged average hit; not certified current allocation"}
+    """Test one shared coefficient against the displayed APS in both states."""
+    test = data["tests"][0]
+    inc = D(sum(HISTORICAL_INCREASED_SOURCES.values())) / 100
+    support = D(data["support_modifier_value"]) / 100
+    intervals = {}
+    for state, extra in (("without", D(0)), ("with", support)):
+        factor = 1 + inc + extra
+        aps_min, aps_max = displayed_interval(test[state]["aps"])
+        intervals[state] = aps_min / factor, aps_max / factor
+
+    lower_rates, upper_rates = zip(*(displayed_interval(w["aps"]) for w in data["weapons"]))
+    multiplier = data["sword_slash"]["skill_base"]["attack_speed_multiplier"]
+    weapon_min = alternating_rate(*lower_rates) * multiplier
+    weapon_max = alternating_rate(*upper_rates) * multiplier
+    lo = max(weapon_min, *(bounds[0] for bounds in intervals.values()))
+    hi = min(weapon_max, *(bounds[1] for bounds in intervals.values()))
+    return {
+        "status": "COMPATIBLE" if lo <= hi else "INCOMPATIBLE",
+        "assumed_historical_increased": str(inc),
+        "coefficient_intervals": {state: [str(lo), str(hi)] for state, (lo, hi) in intervals.items()},
+        "weapon_coefficient_interval": [str(weapon_min), str(weapon_max)],
+        "intersection": [str(lo), str(hi)],
+        "scope": "nearest rounding of displayed skill and weapon APS, one coefficient, additive support",
+        "certified": False,
+    }
 
 def check_support_scope(data):
     # Each test is a separate skill-local support attachment scenario.
@@ -105,13 +154,27 @@ def check():
     assert data["support_modifier_value"]==15
     results=[]
     for t in data["tests"]:
+        attack_time_observations = 0
+        displayed_dps_matches = {}
         for state in ("without","with"):
             v=t[state]
-            implied=v["dps"]/t["average_hit"]
-            assert abs(implied-v["aps"])<=D("0.0051"), (t["skill"],state,implied)
+            intervals = [implied_aps_interval(v["dps"], t["average_hit"]), displayed_interval(v["aps"])]
+            if "attack_time_seconds" in v:
+                time_min, time_max = displayed_interval(v["attack_time_seconds"])
+                intervals.append((1 / time_max, 1 / time_min))
+                attack_time_observations += 1
+            assert max(lo for lo, _ in intervals) <= min(hi for _, hi in intervals), (t["skill"], state, intervals)
+            reconstructed_dps = (v["aps"] * t["average_hit"]).quantize(D("0.01"), rounding=ROUND_HALF_UP)
+            displayed_dps_matches[state] = reconstructed_dps == v["dps"]
         ratio=t["with"]["dps"]/t["without"]["dps"]
         assert 1<ratio<D("1.15")
-        results.append({"skill":t["skill"],"dps_ratio":str(ratio),"display_aps_consistent":True})
+        results.append({
+            "skill": t["skill"],
+            "dps_ratio": str(ratio),
+            "display_aps_consistent": True,
+            "attack_time_observations": attack_time_observations,
+            "dps_reproduced_from_displayed_aps_and_hit": displayed_dps_matches,
+        })
     expected=(D(1146)*(1+D("0.0875")*D("1.15"))+D("1730.5")*(1+D("0.0625")*D("1.15")))/2
     assert abs(expected-data["tests"][0]["average_hit"])<=D("0.01")
     c=data["character"]

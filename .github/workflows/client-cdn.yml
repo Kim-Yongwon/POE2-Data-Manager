@@ -310,3 +310,43 @@ jobs:
             /tmp/decode-probe/graph-comparison.json
             /tmp/decode-probe/classified-passives.sqlite
           retention-days: 90
+      - name: Audit names and character start references
+        run: |
+          python3 - <<'PY'
+          import sqlite3,json,pathlib,collections,re,unicodedata
+          p=pathlib.Path('/tmp/decode-probe')
+          db=sqlite3.connect(p/'classified-passives.sqlite')
+          def norm(s):
+              return ' '.join(unicodedata.normalize('NFKC',s).casefold().split()) if isinstance(s,str) else ''
+          counts=collections.Counter()
+          mismatches=[]
+          by_index={}
+          by_id={}
+          for k,r,g in db.execute('SELECT id,raw_json,graph_json FROM passives'):
+              r=json.loads(r)
+              by_index[r['_index']]=k
+              by_id[k]=r
+              if g is None: continue
+              g=json.loads(g)
+              a,b=r.get('Name'),g.get('name')
+              if not norm(a) or not norm(b): counts['missing_name']+=1
+              elif norm(a)==norm(b): counts['normalized_match']+=1
+              else:
+                  counts['different_name']+=1
+                  mismatches.append({'id':k,'cdn':a,'graph':b})
+          starts=[]
+          for r in json.loads((p/'tables/Characters.json').read_text()):
+              v=r.get('StartingPassive')
+              starts.append({'character':r.get('Name'),'raw_reference':v,'row_index_candidate':by_index.get(v) if type(v) is int else None,'graph_id_candidate':v if type(v) is int and v in by_id else None})
+          report={'name_counts':dict(counts),'name_differences':mismatches,'character_start_candidates':starts,'scope':'name comparison and reference candidates only; allocation rules not established'}
+          (p/'semantic-audit.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          print(json.dumps({**report,'name_differences':mismatches[:20]},ensure_ascii=False,indent=2))
+          db.close()
+          PY
+      - name: Preserve semantic audit
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: passive-semantic-audit
+          path: /tmp/decode-probe/semantic-audit.json
+          retention-days: 90
+          if-no-files-found: error

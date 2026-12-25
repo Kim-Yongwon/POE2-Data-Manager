@@ -579,9 +579,9 @@ jobs:
               unit='percent_name_hint' if '%' in sid else 'unknown'
               operator='additive_name_hint' if sid.endswith('_+%') else 'unknown'
               db.execute('INSERT INTO effect_interpretation VALUES(?,?,?,?,?)',(k,slot,sign,unit,operator))
-              counts[sign]+=1
-              counts[unit]+=1
-              counts[operator]+=1
+              counts['sign:'+sign]+=1
+              counts['unit:'+unit]+=1
+              counts['operator:'+operator]+=1
           def pairs(k):
               return dict(db.execute('SELECT s.stat_id,l.raw_value FROM passive_stat_links l JOIN stat_definitions s ON s.row_index=l.stat_row WHERE l.passive_id=?',(k,)))
           assert pairs(71)['physical_damage_+%']==8
@@ -916,5 +916,47 @@ jobs:
         with:
           name: multi-target-audit
           path: /tmp/decode-probe/multi-target-audit.json
+          retention-days: 90
+          if-no-files-found: error
+      - name: Generate unified validation report
+        if: always()
+        env:
+          STEPS_JSON: ${{ toJSON(steps) }}
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          python3 - <<'PY'
+          import os,json,pathlib,hashlib,sqlite3
+          p=pathlib.Path('/tmp/decode-probe')
+          out=pathlib.Path('/tmp/validation-report')
+          out.mkdir(exist_ok=True)
+          report={'schema_version':1,'commit':os.environ['GITHUB_SHA'],'run_id':os.environ['GITHUB_RUN_ID'],'attempt':os.environ['GITHUB_RUN_ATTEMPT'],'status_before_reporting':os.environ['JOB_STATUS'],'audits':{},'errors':[]}
+          for f in sorted(p.glob('*audit.json')):
+              try:
+                  raw=f.read_bytes()
+                  report['audits'][f.name]={'sha256':hashlib.sha256(raw).hexdigest(),'data':json.loads(raw)}
+              except Exception as e:
+                  report['errors'].append({'file':f.name,'type':type(e).__name__})
+          dbpath=p/'classified-passives.sqlite'
+          if dbpath.exists():
+              try:
+                  with sqlite3.connect(dbpath.as_uri()+'?mode=ro',uri=True) as db:
+                      report['database']={'integrity':db.execute('PRAGMA integrity_check').fetchone()[0],'foreign_key_errors':len(db.execute('PRAGMA foreign_key_check').fetchall()),'passives':db.execute('SELECT count(*) FROM passives').fetchone()[0]}
+              except Exception as e:
+                  report['errors'].append({'file':dbpath.name,'type':type(e).__name__})
+          (out/'validation.json').write_text(json.dumps(report,indent=2,ensure_ascii=False))
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as s:
+              s.write('# Validation report\n\n')
+              s.write('Status before reporting: '+report['status_before_reporting']+'\n\n')
+              s.write('Commit: '+report['commit']+'\n\n')
+              s.write('Audit files: '+str(len(report['audits']))+'; report errors: '+str(len(report['errors']))+'\n')
+          print('VALIDATION_REPORT',json.dumps({k:v for k,v in report.items() if k!='audits'},ensure_ascii=False))
+          if report['errors']: raise SystemExit(1)
+          PY
+      - name: Preserve unified validation report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: unified-validation-report
+          path: /tmp/validation-report/validation.json
           retention-days: 90
           if-no-files-found: error

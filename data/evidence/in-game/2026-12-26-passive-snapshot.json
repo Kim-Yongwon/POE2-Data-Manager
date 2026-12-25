@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "observed_date": "2026-12-26",
+  "display_version": "1.0.1",
+  "source": "user supplied two overlapping passive tree screenshots",
+  "images": [
+    {
+      "library_path": "/POE2_패시브_20261226_상단.webp",
+      "sha256": "59de01a21e1ad60b8ea98fbbd52444e3babb3172afa09c49e73b3efa94b6ecf1"
+    },
+    {
+      "library_path": "/POE2_패시브_20261226_하단.webp",
+      "sha256": "22030c678e64c3ac1d3b023ce2144ae810ac0829cb39092fe26d4f5382778862"
+    }
+  ],
+  "observed": {
+    "unspent_general": 6,
+    "weapon_set_display": [
+      "26(26)",
+      "26(26)",
+      "26(26)"
+    ],
+    "unspent_ascendancy": 0,
+    "ascendancy_set_display": [
+      "0(1)",
+      "1(1)",
+      "1(1)"
+    ],
+    "life": 1546,
+    "ward": 283,
+    "energy_shield": 0,
+    "mana": 338,
+    "spirit_available": 43,
+    "spirit_total": 133
+  },
+  "allocation_mapping_status": "PENDING",
+  "allocated_node_ids": null,
+  "limitations": [
+    "screenshots stored in user library, not Git repository",
+    "node IDs and attribute choices not yet mapped",
+    "display version from earlier user report"
+  ]
+}

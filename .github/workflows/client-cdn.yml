@@ -5,6 +5,8 @@ on:
     paths:
       - '.github/workflows/client-cdn.yml'
       - 'scripts/crafting_catalog.py'
+      - 'scripts/audit_skill_references.py'
+      - 'data/evidence/in-game/2026-12-25-skill-reference-cases.json'
       - 'scripts/league_context.py'
       - 'data/evidence/in-game/*-weapon-set-rules.json'
 permissions:
@@ -2014,6 +2016,8 @@ jobs:
           (p/'reverse-active-effect-audit.json').write_text(json.dumps(result,indent=2))
           print('REVERSE_ACTIVE_EFFECT',json.dumps(result))
           PY
+      - name: Audit skill coverage and compare observed item grants
+        run: python3 scripts/audit_skill_references.py /tmp/decode-probe data/evidence/in-game/2026-12-25-skill-reference-cases.json
       - name: Preserve optional catalog
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -2042,6 +2046,7 @@ jobs:
             /tmp/decode-probe/buff-interaction-schema.json
             /tmp/decode-probe/interaction-reference-audit.json
             /tmp/decode-probe/reverse-active-effect-audit.json
+            /tmp/decode-probe/skill-reference-coverage-audit.json
           retention-days: 90
           if-no-files-found: error
       - name: Generate unified validation report

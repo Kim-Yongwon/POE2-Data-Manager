@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "observed_date": "2026-12-25",
+  "loadout_snapshot": "data/evidence/in-game/2026-12-25-loadout.json",
+  "skills": [
+    {
+      "observed_name": "검 베기",
+      "active_skill_id": "player_melee_sword_sword",
+      "effect_id": "MeleeSwordSwordPlayer",
+      "effective_level": 17,
+      "observed_base_attack_speed_percent": 130,
+      "context": "한손 검 쌍수"
+    },
+    {
+      "observed_name": "피 묻은 칼날",
+      "active_skill_id": "channelled_bloodied_blade",
+      "effect_id": "ChannelledBloodiedBladePlayer",
+      "effective_level": 15,
+      "context": "타격 탭"
+    },
+    {
+      "observed_name": "모래의 공성전",
+      "active_skill_id": "siege_of_sands",
+      "effect_id": "SiegeOfSandsPlayer",
+      "effective_level": 11,
+      "observed_granted_level": 8,
+      "context": "극락 장착"
+    }
+  ],
+  "cutlass": {
+    "base_item_id": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/FourOneHandSword9",
+    "implicit_mod_id": "SwordImplicitDisplayOffHandParry1",
+    "observed_name": "흘려보내기",
+    "display_name": "Parry"
+  },
+  "siege_grant": {
+    "mod_id": "UniqueEnduringLegacySkill1",
+    "active_skill_id": "siege_of_sands"
+  },
+  "scope": "User tooltip comparisons anchored to exact catalogue IDs. Results describe reference candidates for the recorded cases."
+}

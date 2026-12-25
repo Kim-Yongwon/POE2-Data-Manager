@@ -1,4 +1,8 @@
 {
+  "CDN": {
+    "cdn": "https://patch-poe2.poecdn.com/1.0.1.2.2/",
+    "patch": "1.0.1.2.2"
+  },
   "GGG": {
     "date": "2026-12-23T21:32:56Z",
     "repository": "grindinggear/poe2-skilltree-export",

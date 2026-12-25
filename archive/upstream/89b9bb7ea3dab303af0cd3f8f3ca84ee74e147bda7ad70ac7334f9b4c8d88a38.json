@@ -1,0 +1,16 @@
+{
+  "CDN": {
+    "cdn": "https://patch-poe2.poecdn.com/1.0.1.2.2/",
+    "patch": "1.0.1.2.2"
+  },
+  "GGG": {
+    "date": "2026-12-23T21:32:56Z",
+    "repository": "grindinggear/poe2-skilltree-export",
+    "sha": "1a72b08b75823aae3110523a81f164a99511e7e7"
+  },
+  "PoB": {
+    "date": "2026-12-24T13:48:53Z",
+    "repository": "PathOfBuildingCommunity/PathOfBuilding-PoE2",
+    "sha": "cce19dded62c037ef570ebbcb7080dc18adb83cb"
+  }
+}

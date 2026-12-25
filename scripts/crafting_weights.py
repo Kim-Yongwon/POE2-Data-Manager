@@ -15,6 +15,8 @@ def distribution(candidates):
     candidates = list(candidates)
     ids=set()
     for key, weight in candidates:
+        if key is None or (isinstance(key, str) and not key.strip()):
+            return None
         if key in ids:
             raise ValueError("duplicate candidate")
         ids.add(key)
@@ -30,4 +32,6 @@ if __name__ == "__main__":
     assert distribution([("a",100),("b",300),("c",0)])=={"a":Fraction(1,4),"b":Fraction(3,4),"c":Fraction(0)}
     assert distribution([("a",None)]) is None
     assert distribution(iter([("a",100),("b",300)]))=={"a":Fraction(1,4),"b":Fraction(3,4)}
+    assert distribution([(None,100)]) is None
+    assert distribution([(" ",100)]) is None
     print("crafting weight fixtures passed")

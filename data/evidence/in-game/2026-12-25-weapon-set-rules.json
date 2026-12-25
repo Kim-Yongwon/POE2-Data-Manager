@@ -49,6 +49,16 @@
         "General unallocated points 6"
       ],
       "status": "observed_ui_not_measured"
+    },
+    {
+      "id": "mastery-cross-set-exclusive",
+      "passive_id": 50042,
+      "kind": "user_direct_game_test",
+      "facts": [
+        "The same Weapon Mastery cannot be selected in multiple weapon sets."
+      ],
+      "status": "user_reported_direct_test",
+      "note": "No screenshot or exact tested mastery supplied; patch equivalence remains unverified."
     }
   ],
   "limitations": [

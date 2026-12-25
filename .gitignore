@@ -221,3 +221,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# POE2 local runtime data
+*.sqlite
+*.sqlite-*
+/database/passive/data.json
+/state/
+/backups/
+/logs/

@@ -870,3 +870,51 @@ jobs:
           path: /tmp/decode-probe/incremental-route-audit.json
           retention-days: 90
           if-no-files-found: error
+      - name: Compare shared routes for multiple targets
+        run: |
+          python3 - <<'PY'
+          import json,sqlite3,pathlib,collections,itertools
+          p=pathlib.Path('/tmp/decode-probe')
+          db=sqlite3.connect(p/'classified-passives.sqlite')
+          kinds=dict(db.execute('SELECT passive_id,route_kind FROM route_nodes'))
+          adj=collections.defaultdict(set)
+          for a,b in db.execute('SELECT a,b FROM route_edges'): adj[a].add(b); adj[b].add(a)
+          def path(active,target):
+              prev={v:None for v in active}; q=collections.deque(sorted(active))
+              while q and target not in prev:
+                  for v in sorted(adj[u:=q.popleft()]):
+                      if v not in prev and kinds[v]!='START': prev[v]=u; q.append(v)
+              if target not in prev: raise ValueError('unreachable')
+              out=[]
+              while target not in active: out.append(target); target=prev[target]
+              return out[::-1]
+          cases=[]
+          for start in sorted(k for k,v in kinds.items() if v=='START'):
+              targets=[r[0] for r in db.execute('SELECT target_id FROM route_distances WHERE start_id=? AND hops>=10 ORDER BY hops DESC,target_id LIMIT 3',(start,))]
+              existing=set(path({start},targets[0])[:3])|{start}
+              independent=set().union(*(set(path(existing,t)) for t in targets))
+              candidates=[independent]
+              for order in itertools.permutations(targets):
+                  active=set(existing)
+                  for t in order: active.update(path(active,t))
+                  candidates.append(active-existing)
+              best=min(candidates,key=lambda s:(len(s),sorted(s)))
+              assert len(best)<=len(independent)
+              assert set(targets)<=best|existing
+              assert not best&existing
+              seen=set(existing); q=collections.deque(sorted(existing))
+              while q:
+                  for v in adj[q.popleft()] & best - seen: seen.add(v); q.append(v)
+              assert seen==best|existing
+              cases.append({'start':start,'targets':targets,'independent_union':len(independent),'best_candidate':len(best),'saved':len(independent)-len(best)})
+          report={'cases':cases,'scope':'bounded permutation heuristic for three targets; not guaranteed global optimum or legal point costs'}
+          (p/'multi-target-audit.json').write_text(json.dumps(report,indent=2))
+          print(json.dumps(report,indent=2))
+          PY
+      - name: Preserve multi target audit
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: multi-target-audit
+          path: /tmp/decode-probe/multi-target-audit.json
+          retention-days: 90
+          if-no-files-found: error

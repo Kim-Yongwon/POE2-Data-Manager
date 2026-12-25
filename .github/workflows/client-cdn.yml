@@ -224,7 +224,7 @@ jobs:
           patch=json.loads(pathlib.Path('/tmp/patch-sample/gate.json').read_text())['patch']
           assert record.get('patch')==patch,record
           report={'patch':patch,'rows':len(rows),'sha256':hashlib.sha256(raw).hexdigest(),'columns':sorted(rows[0]),'scope':'structural validation only'}
-          (p/'validation.json').write_text(json.dumps(report,indent=2))
+          (p.parent/'validation.json').write_text(json.dumps(report,indent=2))
           print(report)
           PY
       - name: Preserve decoded table and schema provenance
@@ -234,5 +234,6 @@ jobs:
           name: decoded-characters-probe
           path: |
             /tmp/decode-probe/tables/
+            /tmp/decode-probe/validation.json
             /tmp/decode-probe/cache/*/schema.json
           retention-days: 90

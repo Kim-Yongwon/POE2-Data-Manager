@@ -49,3 +49,17 @@ jobs:
                           if re.search(r'child_process|execSync|spawn\(|eval\(|new Function|process\.env|https?://|fetch\(|writeFile|unlink|rmSync',line):
                               print(f'{member.name}:{i}: {line[:400]}')
           PY
+      - name: Resolve dependency lock and audit advisories
+        run: |
+          mkdir -p /tmp/toolkit-dependencies
+          cd /tmp/toolkit-dependencies
+          npm init -y
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund --save-exact @poe2-toolkit/ggpk@5.1.0 @poe2-toolkit/patch-version@5.1.0 @poe2-toolkit/tree-extractor@5.1.0 @poe2-toolkit/tree-core@5.1.0 pathofexile-dat@16.1.1
+          cat package-lock.json
+          npm audit --omit=dev --audit-level=moderate
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: toolkit-dependency-lock
+          path: /tmp/toolkit-dependencies/package-lock.json
+          retention-days: 90

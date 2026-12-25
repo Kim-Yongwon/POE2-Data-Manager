@@ -1,4 +1,5 @@
 """Validate a built numeric graph against its manifest without modifying it."""
+import hashlib
 import json
 import sqlite3
 import sys
@@ -7,6 +8,9 @@ from pathlib import Path
 def verify(folder):
     folder = Path(folder)
     manifest = json.loads((folder / "manifest.json").read_text())
+    expected = manifest.get("database_sha256")
+    if expected is not None and hashlib.sha256((folder / "passives.sqlite").read_bytes()).hexdigest() != expected:
+        raise ValueError("Database SHA-256 mismatch")
     with sqlite3.connect((folder / "passives.sqlite").resolve().as_uri() + "?mode=ro", uri=True) as db:
         checks = {
             "nodes": db.execute("SELECT count(*) FROM nodes").fetchone()[0],

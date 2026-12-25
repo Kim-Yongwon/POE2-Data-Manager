@@ -48,6 +48,23 @@ def audit_speed_sources(data):
             "coefficient_relative_difference_percent":str((inferred_coefficient/theoretical_coefficient-1)*100),
             "independent_prediction_certified":False}
 
+def passive_speed_review(data):
+    # Historical allocation record, not a certified current snapshot.
+    sources={"start_small":9,"dual_wield_small":9,"dual_wield_notable":8,"brine_notable":4}
+    inc=D(sum(sources.values()))/100
+    a,b=(w["aps"] for w in data["weapons"])
+    skill=data["sword_slash"]["skill_base"]["attack_speed_multiplier"]
+    t=data["tests"][0]
+    rows=[]
+    for state,extra in (("without",D(0)),("with",D(data["support_modifier_value"])/100)):
+        def calc(x,y): return 2/(1/x+1/y)*skill*(1+inc+extra)
+        pred=calc(a,b)
+        observed=t[state]["dps"]/t["average_hit"]
+        low=calc(a-D(".005"),b-D(".005"))
+        high=calc(a+D(".005"),b+D(".005"))
+        rows.append({"state":state,"predicted_aps":str(pred),"observed_aps":str(observed),"error_percent":str((pred/observed-1)*100),"weapon_rounding_interval":[str(low),str(high)],"within_interval":low<=observed<=high})
+    return {"status":"PARTIAL_HISTORICAL_ALLOCATION","source":"POE2_메디포토_패시브.md 2026-12-23","sources_percent":sources,"excluded_conditional_percent":[8,20],"latest_change":"독을 바른 무기 allocated; effect and intervening nodes not verified","comparisons":rows,"certified":False}
+
 def check():
     data=json.loads(Path("data/evidence/in-game/2026-12-25-attack-speed-baseline.json").read_text(),parse_float=D)
     assert data["support_modifier_operator"]=="increased"
@@ -70,6 +87,7 @@ def check():
     report={"tests":results,"alternating_hit_expected":str(expected),"equipment_totals_match":True,"scope":"tooltip consistency and observed component sums only; no independently predicted attack speed or full DPS"}
     report["speed_hypothesis"]=check_speed_hypothesis(data)
     report["speed_source_audit"]=audit_speed_sources(data)
+    report["passive_speed_review"]=passive_speed_review(data)
     print(json.dumps(report,ensure_ascii=False))
     return report
 

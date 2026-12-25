@@ -1685,6 +1685,39 @@ jobs:
           (p/'stat-value-alignment-audit.json').write_text(json.dumps(report,indent=2))
           print('STAT_VALUE_ALIGNMENT',json.dumps(report))
           PY
+      - name: Index ordered skill stat values
+        run: |
+          python3 - <<'PY'
+          import json,pathlib,sqlite3,collections,math
+          p=pathlib.Path('/tmp/decode-probe')
+          db=sqlite3.connect(p/'optional-catalog.sqlite')
+          db.execute('PRAGMA foreign_keys=ON')
+          db.execute("""CREATE TABLE skill_stat_values(source_table TEXT,source_row INTEGER,kind TEXT,ordinal INTEGER,stat_row INTEGER,stat_id TEXT,value_json TEXT,status TEXT NOT NULL,PRIMARY KEY(source_table,source_row,kind,ordinal),FOREIGN KEY(source_table,source_row) REFERENCES source_rows(table_name,row_index))""")
+          db.execute('CREATE INDEX idx_skill_stat_id ON skill_stat_values(stat_id)')
+          stats={i:json.loads(raw).get('Id') for i,raw in db.execute("SELECT row_index,raw_json FROM source_rows WHERE table_name='Stats'")}
+          counts=collections.Counter()
+          for table,pairs in [('GrantedEffectStatSets',[('ConstantStats','ConstantStatsValues')]),('GrantedEffectStatSetsPerLevel',[('AdditionalStats','AdditionalStatsValues'),('FloatStats','FloatStatsValues')])]:
+              for i,raw in db.execute('SELECT row_index,raw_json FROM source_rows WHERE table_name=?',(table,)):
+                  m=json.loads(raw)
+                  for a,b in pairs:
+                      x,y=m.get(a),m.get(b)
+                      if not isinstance(x,list) or not isinstance(y,list) or len(x)!=len(y):
+                          counts['misaligned_arrays']+=1
+                          continue
+                      for n,(s,v) in enumerate(zip(x,y)):
+                          sid=stats.get(s) if type(s) is int else None
+                          numeric=type(v) in (int,float) and (type(v) is int or math.isfinite(v))
+                          status='REFERENCE_CANDIDATE' if isinstance(sid,str) and sid and numeric else 'UNVERIFIED'
+                          counts[status]+=1
+                          counts[a]+=1
+                          db.execute('INSERT INTO skill_stat_values VALUES(?,?,?,?,?,?,?,?)',(table,i,a,n,s if type(s) is int else None,sid,json.dumps(v),status))
+          db.commit()
+          assert db.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
+          assert not db.execute('PRAGMA foreign_key_check').fetchall()
+          report={'counts':dict(counts),'rows':db.execute('SELECT count(*) FROM skill_stat_values').fetchone()[0],'scope':'ordered raw pairs only; units, interpolation, implicit stats and stacking not certified','certified':False}
+          (p/'skill-stat-value-audit.json').write_text(json.dumps(report,indent=2))
+          print('SKILL_STAT_VALUES',json.dumps(report))
+          PY
       - name: Preserve optional catalog
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -1701,6 +1734,7 @@ jobs:
             /tmp/decode-probe/crafting-family-audit.json
             /tmp/decode-probe/universal-stat-schema-audit.json
             /tmp/decode-probe/stat-value-alignment-audit.json
+            /tmp/decode-probe/skill-stat-value-audit.json
           retention-days: 90
           if-no-files-found: error
       - name: Generate unified validation report

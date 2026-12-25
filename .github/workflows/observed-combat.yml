@@ -5,6 +5,7 @@ on:
       - 'scripts/verify_observed_combat.py'
       - 'scripts/modifier_engine.py'
       - 'scripts/support_rules.py'
+      - 'scripts/crafting_weights.py'
       - 'data/evidence/in-game/2026-12-25-attack-speed-baseline.json'
       - '.github/workflows/observed-combat.yml'
   workflow_dispatch:

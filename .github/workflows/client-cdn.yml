@@ -1433,6 +1433,23 @@ jobs:
           (p/'gem-schema-audit.json').write_text(json.dumps(report,indent=2))
           print('GEM_SCHEMA_CANDIDATES',len(matches))
           PY
+      - name: Identify candidate gem tables and asset references
+        run: |
+          python3 - <<'PY'
+          import json,pathlib
+          p=pathlib.Path('/tmp/decode-probe')
+          doc=json.loads((p/'gem-schema-audit.json').read_text())
+          candidates=[]
+          for entry in doc['schema_candidates']:
+              obj=entry['schema']
+              if not any(isinstance(obj.get(k),list) for k in ('columns','fields','Columns','Fields')): continue
+              name=next((v for k,v in obj.items() if k.lower() in ('name','tablename','table') and isinstance(v,str)),None)
+              if name:
+                  candidates.append({'name':name,'path':entry['path'],'columns':obj.get('columns',obj.get('fields',obj.get('Columns',obj.get('Fields'))))})
+          report={'tables':candidates,'status':'CANDIDATE_ONLY','scope':'schema structure heuristic; empty result requires schema inspection'}
+          (p/'gem-table-audit.json').write_text(json.dumps(report,indent=2))
+          print('GEM_TABLE_NAMES',json.dumps(sorted(set(x['name'] for x in candidates))))
+          PY
       - name: Generate unified validation report
         if: always()
         env:

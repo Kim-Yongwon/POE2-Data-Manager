@@ -1,0 +1,21 @@
+name: Cloud smoke test
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/cloud-smoke-test.yml'
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify Python and SQLite
+        run: |
+          python3 - <<'PY'
+          import sqlite3
+          db = sqlite3.connect(':memory:')
+          assert db.execute('PRAGMA integrity_check').fetchone()[0] == 'ok'
+          print('POE2 cloud smoke test passed')
+          PY

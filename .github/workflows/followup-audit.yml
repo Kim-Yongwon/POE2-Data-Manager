@@ -1,0 +1,47 @@
+name: Followup audit
+on:
+  workflow_run:
+    workflows: ["Client CDN discovery", "Observed combat regression"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Completed upstream run ID
+        required: true
+        type: string
+permissions:
+  actions: read
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN_ID: ${{ github.event.workflow_run.id || inputs.run_id }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Inspect upstream result without executing upstream code
+        run: |
+          set -eu
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]]
+          gh api "repos/$REPO/actions/runs/$RUN_ID" > upstream.json
+          gh api --paginate "repos/$REPO/actions/runs/$RUN_ID/jobs?per_page=100" --slurp > jobs.json
+          python3 - <<'PY'
+          import json,os
+          r=json.load(open('upstream.json'))
+          assert r['status']=='completed'
+          assert r['name'] in ('Client CDN discovery','Observed combat regression')
+          jobs=[j for p in json.load(open('jobs.json')) for j in p['jobs']]
+          failed=[{'job':j['name'],'steps':[s['name'] for s in j.get('steps',[]) if s.get('conclusion')=='failure']} for j in jobs if j.get('conclusion')=='failure']
+          report={'run_id':r['id'],'sha':r['head_sha'],'workflow':r['name'],'conclusion':r['conclusion'],'failed':failed,'next':'REVIEW_DATA' if r['conclusion']=='success' else 'REVIEW_FAILURE','automatic_retry':False}
+          json.dump(report,open('followup.json','w'),indent=2)
+          print(json.dumps(report))
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
+              f.write('## Upstream audit\n\n'+str(report['run_id'])+' — '+str(report['conclusion'])+'\n\nNext: '+report['next']+'\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: followup-audit
+          path: followup.json
+          retention-days: 90

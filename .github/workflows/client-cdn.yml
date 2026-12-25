@@ -23,9 +23,13 @@ jobs:
         run: |
           mkdir -p /tmp/toolkit-audit
           cd /tmp/toolkit-audit
-          npm pack --ignore-scripts @poe2-toolkit/patch-version @poe2-toolkit/ggpk @poe2-toolkit/tree-extractor
-          sha256sum *.tgz
+          npm pack --ignore-scripts @poe2-toolkit/patch-version@5.1.0 @poe2-toolkit/ggpk@5.1.0 @poe2-toolkit/tree-extractor@5.1.0
+          sha256sum -c <<'EOF'
+          111fe4eea74216cbae30ae9013432fe6eb0f89cec2b2c18d8cf95a03ce66a8fe  poe2-toolkit-ggpk-5.1.0.tgz
+          e916453abdb218cc5f75b90aed0346e45128d15f63e5f8795e61e7ec012a6ece  poe2-toolkit-patch-version-5.1.0.tgz
+          82c58fb732c64405b9eda1efd45246db67f7313bbf9ffb968fd07dfc33f25fb7  poe2-toolkit-tree-extractor-5.1.0.tgz
+          EOF
           for f in *.tgz; do
             echo "$f"
-            tar -tzf "$f" | head -80
+            tar -tzf "$f" | sed -n '1,80p'
           done

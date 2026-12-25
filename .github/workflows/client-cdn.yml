@@ -1555,6 +1555,36 @@ jobs:
           (p/'support-lookup-audit.json').write_text(json.dumps(report,indent=2))
           print('SUPPORT_LOOKUP',json.dumps(report))
           PY
+      - name: Index provisional crafting candidates
+        run: |
+          python3 - <<'PY'
+          import sqlite3,json,pathlib
+          p=pathlib.Path('/tmp/decode-probe')
+          db=sqlite3.connect(p/'optional-catalog.sqlite')
+          db.execute('CREATE TABLE crafting_mods(row_id INTEGER PRIMARY KEY,mod_id TEXT,name TEXT,domain_json TEXT,generation_json TEXT,level_json TEXT,max_level_json TEXT,families_json TEXT,restrictions_json TEXT,status TEXT)')
+          db.execute('CREATE TABLE crafting_weights(mod_row INTEGER REFERENCES crafting_mods(row_id),kind TEXT,ordinal INTEGER,tag_json TEXT,weight_json TEXT,PRIMARY KEY(mod_row,kind,ordinal))')
+          db.execute('PRAGMA foreign_keys=ON')
+          mismatches=[]
+          for i,raw in db.execute("SELECT row_index,raw_json FROM source_rows WHERE table_name='Mods'"):
+              m=json.loads(raw)
+              j=lambda k:json.dumps(m.get(k),ensure_ascii=False)
+              db.execute('INSERT INTO crafting_mods VALUES(?,?,?,?,?,?,?,?,?,?)',(i,m.get('Id'),m.get('Name'),j('Domain'),j('GenerationType'),j('Level'),j('MaxLevel'),j('Families'),j('CraftingItemClassRestrictions'),'UNVERIFIED'))
+              for kind in ('SpawnWeight','GenerationWeight'):
+                  tags=m.get(kind+'_Tags'); weights=m.get(kind+'_Values')
+                  if tags is None and weights is None:continue
+                  if not isinstance(tags,list) or not isinstance(weights,list) or len(tags)!=len(weights):
+                      mismatches.append([i,kind]);continue
+                  db.executemany('INSERT INTO crafting_weights VALUES(?,?,?,?,?)',[(i,kind,n,json.dumps(t),json.dumps(w)) for n,(t,w) in enumerate(zip(tags,weights))])
+          db.execute('CREATE INDEX idx_crafting_mod_id ON crafting_mods(mod_id)')
+          db.execute('CREATE INDEX idx_crafting_domain_generation ON crafting_mods(domain_json,generation_json)')
+          db.execute('CREATE INDEX idx_crafting_weight_tag ON crafting_weights(kind,tag_json)')
+          db.commit()
+          assert db.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
+          assert not db.execute('PRAGMA foreign_key_check').fetchall()
+          report={'mods':db.execute('SELECT count(*) FROM crafting_mods').fetchone()[0],'weights':db.execute('SELECT count(*) FROM crafting_weights').fetchone()[0],'shape_mismatches':len(mismatches),'examples':mismatches[:20],'status':'UNVERIFIED','scope':'raw ordered weights; no eligibility or probability certification'}
+          (p/'crafting-audit.json').write_text(json.dumps(report,indent=2))
+          print('CRAFTING_AUDIT',json.dumps(report))
+          PY
       - name: Preserve optional catalog
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -1564,6 +1594,7 @@ jobs:
             /tmp/decode-probe/optional-catalog-audit.json
             /tmp/decode-probe/reference-audit.json
             /tmp/decode-probe/support-lookup-audit.json
+            /tmp/decode-probe/crafting-audit.json
           retention-days: 90
           if-no-files-found: error
       - name: Generate unified validation report

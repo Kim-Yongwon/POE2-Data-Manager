@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-25",
+  "source": "user screenshots and explicit support identification",
+  "character": {
+    "level": 62,
+    "ascendancy": "Master at Arms",
+    "location": "hideout",
+    "strength": 115,
+    "dexterity": 83,
+    "intelligence": 17,
+    "life": 1546,
+    "mana": 338,
+    "spirit": 133,
+    "energy_shield": 0,
+    "armour": 675,
+    "item_armour": 272,
+    "evasion": 1365,
+    "item_evasion": 455,
+    "ward": 283,
+    "ward_regen": 14.1,
+    "life_regen": 31.3,
+    "mana_regen": 16.1,
+    "resistances": {
+      "fire": 19,
+      "cold": 39,
+      "lightning": 69,
+      "chaos": 15
+    },
+    "rage_max": 63,
+    "rage_delay": 4,
+    "rage_loss_per_second": 5,
+    "deflection": 218,
+    "movement_speed_percent": 23
+  },
+  "weapons": [
+    {
+      "name": "극락",
+      "physical": [
+        66,
+        114
+      ],
+      "aps": 1.54,
+      "crit": 7,
+      "accuracy": 276
+    },
+    {
+      "name": "혼백 가시등",
+      "physical": [
+        95,
+        141
+      ],
+      "cold": [
+        19,
+        31
+      ],
+      "lightning": [
+        1,
+        17
+      ],
+      "aps": 1.65,
+      "crit": 5
+    }
+  ],
+  "support": "빠른 공격 1",
+  "support_modifier_value": null,
+  "tests": [
+    {
+      "skill": "검 베기",
+      "level": 17,
+      "average_hit": 1558.1,
+      "without": {
+        "dps": 4191.29,
+        "aps": 2.69
+      },
+      "with": {
+        "dps": 4689.88,
+        "aps": 3.01
+      }
+    },
+    {
+      "skill": "피 묻은 칼날",
+      "level": 15,
+      "average_hit": 718.46,
+      "without": {
+        "dps": 747.2,
+        "aps": 1.04
+      },
+      "with": {
+        "dps": 833.41,
+        "aps": 1.16
+      }
+    }
+  ],
+  "sword_slash": {
+    "crit": [
+      8.75,
+      6.25
+    ],
+    "crit_bonus": [
+      115,
+      115
+    ],
+    "accuracy": [
+      1452,
+      1121
+    ],
+    "estimated_hit_chance": [
+      100,
+      100
+    ],
+    "life_leech": [
+      18.52,
+      18.52
+    ],
+    "mana_leech": [
+      5.72,
+      5.72
+    ],
+    "main_armour_break": 143
+  },
+  "limitations": [
+    "support tooltip numerical value not supplied",
+    "display rounding",
+    "not independent full damage prediction",
+    "original images not archived"
+  ]
+}

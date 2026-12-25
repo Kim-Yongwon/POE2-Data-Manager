@@ -1529,6 +1529,32 @@ jobs:
           (p/'reference-audit.json').write_text(json.dumps(report,indent=2))
           print('REFERENCE_AUDIT',json.dumps(report))
           PY
+      - name: Build provisional support lookup
+        run: |
+          python3 - <<'PY'
+          import sqlite3,json,pathlib,collections
+          p=pathlib.Path('/tmp/decode-probe')
+          db=sqlite3.connect(p/'optional-catalog.sqlite')
+          db.execute('PRAGMA foreign_keys=ON')
+          db.execute("""CREATE TABLE support_lookup(support_row INTEGER PRIMARY KEY,skill_row INTEGER,family_row INTEGER,base_row INTEGER,effect_row INTEGER,base_name TEXT,tier_json TEXT,lineage_json TEXT,icon TEXT,description TEXT,status TEXT NOT NULL)""")
+          def row(t,i):
+              if type(i) is not int:return {}
+              x=db.execute('SELECT raw_json FROM source_rows WHERE table_name=? AND row_index=?',(t,i)).fetchone()
+              return json.loads(x[0]) if x else {}
+          for i,raw in db.execute("SELECT row_index,raw_json FROM source_rows WHERE table_name='SupportGems'"):
+              s=json.loads(raw); k=s.get('SkillGem'); g=row('SkillGems',k)
+              b=g.get('BaseItemType'); e=g.get('GemEffects')
+              base=row('BaseItemTypes',b); effect=row('GemEffects',e)
+              db.execute('INSERT INTO support_lookup VALUES(?,?,?,?,?,?,?,?,?,?,?)',(i,k if type(k) is int else None,s.get('Family') if type(s.get('Family')) is int else None,b if type(b) is int else None,e if type(e) is int else None,base.get('Name'),json.dumps(g.get('Tier')),json.dumps(s.get('IsLineage')),s.get('Icon') if isinstance(s.get('Icon'),str) else None,effect.get('SupportText') if isinstance(effect.get('SupportText'),str) else None,'REFERENCE_CANDIDATE'))
+          db.execute('CREATE INDEX idx_support_name ON support_lookup(base_name COLLATE NOCASE)')
+          db.execute('CREATE INDEX idx_support_family ON support_lookup(family_row)')
+          db.execute('CREATE INDEX idx_support_icon ON support_lookup(icon)')
+          db.commit()
+          assert db.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
+          report={'rows':db.execute('SELECT count(*) FROM support_lookup').fetchone()[0],'named':db.execute('SELECT count(*) FROM support_lookup WHERE base_name IS NOT NULL').fetchone()[0],'icon_collision_groups':db.execute("SELECT count(*) FROM (SELECT icon FROM support_lookup WHERE icon IS NOT NULL AND icon<>'' GROUP BY icon HAVING count(*)>1)").fetchone()[0],'scope':'candidate joins; family is not proven category; no release or compatibility certification'}
+          (p/'support-lookup-audit.json').write_text(json.dumps(report,indent=2))
+          print('SUPPORT_LOOKUP',json.dumps(report))
+          PY
       - name: Preserve optional catalog
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -1537,6 +1563,7 @@ jobs:
             /tmp/decode-probe/optional-catalog.sqlite
             /tmp/decode-probe/optional-catalog-audit.json
             /tmp/decode-probe/reference-audit.json
+            /tmp/decode-probe/support-lookup-audit.json
           retention-days: 90
           if-no-files-found: error
       - name: Generate unified validation report

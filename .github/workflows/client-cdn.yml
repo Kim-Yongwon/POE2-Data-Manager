@@ -1262,6 +1262,40 @@ jobs:
           (p/'weapon-entitlement-audit.json').write_text(json.dumps(report,indent=2))
           print(json.dumps(report,indent=2))
           PY
+      - name: Test shared passive budget and refund model
+        run: |
+          python3 - <<'PY'
+          import itertools,json,pathlib
+          p=pathlib.Path('/tmp/decode-probe')
+          sources=['https://www.poe2wiki.net/wiki/Passive_Skill_Tree','https://questing.wiki/path-of-exile-2/guides/weapon-set-passive-points/','https://gamers.wiki/en/games/path-of-exile-2/guides/poe-2-weapon-set-passive-points-allocation-and-refunds','https://github.com/cvenzin/poe2-skilltree/blob/main/docs/weapon-set-support.md','https://poe2db.tw/us/Weapon_Set_Passive_Skill_Points']
+          def budget(total,shared,counts,cap):
+              if len(counts) not in (2,3) or any(type(x)!=int or x<0 for x in [total,shared,cap,*counts]): raise ValueError('invalid budget')
+              if any(x>cap for x in counts): raise ValueError('set capacity exceeded')
+              remaining=total-shared-max(counts)
+              if remaining<0: raise ValueError('ordinary budget exceeded')
+              return remaining
+          tests=0
+          for n in (2,3):
+              for counts in itertools.product(range(7),repeat=n):
+                  old=budget(8,2,counts,6)
+                  for i in range(n):
+                      if counts[i]<6:
+                          new=list(counts);new[i]+=1
+                          assert old-budget(8,2,new,6)==int(counts[i]==max(counts))
+                          tests+=1
+                      if counts[i]>0:
+                          new=list(counts);new[i]-=1
+                          assert budget(8,2,new,6)-old==int(counts[i]==max(counts) and counts.count(max(counts))==1)
+                          tests+=1
+          assert budget(6,0,[2,3,4],26)==2
+          for args in [(6,0,[7,0],26),(6,0,[3,0],2),(6,0,[-1,0],26)]:
+              try: budget(*args)
+              except ValueError: tests+=1
+              else: raise AssertionError('invalid budget accepted')
+          report={'transition_tests':tests,'sources':sources,'formula':'remaining = total - shared - max(set_counts)','scope':'two-set documented budget; three-set extension provisional; no path, refund cost or special-node legality certified','conversion_note':'conversion increases specialization capacity; do not subtract it again from total ordinary budget'}
+          (p/'shared-budget-audit.json').write_text(json.dumps(report,indent=2))
+          print(json.dumps(report,indent=2))
+          PY
       - name: Generate unified validation report
         if: always()
         env:

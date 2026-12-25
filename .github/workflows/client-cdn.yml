@@ -63,11 +63,32 @@ jobs:
           name: toolkit-dependency-lock
           path: /tmp/toolkit-dependencies/package-lock.json
           retention-days: 90
-      - name: Offline isolated CLI smoke test
+      - name: Diagnose isolated runtime
         run: |
-          set -euo pipefail
+          mkdir -p /tmp/toolkit-diagnostics
           cd /tmp/toolkit-dependencies
-          npm ci --ignore-scripts --no-audit --no-fund
-          docker pull node:22-bookworm-slim
-          docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --user 65534:65534 --memory 256m --cpus 1 --pids-limit 64 --tmpfs /tmp:rw,noexec,nosuid,size=16m -v /tmp/toolkit-dependencies/node_modules:/audit/node_modules:ro node:22-bookworm-slim node /audit/node_modules/@poe2-toolkit/ggpk/dist/exportTablesBin.js --help
-          docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --user 65534:65534 --memory 256m --cpus 1 --pids-limit 64 --tmpfs /tmp:rw,noexec,nosuid,size=16m -v /tmp/toolkit-dependencies/node_modules:/audit/node_modules:ro node:22-bookworm-slim node /audit/node_modules/@poe2-toolkit/tree-extractor/dist/cli.js --help
+          set +e
+          probe() {
+            name="$1"; shift
+            "$@" > "/tmp/toolkit-diagnostics/$name.log" 2>&1
+            code=$?
+            printf '%s exit=%s\n' "$name" "$code" | tee -a /tmp/toolkit-diagnostics/status.txt
+            cat "/tmp/toolkit-diagnostics/$name.log"
+            return "$code"
+          }
+          probe install npm ci --ignore-scripts --no-audit --no-fund || exit 1
+          probe docker-version docker version || exit 1
+          probe image-pull docker pull node:22-bookworm-slim || exit 1
+          flags=(--rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --user 65534:65534 --memory 256m --cpus 1 --pids-limit 64 --tmpfs /tmp:rw,noexec,nosuid,size=16m -v /tmp/toolkit-dependencies/node_modules:/audit/node_modules:ro)
+          probe baseline docker run "${flags[@]}" node:22-bookworm-slim node --version || exit 1
+          failed=0
+          probe ggpk docker run "${flags[@]}" node:22-bookworm-slim node /audit/node_modules/@poe2-toolkit/ggpk/dist/exportTablesBin.js --help || failed=1
+          probe tree docker run "${flags[@]}" node:22-bookworm-slim node /audit/node_modules/@poe2-toolkit/tree-extractor/dist/cli.js --help || failed=1
+          exit "$failed"
+      - name: Preserve diagnostic logs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: isolated-runtime-diagnostics
+          path: /tmp/toolkit-diagnostics/
+          retention-days: 90

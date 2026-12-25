@@ -657,3 +657,51 @@ jobs:
             /tmp/decode-probe/classified-passives.sqlite
           retention-days: 90
           if-no-files-found: error
+      - name: Audit structured allocation constraints and variant dependencies
+        run: |
+          python3 - <<'PY'
+          import json,sqlite3,pathlib,collections
+          p=pathlib.Path('/tmp/decode-probe')
+          db=sqlite3.connect(p/'classified-passives.sqlite')
+          db.execute('PRAGMA foreign_keys=ON')
+          db.execute('CREATE TABLE allocation_constraints(passive_id INTEGER REFERENCES passives(id), field TEXT, value_json TEXT NOT NULL, PRIMARY KEY(passive_id,field))')
+          fields=('unlockConstraint','multipleChoiceParent','isMultipleChoiceVariant','variantEffects','isGenericAttribute','isBlighted','isFree','weaponPassivePointsGranted','passivePointsGranted','grantedPassivePoints','hideConnection','connections','ascendancyId','grantedSkill')
+          counts=collections.Counter()
+          shapes=collections.Counter()
+          examples={}
+          for k,g in db.execute('SELECT id,graph_json FROM passives WHERE graph_json IS NOT NULL'):
+              g=json.loads(g)
+              for field in fields:
+                  if field not in g: continue
+                  v=g[field]
+                  db.execute('INSERT INTO allocation_constraints VALUES(?,?,?)',(k,field,json.dumps(v,ensure_ascii=False)))
+                  counts[field]+=1
+                  shapes[field+':'+type(v).__name__]+=1
+                  if len(examples.setdefault(field,[]))<3: examples[field].append({'id':k,'value':v})
+          # Additional fields discovered in run 24 must not silently pass ordinary routing.
+          gated=('unlockConstraint','multipleChoiceParent','isMultipleChoiceVariant','variantEffects','isGenericAttribute','isBlighted','isFree','weaponPassivePointsGranted','passivePointsGranted','grantedPassivePoints','hideConnection','grantedSkill')
+          changed=0
+          for k,reasons in db.execute('SELECT passive_id,reasons_json FROM allocation_review'):
+              reasons=json.loads(reasons)
+              extra=['constraint:'+field for field,value in db.execute('SELECT field,value_json FROM allocation_constraints WHERE passive_id=?',(k,)) if field in gated and json.loads(value)]
+              if extra:
+                  if not reasons: changed+=1
+                  db.execute("UPDATE allocation_review SET route_status='BLOCKED_PENDING_REVIEW',reasons_json=? WHERE passive_id=?",(json.dumps(sorted(set(reasons+extra))),k))
+          assert not db.execute('PRAGMA foreign_key_check').fetchall()
+          assert db.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
+          assert db.execute('SELECT count(*) FROM allocation_constraints').fetchone()[0]==sum(counts.values())
+          db.commit()
+          report={'fields':dict(counts),'shapes':dict(shapes),'examples':examples,'newly_gated':changed,'route_counts':dict(db.execute('SELECT route_status,count(*) FROM allocation_review GROUP BY route_status')),'scope':'preserve structured conditions; no inferred allocation rules or certified paths'}
+          (p/'allocation-constraints.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          print(json.dumps(report,ensure_ascii=False,indent=2))
+          db.close()
+          PY
+      - name: Preserve structured allocation constraints
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: allocation-constraints
+          path: |
+            /tmp/decode-probe/allocation-constraints.json
+            /tmp/decode-probe/classified-passives.sqlite
+          retention-days: 90
+          if-no-files-found: error

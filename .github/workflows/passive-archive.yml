@@ -1,0 +1,47 @@
+name: Durable passive archive
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/passive-archive.yml'
+      - 'data/upstream-versions.json'
+permissions:
+  contents: write
+concurrency:
+  group: passive-durable-archive
+  cancel-in-progress: false
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - run: |
+          python3 scripts/build_passives.py
+          python3 scripts/verify_passive_snapshot.py
+      - name: Append immutable verified snapshot
+        shell: bash
+        run: |
+          set -euo pipefail
+          staging=$(mktemp -d)
+          cp -R snapshots/. "$staging/"
+          git fetch origin main
+          git switch -C archive-work origin/main
+          mkdir -p archive/passives
+          while IFS= read -r -d '' manifest; do
+            relative="${manifest#"$staging/"}"
+            target="archive/passives/$(dirname "$relative")"
+            mkdir -p "$target"
+            for name in manifest.json passives.sqlite; do
+              source="$(dirname "$manifest")/$name"
+              if test -e "$target/$name"; then
+                cmp "$source" "$target/$name"
+              else
+                cp "$source" "$target/$name"
+              fi
+            done
+          done < <(find "$staging" -name manifest.json -print0)
+          git add -f archive/passives/
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Archive verified passive snapshot"
+          git push origin HEAD:main

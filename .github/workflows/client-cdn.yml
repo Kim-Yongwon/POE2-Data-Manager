@@ -1496,6 +1496,39 @@ jobs:
           (p/'optional-catalog-audit.json').write_text(json.dumps(report,indent=2))
           print('OPTIONAL_CATALOG',json.dumps(report))
           PY
+      - name: Audit gem and equipment reference relationships
+        run: |
+          python3 - <<'PY'
+          import sqlite3,json,pathlib,collections
+          p=pathlib.Path('/tmp/decode-probe')
+          db=sqlite3.connect(p/'optional-catalog.sqlite')
+          db.execute('PRAGMA foreign_keys=ON')
+          db.executescript("""
+          CREATE TABLE reference_candidates(source_table TEXT,source_row INTEGER,field TEXT,target_table TEXT,target_row INTEGER,PRIMARY KEY(source_table,source_row,field,target_table,target_row),FOREIGN KEY(source_table,source_row) REFERENCES source_rows(table_name,row_index),FOREIGN KEY(target_table,target_row) REFERENCES source_rows(table_name,row_index));
+          CREATE INDEX idx_reference_reverse ON reference_candidates(target_table,target_row);
+          """)
+          pairs=[('SupportGems','SkillGem','SkillGems'),('SupportGems','Family','SupportGemFamily'),('SupportGems','VisualIdentity','SupportGemSocketedVisualIdentity'),('SkillGems','GemEffects','GemEffects'),('SkillGems','BaseItemType','BaseItemTypes'),('BaseItemTypes','ItemVisualIdentity','ItemVisualIdentity')]
+          report=[]
+          for src,field,dst in pairs:
+              targets={r[0] for r in db.execute('SELECT row_index FROM source_rows WHERE table_name=?',(dst,))}
+              counts=collections.Counter(); examples=[]
+              for idx,raw in db.execute('SELECT row_index,raw_json FROM source_rows WHERE table_name=?',(src,)):
+                  val=json.loads(raw).get(field)
+                  if val is None: counts['null']+=1;continue
+                  vals=val if isinstance(val,list) else [val]
+                  for v in vals:
+                      if type(v) is int and v in targets:
+                          db.execute('INSERT OR IGNORE INTO reference_candidates VALUES(?,?,?,?,?)',(src,idx,field,dst,v));counts['matched_integer']+=1
+                      else:
+                          counts['unresolved']+=1
+                          if len(examples)<3: examples.append(v)
+              report.append({'source':src,'field':field,'target':dst,'counts':dict(counts),'unresolved_examples':examples,'status':'CANDIDATE_ONLY'})
+          db.commit()
+          assert db.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
+          assert not db.execute('PRAGMA foreign_key_check').fetchall()
+          (p/'reference-audit.json').write_text(json.dumps(report,indent=2))
+          print('REFERENCE_AUDIT',json.dumps(report))
+          PY
       - name: Preserve optional catalog
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -1503,6 +1536,7 @@ jobs:
           path: |
             /tmp/decode-probe/optional-catalog.sqlite
             /tmp/decode-probe/optional-catalog-audit.json
+            /tmp/decode-probe/reference-audit.json
           retention-days: 90
           if-no-files-found: error
       - name: Generate unified validation report

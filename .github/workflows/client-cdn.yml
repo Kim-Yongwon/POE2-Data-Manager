@@ -1928,6 +1928,41 @@ jobs:
           (p/'buff-interaction-schema.json').write_text(json.dumps(report,indent=2))
           print('BUFF_INTERACTION_SCHEMA',json.dumps(report))
           PY
+      - name: Index buff references and named skill effects
+        run: |
+          python3 - <<'PY'
+          import json,pathlib,sqlite3,collections
+          p=pathlib.Path('/tmp/decode-probe')
+          db=sqlite3.connect(p/'optional-catalog.sqlite')
+          def rows(t):
+              return [(i,json.loads(raw)) for i,raw in db.execute('SELECT row_index,raw_json FROM source_rows WHERE table_name=?',(t,))]
+          db.execute('CREATE TABLE interaction_reference(source_table TEXT,source_row INTEGER,field TEXT,ordinal INTEGER,target_table TEXT,target_row INTEGER,target_id TEXT,status TEXT,PRIMARY KEY(source_table,source_row,field,ordinal,target_table))')
+          pairs=[('BuffDefinitions',f,'Stats') for f in ['Stats','Stats2','GrantedFlags','GrantedStats','ConditionStats','Maximum_Stat','Current_Stat','MinStat']]+[('BuffDefinitions','BuffVisual','BuffVisuals'),('ActiveSkillRequirements','BuffDefinition','BuffDefinitions'),('StatsFromSkillStats','SkillCondition','Stats'),('StatsFromSkillStats','GrantedFlag','Stats'),('AttackSkillDamageScalingValues','SkillType','AttackSkillDamageScalingType'),('SkillGemCombinationSupports','SkillGem1','SkillGems'),('SkillGemCombinationSupports','SkillGem2','SkillGems'),('SkillGemCombinationSupports','SkillGems','SkillGems'),('SkillGemSupports','SkillGem','SkillGems'),('SkillGemSupports','Supports','SkillGems'),('ActiveSkills','GrantedEffect','GrantedEffects')]
+          report=[]
+          for src,field,dst in pairs:
+              targets=rows(dst)
+              byrow={i:m.get('Id') for i,m in targets}
+              byname=collections.defaultdict(list)
+              for i,m in targets:
+                  if isinstance(m.get('Id'),str): byname[m['Id']].append(i)
+              counts=collections.Counter()
+              for i,m in rows(src):
+                  v=m.get(field)
+                  if v is None: continue
+                  for n,x in enumerate(v if isinstance(v,list) else [v]):
+                      matches=byname.get(x,[]) if isinstance(x,str) else ([x] if type(x) is int and x in byrow else [])
+                      status='REFERENCE_CANDIDATE' if len(matches)==1 else 'AMBIGUOUS' if matches else 'UNRESOLVED'
+                      counts[status]+=1
+                      j=matches[0] if len(matches)==1 else None
+                      db.execute('INSERT INTO interaction_reference VALUES(?,?,?,?,?,?,?,?)',(src,i,field,n,dst,j,byrow.get(j),status))
+              report.append({'source':src,'field':field,'target':dst,'counts':dict(counts)})
+          db.execute('CREATE INDEX idx_interaction_target ON interaction_reference(target_table,target_row)')
+          db.commit()
+          assert db.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
+          result={'pairs':report,'certified':False,'scope':'raw reference candidates; no stacking, duration or trigger rules inferred'}
+          (p/'interaction-reference-audit.json').write_text(json.dumps(result,indent=2))
+          print('INTERACTION_REFERENCE',json.dumps(result))
+          PY
       - name: Preserve optional catalog
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -1954,6 +1989,7 @@ jobs:
             /tmp/decode-probe/skill-requirement-audit.json
             /tmp/decode-probe/granted-skill-dependency-audit.json
             /tmp/decode-probe/buff-interaction-schema.json
+            /tmp/decode-probe/interaction-reference-audit.json
           retention-days: 90
           if-no-files-found: error
       - name: Generate unified validation report

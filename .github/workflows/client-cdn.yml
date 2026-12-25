@@ -1872,6 +1872,42 @@ jobs:
           (p/'skill-requirement-audit.json').write_text(json.dumps(result,indent=2))
           print('SKILL_REQUIREMENT_REFERENCE',json.dumps(result))
           PY
+      - name: Audit granted skill dependency candidates
+        run: |
+          python3 - <<'PY'
+          import json,pathlib,sqlite3,collections
+          p=pathlib.Path('/tmp/decode-probe')
+          db=sqlite3.connect(p/'optional-catalog.sqlite')
+          db.execute('CREATE TABLE granted_skill_dependency(source_table TEXT,source_row INTEGER,field TEXT,ordinal INTEGER,target_table TEXT,target_row INTEGER,target_id TEXT,status TEXT,PRIMARY KEY(source_table,source_row,field,ordinal,target_table))')
+          pairs=[('ModGrantedSkills','Mod','Mods'),('ModGrantedSkills','Skill','ActiveSkills'),('ModGrantedSkills','Skill','GrantedEffects'),('ItemInherentSkills','BaseItemType','BaseItemTypes'),('ItemInherentSkills','SkillsGranted','ActiveSkills'),('ItemInherentSkills','SkillsGranted','GrantedEffects'),('ActiveSkills','GrantedEffect','GrantedEffects'),('GemEffects','AdditionalGrantedEffects','GrantedEffects')]
+          report=[]
+          for src,field,dst in pairs:
+              targets={i:json.loads(raw).get('Id') for i,raw in db.execute('SELECT row_index,raw_json FROM source_rows WHERE table_name=?',(dst,))}
+              counts=collections.Counter()
+              for i,raw in db.execute('SELECT row_index,raw_json FROM source_rows WHERE table_name=?',(src,)):
+                  m=json.loads(raw)
+                  if field not in m:
+                      counts['missing_field']+=1
+                      continue
+                  v=m[field]
+                  if v is None:
+                      counts['null']+=1
+                      continue
+                  for n,x in enumerate(v if isinstance(v,list) else [v]):
+                      if type(x) is not int:
+                          counts['non_integer']+=1
+                          continue
+                      status='AMBIGUOUS_CANDIDATE' if x in targets else 'UNRESOLVED'
+                      counts[status]+=1
+                      db.execute('INSERT INTO granted_skill_dependency VALUES(?,?,?,?,?,?,?,?)',(src,i,field,n,dst,x,targets.get(x),status))
+              report.append({'source':src,'field':field,'target':dst,'counts':dict(counts)})
+          db.execute('CREATE INDEX idx_granted_dependency_target ON granted_skill_dependency(target_table,target_row)')
+          db.commit()
+          assert db.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
+          result={'pairs':report,'certified':False,'scope':'alternative target hypotheses; integer overlap does not establish foreign key semantics; reservation and buff rules unresolved'}
+          (p/'granted-skill-dependency-audit.json').write_text(json.dumps(result,indent=2))
+          print('GRANTED_SKILL_DEPENDENCY',json.dumps(result))
+          PY
       - name: Preserve optional catalog
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -1896,6 +1932,7 @@ jobs:
             /tmp/decode-probe/quality-reference-audit.json
             /tmp/decode-probe/growth-reference-audit.json
             /tmp/decode-probe/skill-requirement-audit.json
+            /tmp/decode-probe/granted-skill-dependency-audit.json
           retention-days: 90
           if-no-files-found: error
       - name: Generate unified validation report

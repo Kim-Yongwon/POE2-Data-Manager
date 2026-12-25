@@ -256,3 +256,33 @@ jobs:
             /tmp/decode-probe/fingerprints.json
             /tmp/decode-probe/cache/*/schema.json
           retention-days: 90
+      - name: Inspect passive identifiers and compare pinned GGG graph
+        run: |
+          python3 - <<'PY'
+          import pathlib,json,urllib.request,zipfile,io,collections
+          p=pathlib.Path('/tmp/decode-probe')
+          rows=json.loads((p/'tables/PassiveSkills.json').read_text())
+          sha='1a72b08b75823aae3110523a81f164a99511e7e7'
+          with urllib.request.urlopen('https://codeload.github.com/grindinggear/poe2-skilltree-export/zip/'+sha,timeout=30) as response:
+              blob=response.read(100_000_001)
+          assert len(blob)<=100_000_000
+          with zipfile.ZipFile(io.BytesIO(blob)) as z:
+              raw=json.loads(z.read('poe2-skilltree-export-'+sha+'/data.json'))
+          nodes={int(k):v for k,v in raw['nodes'].items() if str(k).isdigit() and isinstance(v,dict)}
+          candidates={}
+          for key in sorted(set().union(*(r.keys() for r in rows))):
+              values=[r[key] for r in rows if type(r.get(key)) is int]
+              if not values: continue
+              overlap=set(values)&nodes.keys()
+              candidates[key]={'integer_rows':len(values),'distinct':len(set(values)),'matched_graph_ids':len(overlap),'duplicate_matched_ids':sum(n>1 for k,n in collections.Counter(values).items() if k in overlap)}
+          report={'ggg_sha':sha,'graph_nodes':len(nodes),'cdn_rows':len(rows),'identifier_candidates':candidates,'scope':'candidate overlap only; no semantic ID equivalence asserted'}
+          (p/'graph-comparison.json').write_text(json.dumps(report,indent=2))
+          print(json.dumps(report,indent=2))
+          PY
+      - name: Preserve graph comparison
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: passive-graph-comparison
+          path: /tmp/decode-probe/graph-comparison.json
+          retention-days: 90

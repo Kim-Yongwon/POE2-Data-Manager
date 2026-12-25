@@ -1242,19 +1242,23 @@ jobs:
               if active and common<6: raise ValueError('insufficient hypothetical common budget')
               return {'set_count':2+(extra if active else 0),'common_budget':common+ (constraints['passivePointsGranted'] if active else 0),'weapon_budget_per_set':weapon+(constraints['weaponPassivePointsGranted'] if active else 0),'free_mastery_per_set':free if active else 0}
           def check_selection(state,selections):
+              used=set()
               for key,values in selections.items():
                   if not isinstance(key,int) or not 1<=key<=state['set_count']: raise ValueError('invalid set')
                   if len(values)>state['free_mastery_per_set'] or len(set(values))!=len(values) or not set(values)<=mastery: raise ValueError('invalid mastery selection')
+                  if used & set(values): raise ValueError('mastery already selected in another set')
+                  used.update(values)
           before=scenario(False,12,20)
           after=scenario(True,12,20)
           assert before['set_count']==2 and after['set_count']==3
           assert after['common_budget']==6 and after['weapon_budget_per_set']==26
-          check_selection(after,{1:[46444],3:[46444]})
-          for state,selection in [(before,{3:[]}),(after,{1:[46444,49122]}),(after,{2:[50042]})]:
+          check_selection(after,{1:[46444],3:[49122]})
+          assert db.execute("SELECT count(*) FROM observed_game_evidence WHERE observation_id LIKE '%:mastery-cross-set-exclusive'").fetchone()[0]==1
+          for state,selection in [(before,{3:[]}),(after,{1:[46444,49122]}),(after,{2:[50042]}),(after,{1:[46444],3:[46444]})]:
               try: check_selection(state,selection)
               except ValueError: pass
               else: raise AssertionError('invalid selection accepted')
-          report={'before':before,'after':after,'mastery_candidates':sorted(mastery),'scope':'documented entitlement scenario only; baseline two sets and per-set budget model are assumptions; cross-set duplicate mastery allowed provisionally; no allocation or refund legality certified'}
+          report={'before':before,'after':after,'mastery_candidates':sorted(mastery),'scope':'documented entitlement scenario only; baseline two sets and per-set budget model are assumptions; cross-set duplicate mastery rejected based on user direct game test; no allocation or refund legality certified'}
           (p/'weapon-entitlement-audit.json').write_text(json.dumps(report,indent=2))
           print(json.dumps(report,indent=2))
           PY

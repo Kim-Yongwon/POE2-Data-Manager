@@ -6,6 +6,7 @@ on:
       - 'scripts/modifier_engine.py'
       - 'scripts/support_rules.py'
       - 'scripts/crafting_weights.py'
+      - 'scripts/crafting_eligibility.py'
       - 'data/evidence/in-game/2026-12-25-attack-speed-baseline.json'
       - '.github/workflows/observed-combat.yml'
   workflow_dispatch:
@@ -24,3 +25,4 @@ jobs:
 
       - run: python3 scripts/support_rules.py
       - run: python3 scripts/crafting_weights.py
+      - run: python3 scripts/crafting_eligibility.py

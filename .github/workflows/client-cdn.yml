@@ -1410,6 +1410,29 @@ jobs:
           print(json.dumps(report))
           db.close()
           PY
+      - name: Discover skill gem and icon schema
+        run: |
+          python3 - <<'PY'
+          import json,pathlib
+          p=pathlib.Path('/tmp/decode-probe')
+          files=list((p/'cache').rglob('schema.json'))
+          assert len(files)==1, files
+          doc=json.loads(files[0].read_text())
+          # Preserve exact schema objects, without assuming table or column names.
+          matches=[]
+          def walk(obj,path=()):
+              if isinstance(obj,dict):
+                  names=[v for k,v in obj.items() if k.lower() in ('name','tablename','table') and isinstance(v,str)]
+                  if any(any(t in n.lower() for t in ('gem','skill','itemvisual','icon')) for n in names):
+                      matches.append({'path':list(path),'schema':obj})
+                  for k,v in obj.items(): walk(v,path+(k,))
+              elif isinstance(obj,list):
+                  for i,v in enumerate(obj): walk(v,path+(i,))
+          walk(doc)
+          report={'schema_candidates':matches,'scope':'schema discovery only; no icon bytes or gem tier identification certified'}
+          (p/'gem-schema-audit.json').write_text(json.dumps(report,indent=2))
+          print('GEM_SCHEMA_CANDIDATES',len(matches))
+          PY
       - name: Generate unified validation report
         if: always()
         env:

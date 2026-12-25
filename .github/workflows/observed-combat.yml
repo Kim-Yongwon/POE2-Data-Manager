@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - 'scripts/verify_observed_combat.py'
+      - 'scripts/modifier_engine.py'
       - 'data/evidence/in-game/2026-12-25-attack-speed-baseline.json'
       - '.github/workflows/observed-combat.yml'
   workflow_dispatch:
@@ -16,3 +17,5 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 scripts/verify_observed_combat.py
+
+      - run: python3 scripts/modifier_engine.py

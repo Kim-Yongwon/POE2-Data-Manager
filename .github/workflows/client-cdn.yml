@@ -1991,9 +1991,26 @@ jobs:
                   counts['UNRESOLVED']+=1
                   if len(samples)<10: samples.append({'effect':i,'value':v})
           db.execute('CREATE INDEX idx_reverse_active ON reverse_active_effect_reference(active_row)')
+          db.execute("""
+              CREATE VIEW active_effect_reference_comparison AS
+              SELECT f.source_row AS forward_active_row, f.ordinal,
+                     f.target_row AS effect_row, f.target_id AS effect_id,
+                     r.active_row AS reverse_active_row,
+                     CASE
+                         WHEN r.effect_row IS NULL THEN 'NO_REVERSE_REFERENCE'
+                         WHEN r.active_row = f.source_row THEN 'MATCH'
+                         ELSE 'DIFFERENT_ACTIVE_ROW'
+                     END AS status
+              FROM interaction_reference f
+              LEFT JOIN reverse_active_effect_reference r ON r.effect_row = f.target_row
+              WHERE f.source_table = 'ActiveSkills' AND f.field = 'GrantedEffect'
+                AND f.target_table = 'GrantedEffects' AND f.status = 'REFERENCE_CANDIDATE'
+          """)
+          comparison = dict(db.execute('SELECT status, count(*) FROM active_effect_reference_comparison GROUP BY status ORDER BY status'))
           db.commit()
           assert db.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
           result={'counts':dict(counts),'active_covered':len(reverse),'active_total':len(active),'multiple_effects':sum(len(v)>1 for v in reverse.values()),'unresolved_samples':samples,'certified':False}
+          result['forward_reverse_comparison'] = comparison
           (p/'reverse-active-effect-audit.json').write_text(json.dumps(result,indent=2))
           print('REVERSE_ACTIVE_EFFECT',json.dumps(result))
           PY

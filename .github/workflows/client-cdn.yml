@@ -607,3 +607,53 @@ jobs:
             /tmp/decode-probe/classified-passives.sqlite
           retention-days: 90
           if-no-files-found: error
+      - name: Audit allocation restrictions and isolate special nodes
+        run: |
+          python3 - <<'PY'
+          import json,sqlite3,pathlib,collections
+          p=pathlib.Path('/tmp/decode-probe')
+          db=sqlite3.connect(p/'classified-passives.sqlite')
+          db.execute('PRAGMA foreign_keys=ON')
+          db.executescript("""
+          CREATE TABLE allocation_review(passive_id INTEGER PRIMARY KEY REFERENCES passives(id), route_status TEXT NOT NULL CHECK(route_status IN ('BLOCKED_PENDING_REVIEW','ORDINARY_CANDIDATE')), reasons_json TEXT NOT NULL);
+          CREATE VIEW ordinary_route_candidates AS SELECT p.id,p.graph_json FROM passives p JOIN allocation_review a ON a.passive_id=p.id WHERE a.route_status='ORDINARY_CANDIDATE';
+          """)
+          starts={r[0] for r in db.execute('SELECT passive_id FROM class_start_mapping')}
+          counts=collections.Counter()
+          reasons_count=collections.Counter()
+          fields=collections.Counter()
+          for k,raw,graph,category in db.execute('SELECT p.id,p.raw_json,p.graph_json,n.review_category FROM passives p JOIN node_review n ON n.passive_id=p.id'):
+              r=json.loads(raw)
+              g=json.loads(graph) if graph else {}
+              reasons=[]
+              fields.update(g.keys())
+              if category!='ordinary_candidate': reasons.append(category)
+              if k in starts: reasons.append('class_start')
+              for flag in ('IsAnointmentOnly','IsAscendancyStartingNode','IsFree','IsJustIcon','IsProxyPassive','IsMultipleChoice','IsMultipleChoiceOption','IsExpansion','IsRootOfAtlasTree','IsJewelSocket','IsKeystone'):
+                  if r.get(flag): reasons.append(flag)
+              for key in ('ascendancyId','isAscendancyStart','isMastery','isJewelSocket','isKeystone','isProxy','isMultipleChoice','isMultipleChoiceOption','unlockConstraint'):
+                  if g.get(key): reasons.append('graph:'+key)
+              status='BLOCKED_PENDING_REVIEW' if reasons else 'ORDINARY_CANDIDATE'
+              counts[status]+=1
+              reasons_count.update(reasons)
+              db.execute('INSERT INTO allocation_review VALUES(?,?,?)',(k,status,json.dumps(reasons)))
+          assert sum(counts.values())==db.execute('SELECT count(*) FROM passives').fetchone()[0]
+          assert not db.execute('SELECT id FROM ordinary_route_candidates WHERE graph_json IS NULL').fetchall()
+          assert not (starts & {r[0] for r in db.execute('SELECT id FROM ordinary_route_candidates')})
+          assert not db.execute('PRAGMA foreign_key_check').fetchall()
+          assert db.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
+          db.commit()
+          report={'counts':dict(counts),'reasons':dict(reasons_count),'graph_fields':dict(fields),'scope':'conservative review queue only; ordinary candidates are not certified allocatable; class starts require separate route initialization'}
+          (p/'allocation-review.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          print(json.dumps(report,ensure_ascii=False,indent=2))
+          db.close()
+          PY
+      - name: Preserve allocation review
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: allocation-review
+          path: |
+            /tmp/decode-probe/allocation-review.json
+            /tmp/decode-probe/classified-passives.sqlite
+          retention-days: 90
+          if-no-files-found: error

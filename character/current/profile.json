@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "character": "메디포토",
+  "build": {
+    "ascendancy": "마스터 앳 암즈",
+    "weapons": "한손 검 쌍수",
+    "primary_skill": "충전 베기",
+    "focus": [
+      "물리",
+      "격노"
+    ]
+  },
+  "records": {
+    "passives": "character/archive/POE2_메디포토_패시브.md",
+    "skills": "character/archive/POE2_메디포토_20261223_젬과스킬.md",
+    "currency": "character/archive/POE2_메디포토_20261220_젬과화폐.md",
+    "equipment_history": "character/archive/POE2_메디포토_20261218.md"
+  },
+  "passives": {
+    "unspent": 6,
+    "additional_allocated": [
+      "독을 바른 무기"
+    ],
+    "allocated_ids_complete": false,
+    "excluded": [
+      {
+        "name": "흉포한 격노",
+        "reason": "거리; 목걸이 대안"
+      },
+      {
+        "name": "복수의 광분",
+        "reason": "거리"
+      },
+      {
+        "name": "손상",
+        "reason": "거리"
+      },
+      {
+        "name": "다용도 병기",
+        "reason": "거리"
+      },
+      {
+        "name": "일직선을 이룬 별",
+        "reason": "삭제 기록; 최신 원본 재검증 필요"
+      }
+    ]
+  },
+  "status": "partial_snapshot",
+  "policy": "Prefer latest confirmed game screen; do not infer unallocated nodes from missing records; verify current version and full path cost before recommendation."
+}

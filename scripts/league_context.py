@@ -91,8 +91,8 @@ def test_item_context():
     for i,l,k,a in [('1','season','ORIGIN',1),('2','standard','POSSESSION',1),('3','season','POSSESSION',1)]:
         db.execute("INSERT INTO item_league_evidence VALUES(?,'item',?,'p',?,?,'fixture','VERIFIED')",(i,l,k,a))
     assert infer_item_context(db,['item'],'p',['standard','season'],universe_complete=True)['status']=='UNVERIFIED_CONTEXT'
-    db.execute("INSERT INTO item_league_evidence VALUES('4','new','standard','POSSESSION',0,'fixture','VERIFIED')")
-    db.execute("INSERT INTO item_league_evidence VALUES('5','new','season','POSSESSION',1,'fixture','VERIFIED')")
+    db.execute("INSERT INTO item_league_evidence VALUES('4','new','standard','p','POSSESSION',0,'fixture','VERIFIED')")
+    db.execute("INSERT INTO item_league_evidence VALUES('5','new','season','p','POSSESSION',1,'fixture','VERIFIED')")
     assert infer_item_context(db,['new'],'p',['standard','season'],universe_complete=True)['status']=='UNIQUE_CONTEXT'
     assert infer_item_context(db,['new'],'p',['standard','season'])['status']=='UNVERIFIED_CONTEXT'
     print('synthetic item league checks passed')

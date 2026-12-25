@@ -24,6 +24,30 @@ def check_speed_hypothesis(data):
     assert 2/(1/a+1/a)==a
     return {"status":"UNVERIFIED_HYPOTHESIS","base_aps":str(base),"skill_multiplier":str(skill),"calibrated_increased":str(calibrated),"comparisons":rows}
 
+def audit_speed_sources(data):
+    # Item tooltip APS already incorporates local weapon attack speed.
+    local_weapon_increased = [D("0.10"), D("0.10")]
+    support_increased = D(data["support_modifier_value"])/100
+    a,b = (w["aps"] for w in data["weapons"])
+    base = 2/(1/a+1/b)
+    skill = data["sword_slash"]["skill_base"]["attack_speed_multiplier"]
+    t = data["tests"][0]
+    observed = {s:t[s]["dps"]/t["average_hit"] for s in ("without","with")}
+    # Difference isolates the coefficient of the additive support, conditional on unchanged state.
+    inferred_coefficient = (observed["with"]-observed["without"])/support_increased
+    theoretical_coefficient = base*skill
+    assert local_weapon_increased == [D("0.10"),D("0.10")]
+    assert support_increased == D("0.15")
+    return {"status":"PARTIAL_SOURCE_INVENTORY",
+            "local_weapon_increased_already_in_display_aps":[str(x) for x in local_weapon_increased],
+            "skill_base_multiplier":str(skill),
+            "support_increased":str(support_increased),
+            "unresolved_sources":["allocated passive modifiers","other support modifiers","stance and conditional effects","dual wield attack speed rule"],
+            "inferred_additive_coefficient":str(inferred_coefficient),
+            "hypothesis_coefficient":str(theoretical_coefficient),
+            "coefficient_relative_difference_percent":str((inferred_coefficient/theoretical_coefficient-1)*100),
+            "independent_prediction_certified":False}
+
 def check():
     data=json.loads(Path("data/evidence/in-game/2026-12-25-attack-speed-baseline.json").read_text(),parse_float=D)
     assert data["support_modifier_operator"]=="increased"
@@ -45,6 +69,7 @@ def check():
     assert 53+198+32==c["ward"]
     report={"tests":results,"alternating_hit_expected":str(expected),"equipment_totals_match":True,"scope":"tooltip consistency and observed component sums only; no independently predicted attack speed or full DPS"}
     report["speed_hypothesis"]=check_speed_hypothesis(data)
+    report["speed_source_audit"]=audit_speed_sources(data)
     print(json.dumps(report,ensure_ascii=False))
     return report
 

@@ -1508,7 +1508,7 @@ jobs:
           CREATE TABLE reference_candidates(source_table TEXT,source_row INTEGER,field TEXT,target_table TEXT,target_row INTEGER,PRIMARY KEY(source_table,source_row,field,target_table,target_row),FOREIGN KEY(source_table,source_row) REFERENCES source_rows(table_name,row_index),FOREIGN KEY(target_table,target_row) REFERENCES source_rows(table_name,row_index));
           CREATE INDEX idx_reference_reverse ON reference_candidates(target_table,target_row);
           """)
-          pairs=[('SupportGems','SkillGem','SkillGems'),('SupportGems','Family','SupportGemFamily'),('SupportGems','VisualIdentity','SupportGemSocketedVisualIdentity'),('SkillGems','GemEffects','GemEffects'),('SkillGems','BaseItemType','BaseItemTypes'),('BaseItemTypes','ItemVisualIdentity','ItemVisualIdentity'),('BaseItemTypes','ItemClass','ItemClasses'),('BaseItemTypes','Tags','Tags'),('BaseItemTypes','Implicit_Mods','Mods'),('Mods','SpawnWeight_Tags','Tags'),('Mods','GenerationWeight_Tags','Tags'),('GrantedEffectsPerLevel','GrantedEffect','GrantedEffects'),('GrantedEffects','ActiveSkill','ActiveSkills'),('GemEffects','GrantedEffect','GrantedEffects'),('GrantedEffects','StatSet','SkillStatSets'),('GrantedEffects','AdditionalStatSets','SkillStatSets'),('Mods','Families','ModFamily')]
+          pairs=[('SupportGems','SkillGem','SkillGems'),('SupportGems','Family','SupportGemFamily'),('SupportGems','VisualIdentity','SupportGemSocketedVisualIdentity'),('SkillGems','GemEffects','GemEffects'),('SkillGems','BaseItemType','BaseItemTypes'),('BaseItemTypes','ItemVisualIdentity','ItemVisualIdentity'),('BaseItemTypes','ItemClass','ItemClasses'),('BaseItemTypes','Tags','Tags'),('BaseItemTypes','Implicit_Mods','Mods'),('Mods','SpawnWeight_Tags','Tags'),('Mods','GenerationWeight_Tags','Tags'),('GrantedEffectsPerLevel','GrantedEffect','GrantedEffects'),('GrantedEffects','ActiveSkill','ActiveSkills'),('GemEffects','GrantedEffect','GrantedEffects'),('GrantedEffects','StatSet','GrantedEffectStatSets'),('GrantedEffects','AdditionalStatSets','GrantedEffectStatSets'),('Mods','Families','ModFamily')]
           report=[]
           for src,field,dst in pairs:
               targets={r[0] for r in db.execute('SELECT row_index FROM source_rows WHERE table_name=?',(dst,))}
@@ -1597,7 +1597,7 @@ jobs:
           p=pathlib.Path('/tmp/decode-probe')
           db=sqlite3.connect(p/'optional-catalog.sqlite')
           tables={}
-          for name in ('ModFamilies','Tags','ItemClasses','GrantedEffects','GrantedEffectsPerLevel','BaseItemTypes','SkillStatSets','SkillStatSetsPerLevel','ModFamily'):
+          for name in ('ModFamilies','Tags','ItemClasses','GrantedEffects','GrantedEffectsPerLevel','BaseItemTypes','SkillStatSets','SkillStatSetsPerLevel','ModFamily','GrantedEffectStatSets','GrantedEffectStatSetsPerLevel','Characters','Ascendancy'):
               rows=db.execute('SELECT raw_json FROM source_rows WHERE table_name=? ORDER BY row_index LIMIT 3',(name,)).fetchall()
               tables[name]={'count':db.execute('SELECT count(*) FROM source_rows WHERE table_name=?',(name,)).fetchone()[0],'samples':[json.loads(x[0]) for x in rows]}
           report={'tables':tables,'status':'CANDIDATE_ONLY','scope':'raw reference discovery; no enum mapping certified'}
@@ -1646,6 +1646,23 @@ jobs:
           (p/'crafting-family-audit.json').write_text(json.dumps(report,indent=2))
           print('CRAFTING_FAMILY_AUDIT',json.dumps(report))
           PY
+      - name: Audit universal stat set field structure
+        run: |
+          python3 - <<'PY'
+          import json,pathlib,sqlite3,collections
+          p=pathlib.Path('/tmp/decode-probe')
+          db=sqlite3.connect(p/'optional-catalog.sqlite')
+          report={}
+          for name in ('GrantedEffectStatSets','GrantedEffectStatSetsPerLevel','Characters','Ascendancy'):
+              fields=collections.defaultdict(collections.Counter)
+              count=0
+              for (raw,) in db.execute('SELECT raw_json FROM source_rows WHERE table_name=?',(name,)):
+                  count+=1
+                  for k,v in json.loads(raw).items():fields[k][type(v).__name__]+=1
+              report[name]={'rows':count,'fields':{k:dict(v) for k,v in fields.items()}}
+          (p/'universal-stat-schema-audit.json').write_text(json.dumps(report,indent=2))
+          print('UNIVERSAL_STAT_SCHEMA',json.dumps(report))
+          PY
       - name: Preserve optional catalog
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -1660,6 +1677,7 @@ jobs:
             /tmp/decode-probe/crafting-reference-audit.json
             /tmp/decode-probe/skill-level-audit.json
             /tmp/decode-probe/crafting-family-audit.json
+            /tmp/decode-probe/universal-stat-schema-audit.json
           retention-days: 90
           if-no-files-found: error
       - name: Generate unified validation report

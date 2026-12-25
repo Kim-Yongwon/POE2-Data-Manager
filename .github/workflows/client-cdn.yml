@@ -1812,6 +1812,30 @@ jobs:
           (p/'stat-scope-audit.json').write_text(json.dumps(report,indent=2))
           print('STAT_SCOPE_REFERENCE',json.dumps(report))
           PY
+      - name: Execute quality reference and growth curve audits
+        run: |
+          python3 scripts/quality_reference.py /tmp/decode-probe/optional-catalog.sqlite | tee /tmp/decode-probe/quality-reference-audit.json
+          python3 - <<'PY'
+          import json,pathlib,sqlite3,collections
+          p=pathlib.Path('/tmp/decode-probe')
+          db=sqlite3.connect(p/'optional-catalog.sqlite')
+          db.execute('CREATE TABLE attack_growth_reference(row_id INTEGER PRIMARY KEY,skill_type INTEGER,gem_level INTEGER,scaling_json TEXT,status TEXT)')
+          db.execute('CREATE TABLE minion_growth_reference(row_id INTEGER PRIMARY KEY,gem_level INTEGER,minion_level INTEGER,status TEXT)')
+          for i,raw in db.execute("SELECT row_index,raw_json FROM source_rows WHERE table_name='AttackSkillDamageScalingValues'"):
+              m=json.loads(raw)
+              db.execute('INSERT INTO attack_growth_reference VALUES(?,?,?,?,?)',(i,m['SkillType'],m['GemLevel'],json.dumps(m['Scaling']),'REFERENCE_CANDIDATE'))
+          for i,raw in db.execute("SELECT row_index,raw_json FROM source_rows WHERE table_name='MinionGemLevelScaling'"):
+              m=json.loads(raw)
+              db.execute('INSERT INTO minion_growth_reference VALUES(?,?,?,?)',(i,m['GemLevel'],m['MinionLevel'],'REFERENCE_CANDIDATE'))
+          db.execute('CREATE INDEX idx_attack_growth ON attack_growth_reference(skill_type,gem_level)')
+          db.execute('CREATE INDEX idx_minion_growth ON minion_growth_reference(gem_level)')
+          db.commit()
+          assert db.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
+          assert not db.execute('PRAGMA foreign_key_check').fetchall()
+          report={'attack_rows':db.execute('SELECT count(*) FROM attack_growth_reference').fetchone()[0],'minion_rows':db.execute('SELECT count(*) FROM minion_growth_reference').fetchone()[0],'attack_duplicate_keys':db.execute('SELECT count(*) FROM (SELECT skill_type,gem_level FROM attack_growth_reference GROUP BY skill_type,gem_level HAVING count(*)>1)').fetchone()[0],'minion_duplicate_keys':db.execute('SELECT count(*) FROM (SELECT gem_level FROM minion_growth_reference GROUP BY gem_level HAVING count(*)>1)').fetchone()[0],'certified':False,'scope':'raw curves only; no interpolation or enum mapping'}
+          (p/'growth-reference-audit.json').write_text(json.dumps(report,indent=2))
+          print('GROWTH_REFERENCE',json.dumps(report))
+          PY
       - name: Preserve optional catalog
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -1833,6 +1857,8 @@ jobs:
             /tmp/decode-probe/class-reference-audit.json
             /tmp/decode-probe/combat-rule-source-schema.json
             /tmp/decode-probe/stat-scope-audit.json
+            /tmp/decode-probe/quality-reference-audit.json
+            /tmp/decode-probe/growth-reference-audit.json
           retention-days: 90
           if-no-files-found: error
       - name: Generate unified validation report

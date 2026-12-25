@@ -1,0 +1,36 @@
+name: Pinned upstream download test
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/pinned-download.yml'
+permissions:
+  contents: read
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download exact revisions and inspect archives
+        run: |
+          python3 - <<'PY'
+          import json, urllib.request, zipfile, hashlib, re
+          from pathlib import Path
+          versions=json.loads(Path('data/upstream-versions.json').read_text())
+          for name, item in versions.items():
+              sha=item['sha']
+              assert re.fullmatch('[0-9a-f]{40}',sha)
+              url='https://codeload.github.com/'+item['repository']+'/zip/'+sha
+              path=Path(name+'.zip')
+              with urllib.request.urlopen(url,timeout=120) as response, path.open('wb') as out:
+                  while chunk := response.read(1024*1024):
+                      out.write(chunk)
+              with zipfile.ZipFile(path) as z:
+                  assert z.testzip() is None
+                  names=z.namelist()
+                  assert names and all(n.split('/')[0].endswith(sha) for n in names)
+                  print(name, sha, 'entries',len(names),'bytes',path.stat().st_size)
+                  print('Candidate source files:', [n for n in names if n.endswith('/data.json') or '/TreeData/' in n][:30])
+              print('SHA256',hashlib.file_digest(path.open('rb'),'sha256').hexdigest())
+          PY

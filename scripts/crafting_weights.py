@@ -3,6 +3,7 @@ from fractions import Fraction
 
 def ordered_weight(entries, tags):
     """First matching tag, including zero; unknown input must not be skipped."""
+    tags = frozenset(tags)
     for tag, weight in entries:
         if tag is None or type(weight) is not int or weight < 0:
             return None
@@ -34,4 +35,7 @@ if __name__ == "__main__":
     assert distribution(iter([("a",100),("b",300)]))=={"a":Fraction(1,4),"b":Fraction(3,4)}
     assert distribution([(None,100)]) is None
     assert distribution([(" ",100)]) is None
+    assert ordered_weight([("axe",50),("sword",20)],iter(["sword"]))==20
+    assert distribution([("a",0)]) is None
+    assert distribution([("a",-1)]) is None
     print("crafting weight fixtures passed")

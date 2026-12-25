@@ -471,3 +471,52 @@ jobs:
             /tmp/decode-probe/classified-passives.sqlite
           retention-days: 90
           if-no-files-found: error
+      - name: Correct class start references against official class ordering
+        run: |
+          python3 - <<'PY'
+          import json,sqlite3,pathlib,urllib.request,zipfile,io
+          p=pathlib.Path('/tmp/decode-probe')
+          version=json.loads(pathlib.Path('data/upstream-versions.json').read_text())['GGG']
+          with urllib.request.urlopen('https://codeload.github.com/'+version['repository']+'/zip/'+version['sha'],timeout=30) as response:
+              archive=response.read(100000001)
+          assert len(archive)<=100000000
+          with zipfile.ZipFile(io.BytesIO(archive)) as z:
+              raw=json.loads(z.read('poe2-skilltree-export-'+version['sha']+'/data.json'))
+          classes=raw['classes']
+          assert isinstance(classes,list) and len(classes)==12
+          db=sqlite3.connect(p/'classified-passives.sqlite')
+          db.execute('PRAGMA foreign_keys=ON')
+          db.execute('CREATE TABLE class_start_mapping(class_index INTEGER PRIMARY KEY, class_name TEXT NOT NULL, passive_id INTEGER NOT NULL REFERENCES passives(id), source_sha TEXT NOT NULL)')
+          mapping={}
+          for k,g in db.execute('SELECT id,graph_json FROM passives WHERE graph_json IS NOT NULL'):
+              g=json.loads(g)
+              for i in g.get('classStartIndex',[]):
+                  assert type(i) is int and 0<=i<len(classes) and i not in mapping
+                  mapping[i]=k
+          assert set(mapping)==set(range(len(classes)))
+          root=raw['nodes']['root']
+          root_neighbors={int(x) for x in root.get('out',[])+root.get('in',[]) if str(x).isdigit()}
+          assert set(mapping.values())==root_neighbors
+          rows=[]
+          for i,k in sorted(mapping.items()):
+              name=classes[i]['name']
+              assert isinstance(name,str) and name
+              db.execute('INSERT INTO class_start_mapping VALUES(?,?,?,?)',(i,name,k,version['sha']))
+              rows.append({'class_index':i,'class_name':name,'passive_id':k})
+          db.commit()
+          assert not db.execute('PRAGMA foreign_key_check').fetchall()
+          assert db.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
+          report={'mapping':rows,'source':version,'scope':'official graph class ordering and root adjacency; playable availability and allocation rules not certified'}
+          (p/'class-start-correction.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          print(json.dumps(report,ensure_ascii=False,indent=2))
+          db.close()
+          PY
+      - name: Preserve corrected class start mapping
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: corrected-class-starts
+          path: |
+            /tmp/decode-probe/class-start-correction.json
+            /tmp/decode-probe/classified-passives.sqlite
+          retention-days: 90
+          if-no-files-found: error

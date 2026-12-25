@@ -134,3 +134,47 @@ jobs:
           name: cdn-probe
           path: /tmp/cdn-probe/
           retention-days: 90
+      - name: Discover patch and sample official bundle index
+        run: |
+          mkdir -p /tmp/patch-sample
+          timeout 45s python3 - <<'PY'
+          import socket, re, time, urllib.request, pathlib, json, hashlib
+          out=pathlib.Path('/tmp/patch-sample')
+          deadline=time.monotonic()+12
+          reply=b''
+          with socket.create_connection(('patch.pathofexile2.com',13060),timeout=8) as s:
+              s.sendall(bytes([1,7]))
+              while len(reply)<4096 and time.monotonic()<deadline:
+                  s.settimeout(max(0.1,deadline-time.monotonic()))
+                  chunk=s.recv(4096-len(reply))
+                  if not chunk: break
+                  reply+=chunk
+                  start=reply.find('https://'.encode('utf-16le'))
+                  if start>0 and len(reply)>=start+reply[start-1]*2:
+                      url=reply[start:start+reply[start-1]*2].decode('utf-16le')
+                      break
+              else: raise RuntimeError('No complete patch response')
+          if not re.fullmatch(r'https://patch-poe2\.poecdn\.com/[0-9]+(?:\.[0-9]+)+/',url):
+              raise RuntimeError('Unexpected CDN URL')
+          (out/'patch.json').write_text(json.dumps({'cdn':url,'patch':url.rstrip('/').split('/')[-1]}))
+          print('Patch:',url,flush=True)
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs): return None
+          opener=urllib.request.build_opener(NoRedirect())
+          req=urllib.request.Request(url+'Bundles2/_.index.bin',headers={'Range':'bytes=0-65535','Accept-Encoding':'identity'})
+          with opener.open(req,timeout=15) as response:
+              if response.status not in (200,206): raise RuntimeError('Unexpected HTTP status')
+              sample=response.read(65536)
+              if not sample: raise RuntimeError('Empty sample')
+              (out/'index-prefix.bin').write_bytes(sample)
+              report={'status':response.status,'bytes':len(sample),'sha256':hashlib.sha256(sample).hexdigest(),'content_range':response.headers.get('Content-Range')}
+              (out/'sample.json').write_text(json.dumps(report))
+              print(report)
+          PY
+      - name: Preserve patch sample
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: patch-sample
+          path: /tmp/patch-sample/
+          retention-days: 90

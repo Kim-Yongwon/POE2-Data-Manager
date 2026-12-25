@@ -6,11 +6,13 @@
   "images": [
     {
       "library_path": "/POE2_패시브_20261226_상단.webp",
-      "sha256": "59de01a21e1ad60b8ea98fbbd52444e3babb3172afa09c49e73b3efa94b6ecf1"
+      "sha256": "59de01a21e1ad60b8ea98fbbd52444e3babb3172afa09c49e73b3efa94b6ecf1",
+      "file_name": "image(20261225-162454).webp"
     },
     {
       "library_path": "/POE2_패시브_20261226_하단.webp",
-      "sha256": "22030c678e64c3ac1d3b023ce2144ae810ac0829cb39092fe26d4f5382778862"
+      "sha256": "22030c678e64c3ac1d3b023ce2144ae810ac0829cb39092fe26d4f5382778862",
+      "file_name": "image(20261225-162512).webp"
     }
   ],
   "observed": {
@@ -33,11 +35,279 @@
     "spirit_available": 43,
     "spirit_total": 133
   },
-  "allocation_mapping_status": "PENDING",
-  "allocated_node_ids": null,
+  "allocation_mapping_status": "CAPTURE_MAPPED",
+  "allocated_node_ids": [
+    97,
+    1019,
+    2394,
+    2843,
+    2847,
+    3131,
+    4377,
+    7341,
+    8092,
+    8493,
+    9217,
+    9535,
+    9762,
+    10783,
+    10998,
+    13081,
+    14254,
+    14926,
+    15855,
+    16347,
+    16538,
+    17340,
+    20091,
+    21274,
+    21438,
+    21755,
+    21762,
+    22533,
+    24963,
+    26663,
+    27290,
+    28175,
+    28304,
+    32555,
+    34061,
+    36044,
+    37276,
+    37963,
+    38564,
+    38779,
+    40341,
+    41210,
+    43578,
+    44330,
+    44605,
+    44765,
+    44836,
+    45488,
+    45824,
+    46565,
+    47893,
+    48635,
+    49657,
+    50273,
+    50609,
+    52125,
+    52373,
+    52442,
+    52556,
+    54099,
+    54282,
+    56342,
+    56608,
+    56910,
+    56978,
+    57774,
+    58109,
+    59028,
+    59263,
+    59915,
+    61281,
+    61396,
+    63267,
+    63526,
+    64471,
+    65424
+  ],
   "limitations": [
-    "screenshots stored in user library, not Git repository",
-    "node IDs and attribute choices not yet mapped",
-    "display version from earlier user report"
-  ]
+    "Captures record the visible tree at the time of observation.",
+    "Graph IDs use the pinned GGG export. The reported client version and CDN version have no verified equivalence.",
+    "Jewel identity, live character state and per-set combat effects require separate evidence."
+  ],
+  "graph": {
+    "source_commit": "1a72b08b75823aae3110523a81f164a99511e7e7",
+    "database_sha256": "15384912a426df9334e0af84012777db18ad201077a9f78e1d34caae4378a0ee",
+    "class_start_id": 50986
+  },
+  "mapping": {
+    "basis": "Position and visible connections in two overlapping captures, checked against the archived allocation record and the pinned GGG graph.",
+    "regular_nodes_by_region": {
+      "duelist_start": [
+        59915,
+        97,
+        14254,
+        52442,
+        34061,
+        56910,
+        13081,
+        44605,
+        38779,
+        44836,
+        14926,
+        50609,
+        8092,
+        59028,
+        41210,
+        43578
+      ],
+      "attributes": [
+        49657,
+        58109,
+        63526,
+        48635,
+        21755,
+        21274,
+        56608,
+        56978,
+        28304,
+        54282,
+        21762,
+        28175,
+        52125,
+        64471,
+        2847,
+        8493,
+        54099
+      ],
+      "dual_wield": [
+        57774,
+        47893,
+        65424,
+        63267,
+        50273,
+        4377,
+        45488,
+        3131,
+        2394
+      ],
+      "movement": [
+        40341,
+        17340,
+        22533,
+        26663,
+        44765
+      ],
+      "armour_and_evasion": [
+        1019,
+        21438,
+        10998,
+        61396,
+        2843,
+        36044
+      ],
+      "brinerot": [
+        24963,
+        32555,
+        9535
+      ],
+      "swords": [
+        45824,
+        9762,
+        10783,
+        27290,
+        59263,
+        38564,
+        37963,
+        20091,
+        15855,
+        46565
+      ],
+      "rage": [
+        52373,
+        52556,
+        16347,
+        37276,
+        56342,
+        7341
+      ],
+      "coated_arms": [
+        61281,
+        9217,
+        16538,
+        44330
+      ]
+    },
+    "duelist_skill_override_ids": {
+      "97": 15734,
+      "8092": 404,
+      "13081": 39350,
+      "14254": 6751,
+      "14926": 18313,
+      "34061": 44281,
+      "38779": 64307,
+      "41210": 33858,
+      "43578": 45174,
+      "44605": 63630,
+      "44836": 49869,
+      "50609": 17849,
+      "52442": 59576,
+      "56910": 33232,
+      "59028": 9,
+      "59915": 64678
+    },
+    "attribute_choices": {
+      "dexterity": [
+        49657,
+        21755,
+        54282,
+        2847,
+        8493,
+        21762
+      ],
+      "intelligence": [
+        63526
+      ],
+      "strength": [
+        58109,
+        48635,
+        56608,
+        56978,
+        21274,
+        52125,
+        54099,
+        64471,
+        28175,
+        28304
+      ]
+    },
+    "ascendancy_start_id": 62386,
+    "ascendancy_node_ids": [
+      30726,
+      34463,
+      45394,
+      50042
+    ],
+    "weapon_mastery_by_set": {
+      "I": 46444,
+      "II": null,
+      "III": null
+    },
+    "screen_projections": [
+      {
+        "file_name": "image(20261225-162454).webp",
+        "scale": 0.11567036,
+        "offset_x": 919.2631,
+        "offset_y": 212.3359
+      },
+      {
+        "file_name": "image(20261225-162512).webp",
+        "scale": 0.11540238,
+        "offset_x": 1121.6808,
+        "offset_y": -427.1018
+      }
+    ],
+    "attack_speed_tooltips": {
+      "increased_attack_speed_nodes": [
+        97,
+        14254,
+        52442,
+        9535
+      ],
+      "increased_while_dual_wielding_nodes": [
+        57774,
+        47893,
+        3131,
+        2394
+      ],
+      "increased_after_killing_nodes": [
+        17340,
+        59263
+      ]
+    }
+  }
 }

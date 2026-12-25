@@ -1,0 +1,277 @@
+{
+  "schema_version": 1,
+  "observed_date": "2026-12-25",
+  "league": "Conquerors of Wraeclast",
+  "location": "hideout",
+  "character_level": 62,
+  "combat_baseline": "data/evidence/in-game/2026-12-25-attack-speed-baseline.json",
+  "source_image": {
+    "file_name": "image(20261225-143927).webp",
+    "sha256": "0a83e6aabfc11ca987a2525db64d01bda18daae337fbafa1e2b49d9b3752a4ae"
+  },
+  "equipment": {
+    "main_hand": {
+      "name": "극락",
+      "base": "낫 검",
+      "source_image": {
+        "file_name": "image(20261225-143144).webp",
+        "sha256": "b2d857d89c7640d61c3c32c6606456c5b0318cd14d11bb799cee02c4d6806ecf"
+      },
+      "quality_percent": 20,
+      "display_aps": 1.54,
+      "physical_damage": [
+        66,
+        114
+      ],
+      "weapon_attack_speed_increased_percent": 10,
+      "granted_skill": {
+        "name": "모래의 공성전",
+        "base_level": 8
+      },
+      "on_hit_armour_break": 143,
+      "conditional_effects": [
+        {
+          "condition": "준비 태세에서 스킬 사용 후",
+          "effect": "모래투성이 획득"
+        }
+      ]
+    },
+    "off_hand": {
+      "name": "혼백 가시등",
+      "base": "커틀라스",
+      "source_image": {
+        "file_name": "image(20261225-143209).webp",
+        "sha256": "8bb142cd2055e001f66a890abe253c8f69d1066dad14a04243f64509f4b2ce55"
+      },
+      "quality_percent": 20,
+      "display_aps": 1.65,
+      "physical_damage": [
+        95,
+        141
+      ],
+      "cold_damage": [
+        19,
+        31
+      ],
+      "lightning_damage": [
+        1,
+        17
+      ],
+      "weapon_attack_speed_increased_percent": 10,
+      "melee_skill_levels": 2,
+      "granted_skill": {
+        "name": "흘려보내기"
+      },
+      "ready_stance_movement_penalty_less_percent": 25
+    },
+    "helmet": {
+      "name": "가시나무 앞챙",
+      "base": "룬벼림 차폐 헬름",
+      "source_image": {
+        "file_name": "image(20261225-143220).webp",
+        "sha256": "dd28583bb7a9f791537a6e73bced5c5f69eb29274af3847bac12cf39dac2b929"
+      },
+      "quality_percent": 20,
+      "armour": 218,
+      "evasion": 204,
+      "ward": 53,
+      "maximum_life": 55,
+      "maximum_mana": 14,
+      "resistance_percent": {
+        "fire": 9,
+        "cold": 10,
+        "lightning": 20
+      }
+    },
+    "body_armour": {
+      "name": "가시털멧돼지",
+      "base": "룬숙련 가죽 조끼",
+      "source_image": {
+        "file_name": "image(20261225-143230).webp",
+        "sha256": "c8dd474434ef19ccfdf02a1448b5e29d36f78cf9ba8bd61870dec0611ed9ce0d"
+      },
+      "quality_percent": 20,
+      "evasion": 49,
+      "ward": 198,
+      "life_modifiers": [
+        30,
+        41
+      ],
+      "evasion_reduced_percent": 50,
+      "maximum_rage": 19,
+      "life_regeneration_per_rage_per_second": 1,
+      "rage_when_hit_by_enemy": 5,
+      "rage_when_critically_hit_by_enemy": 30
+    },
+    "gloves": {
+      "name": "적의 관절",
+      "base": "이중 건틀릿",
+      "source_image": {
+        "file_name": "image(20261225-143240).webp",
+        "sha256": "9915d39a266712d1280b5aaf2bd3c68ae1fc9700241cc6f20c29b48e7296ba9f"
+      },
+      "armour": 54,
+      "evasion": 48,
+      "maximum_life": 57,
+      "melee_skill_levels": 1,
+      "lightning_damage_to_attacks": [
+        1,
+        21
+      ],
+      "physical_attack_damage_life_leech_percent": 6.52,
+      "resistance_percent": {
+        "fire": 10,
+        "lightning": 30
+      }
+    },
+    "boots": {
+      "name": "독사의 길",
+      "base": "룬벼림 징 박힌 장화",
+      "source_image": {
+        "file_name": "image(20261225-143249).webp",
+        "sha256": "af084dff21167e67224d7a4cc52dc5b4a554a6b94be8ed81392033c88d6945cb"
+      },
+      "evasion": 154,
+      "ward": 32,
+      "movement_speed_increased_percent": 20,
+      "maximum_life": 45,
+      "dexterity": 12,
+      "life_regeneration_per_second": 10.4,
+      "resistance_percent": {
+        "fire": 10,
+        "lightning": 17
+      }
+    },
+    "belt": {
+      "name": "침략 갑 목걸이",
+      "base": "리넨 허리띠",
+      "source_image": {
+        "file_name": "image(20261225-143258).webp",
+        "sha256": "3c3e4ecc877f1b8e05fc348f33d1f29f1119b565b87e1d04ffd1d8633ae414c9"
+      },
+      "corrupted": true,
+      "charm_slots_display": 2,
+      "maximum_life": 50,
+      "strength": 23,
+      "evasion_increased_percent": 16,
+      "mana_recovered_from_flasks_increased_percent": 37,
+      "resistance_percent": {
+        "cold": 32,
+        "chaos": 15
+      }
+    },
+    "amulet": {
+      "name": "엔트로피 목가리개",
+      "base": "진홍색 목걸이",
+      "source_image": {
+        "file_name": "image(20261225-143313).webp",
+        "sha256": "a25203fa398075f20a09b30d2e2f8ee174aa0c249fd8cc1848d25c8caaf59703"
+      },
+      "strength": 16,
+      "accuracy": 70,
+      "maximum_mana": 12,
+      "spirit": 33,
+      "critical_chance_increased_percent": 10,
+      "life_regeneration_modifiers_per_second": [
+        3.3,
+        2.9
+      ]
+    },
+    "left_ring": {
+      "name": "용의 손아귀",
+      "base": "사파이어 반지",
+      "source_image": {
+        "file_name": "image(20261225-143321).webp",
+        "sha256": "633145b9858359218282255903460e4a835700c86913a01c08c7b989bd36b396"
+      },
+      "cold_damage_increased_percent": 11,
+      "evasion_bonus": 86,
+      "maximum_life": 61,
+      "physical_attack_damage_mana_leech_percent": 5.72,
+      "mana_per_enemy_killed": 8,
+      "resistance_percent": {
+        "cold": 28,
+        "lightning": 25
+      }
+    },
+    "right_ring": {
+      "name": "경악의 선회",
+      "base": "분광 반지",
+      "source_image": {
+        "file_name": "image(20261225-143328).webp",
+        "sha256": "81075a80fd5d9164981af3dee7b965bc6a00c9c0b81c9b232b6279a85a283da8"
+      },
+      "all_elemental_resistance_percent": 9,
+      "fire_damage_increased_percent": 21,
+      "lightning_damage_increased_percent": 21,
+      "maximum_life": 123,
+      "fire_resistance_percent": 21,
+      "life_per_enemy_killed": 29,
+      "mana_regeneration_increased_percent": 19
+    }
+  },
+  "skills": [
+    {
+      "name": "검 베기",
+      "effective_level": 17,
+      "gem_level": 14,
+      "source_image": {
+        "file_name": "image(20261225-144346).webp",
+        "sha256": "146e11bf3420822aeffd6378484d60e7d2f66fa98d9017cc1cf41ba2742dcd10"
+      }
+    },
+    {
+      "name": "흘려보내기",
+      "effective_level": 17,
+      "source_image": {
+        "file_name": "image(20261225-143417).webp",
+        "sha256": "ba8e6849cf016f7f0b5258ddf08d74dbffbcfa49c118c1299e1c05d587b0cbcc"
+      }
+    },
+    {
+      "name": "투기장의 피",
+      "effective_level": 14,
+      "source_image": {
+        "file_name": "image(20261225-143417).webp",
+        "sha256": "ba8e6849cf016f7f0b5258ddf08d74dbffbcfa49c118c1299e1c05d587b0cbcc"
+      }
+    },
+    {
+      "name": "모래의 공성전",
+      "effective_level": 11,
+      "source_image": {
+        "file_name": "image(20261225-143417).webp",
+        "sha256": "ba8e6849cf016f7f0b5258ddf08d74dbffbcfa49c118c1299e1c05d587b0cbcc"
+      }
+    },
+    {
+      "name": "피 묻은 칼날",
+      "effective_level": 15,
+      "source_image": {
+        "file_name": "image(20261225-143520).webp",
+        "sha256": "108d682d88af17631e1dc5eae6e898dc5a09543146a5793778f74dfe579eae87"
+      }
+    },
+    {
+      "name": "충전 베기",
+      "effective_level": 16,
+      "source_image": {
+        "file_name": "image(20261225-143520).webp",
+        "sha256": "108d682d88af17631e1dc5eae6e898dc5a09543146a5793778f74dfe579eae87"
+      }
+    },
+    {
+      "name": "회오리바람",
+      "effective_level": 15,
+      "source_image": {
+        "file_name": "image(20261225-143520).webp",
+        "sha256": "108d682d88af17631e1dc5eae6e898dc5a09543146a5793778f74dfe579eae87"
+      }
+    }
+  ],
+  "limitations": [
+    "Observed equipment tooltips and displayed skill levels. The attack-speed record supplies the separate support attachment states.",
+    "Equipped jewels, exact support lists for other skills, and active combat conditions require separate evidence.",
+    "Rage gain effects are recorded as tooltip values. Their stacking and trigger order are unverified."
+  ]
+}

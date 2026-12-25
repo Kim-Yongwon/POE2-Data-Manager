@@ -14,7 +14,9 @@
     "passives": "character/archive/POE2_메디포토_패시브.md",
     "skills": "character/archive/POE2_메디포토_20261223_젬과스킬.md",
     "currency": "character/archive/POE2_메디포토_20261220_젬과화폐.md",
-    "equipment_history": "character/archive/POE2_메디포토_20261218.md"
+    "equipment_history": "character/archive/POE2_메디포토_20261218.md",
+    "passive_snapshot": "data/evidence/in-game/2026-12-26-passive-snapshot.json",
+    "loadout_snapshot": "data/evidence/in-game/2026-12-25-loadout.json"
   },
   "passives": {
     "unspent": 6,
@@ -43,7 +45,12 @@
         "name": "일직선을 이룬 별",
         "reason": "삭제 기록; 최신 원본 재검증 필요"
       }
-    ]
+    ],
+    "capture_mapping": {
+      "observed_date": "2026-12-26",
+      "regular_node_count": 76,
+      "status": "CAPTURE_MAPPED"
+    }
   },
   "status": "partial_snapshot",
   "policy": "Prefer latest confirmed game screen; do not infer unallocated nodes from missing records; verify current version and full path cost before recommendation."

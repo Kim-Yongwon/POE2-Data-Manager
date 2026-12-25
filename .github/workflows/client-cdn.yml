@@ -426,3 +426,48 @@ jobs:
             /tmp/decode-probe/classified-passives.sqlite
           retention-days: 90
           if-no-files-found: error
+      - name: Materialize passive stat links and audit class starts
+        run: |
+          python3 - <<'PY'
+          import json,sqlite3,pathlib,collections
+          p=pathlib.Path('/tmp/decode-probe')
+          db=sqlite3.connect(p/'classified-passives.sqlite')
+          db.execute('PRAGMA foreign_keys=ON')
+          stats=json.loads((p/'tables/Stats.json').read_text())
+          db.executescript('CREATE TABLE stat_definitions(row_index INTEGER PRIMARY KEY, stat_id TEXT NOT NULL, raw_json TEXT NOT NULL); CREATE TABLE passive_stat_links(passive_id INTEGER REFERENCES passives(id), slot INTEGER, stat_row INTEGER REFERENCES stat_definitions(row_index), raw_value INTEGER, PRIMARY KEY(passive_id,slot));')
+          db.executemany('INSERT INTO stat_definitions VALUES(?,?,?)',[(r['_index'],r['Id'],json.dumps(r,ensure_ascii=False)) for r in stats])
+          starts=[]
+          examples=[]
+          counts=collections.Counter()
+          for k,raw,graph in db.execute('SELECT id,raw_json,graph_json FROM passives'):
+              r=json.loads(raw)
+              g=json.loads(graph) if graph else {}
+              refs=r.get('Stats') or []
+              assert len(refs)<=7,(k,refs)
+              for i,v in enumerate(refs,1):
+                  assert type(v) is int and 0<=v<len(stats)
+                  val=r.get('Stat%dValue'%i)
+                  db.execute('INSERT INTO passive_stat_links VALUES(?,?,?,?)',(k,i,v,val))
+                  counts['links']+=1
+              if graph and refs and len(examples)<20:
+                  examples.append({'id':k,'name':r.get('Name'),'raw_pairs':[(stats[v]['Id'],r.get('Stat%dValue'%i)) for i,v in enumerate(refs,1)],'official_text':g.get('stats')})
+              if graph and ('classStartIndex' in g or 'classStartIndices' in g):
+                  starts.append({'id':k,'row_index':r['_index'],'classStartIndex':g.get('classStartIndex'),'classStartIndices':g.get('classStartIndices')})
+          db.commit()
+          assert counts['links']==db.execute('SELECT count(*) FROM passive_stat_links').fetchone()[0]
+          assert not db.execute('PRAGMA foreign_key_check').fetchall()
+          assert db.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
+          report={'stat_definitions':len(stats),'links':counts['links'],'distinct_stat_ids':len(set(r['Id'] for r in stats)),'class_starts':starts,'examples':examples,'scope':'raw positional mapping; display semantics and allocation not certified'}
+          (p/'stat-link-audit.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          print(json.dumps(report,ensure_ascii=False,indent=2))
+          db.close()
+          PY
+      - name: Preserve stat link audit
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: passive-stat-links
+          path: |
+            /tmp/decode-probe/stat-link-audit.json
+            /tmp/decode-probe/classified-passives.sqlite
+          retention-days: 90
+          if-no-files-found: error

@@ -1345,6 +1345,37 @@ jobs:
           (p/'set-connectivity-audit.json').write_text(json.dumps(report,indent=2))
           print(json.dumps(report,indent=2))
           PY
+      - name: Test explicit modifier arithmetic with synthetic fixtures
+        run: |
+          python3 - <<'PY'
+          import json,pathlib,decimal,itertools
+          D=decimal.Decimal
+          p=pathlib.Path('/tmp/decode-probe')
+          def evaluate(base,mods,scope,conditions):
+              flat=D(0); additive=D(0); factor=D(1); excluded=[]
+              for m in mods:
+                  if m['scope']!=scope or not set(m.get('requires',[]))<=conditions or m['status']!='SYNTHETIC_TEST':
+                      excluded.append(m['id']);continue
+                  v=D(str(m['value']))
+                  if m['operator']=='flat': flat+=v
+                  elif m['operator']=='increased': additive+=v
+                  elif m['operator']=='reduced': additive-=v
+                  elif m['operator']=='more': factor*=1+v/100
+                  elif m['operator']=='less': factor*=1-v/100
+                  else: raise ValueError('unsupported operator')
+              return (D(str(base))+flat)*(1+additive/100)*factor,excluded
+          def m(i,op,v,scope='attack',requires=(),status='SYNTHETIC_TEST'):
+              return dict(id=i,operator=op,value=v,scope=scope,requires=requires,status=status)
+          mods=[m('flat','flat',20),m('inc','increased',30),m('red','reduced',10),m('more','more',50),m('less','less',20)]
+          assert evaluate(100,mods,'attack',set())[0]==D('172.8')
+          for perm in itertools.permutations(mods): assert evaluate(100,perm,'attack',set())[0]==D('172.8')
+          conditional=[m('rage','more',25,requires=['rage']),m('spell','more',100,'spell'),m('unverified','more',100,status='UNVERIFIED')]
+          assert evaluate(100,conditional,'attack',set())==(D(100),['rage','spell','unverified'])
+          assert evaluate(100,conditional,'attack',{'rage'})==(D(125),['spell','unverified'])
+          report={'permutation_tests':120,'conditional_tests':2,'example_result':'172.8','scope':'synthetic arithmetic only; no real stat mapping or POE2 formula certified; conversion, rounding, local modifiers and stacking groups unresolved'}
+          (p/'modifier-arithmetic-audit.json').write_text(json.dumps(report,indent=2))
+          print(json.dumps(report,indent=2))
+          PY
       - name: Generate unified validation report
         if: always()
         env:

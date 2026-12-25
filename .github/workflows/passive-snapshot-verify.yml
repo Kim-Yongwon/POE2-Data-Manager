@@ -1,0 +1,21 @@
+name: Passive snapshot verification
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/passive-snapshot-verify.yml'
+      - 'scripts/verify_passive_snapshot.py'
+      - 'scripts/build_passives.py'
+      - 'data/upstream-versions.json'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: python3 scripts/build_passives.py
+      - run: python3 scripts/verify_passive_snapshot.py

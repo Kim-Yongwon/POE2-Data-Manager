@@ -524,3 +524,44 @@ jobs:
             /tmp/decode-probe/classified-passives.sqlite
           retention-days: 90
           if-no-files-found: error
+      - name: Separate display evidence from unverified calculation rules
+        run: |
+          python3 - <<'PY'
+          import json,sqlite3,pathlib,collections
+          p=pathlib.Path('/tmp/decode-probe')
+          db=sqlite3.connect(p/'classified-passives.sqlite')
+          db.execute('PRAGMA foreign_keys=ON')
+          db.executescript("""
+          CREATE TABLE passive_display(passive_id INTEGER REFERENCES passives(id), line_index INTEGER, official_text TEXT NOT NULL, PRIMARY KEY(passive_id,line_index));
+          CREATE TABLE stat_review(passive_id INTEGER, slot INTEGER, visibility_hint TEXT NOT NULL, calculation_status TEXT NOT NULL DEFAULT 'UNVERIFIED', PRIMARY KEY(passive_id,slot), FOREIGN KEY(passive_id,slot) REFERENCES passive_stat_links(passive_id,slot));
+          CREATE TABLE calculation_evidence(evidence_id INTEGER PRIMARY KEY, passive_id INTEGER NOT NULL, slot INTEGER NOT NULL, patch TEXT NOT NULL, source_ref TEXT NOT NULL, conditions_json TEXT NOT NULL, predicted REAL, observed REAL, tolerance REAL CHECK(tolerance>=0), FOREIGN KEY(passive_id,slot) REFERENCES passive_stat_links(passive_id,slot));
+          CREATE VIEW calculation_candidates AS SELECT l.*,r.calculation_status FROM passive_stat_links l JOIN stat_review r USING(passive_id,slot) WHERE r.calculation_status='VERIFIED';
+          """)
+          for k,g in db.execute('SELECT id,graph_json FROM passives WHERE graph_json IS NOT NULL'):
+              for i,line in enumerate(json.loads(g).get('stats') or []):
+                  assert isinstance(line,str)
+                  db.execute('INSERT INTO passive_display VALUES(?,?,?)',(k,i,line))
+          counts=collections.Counter()
+          for k,slot,sid in db.execute('SELECT l.passive_id,l.slot,s.stat_id FROM passive_stat_links l JOIN stat_definitions s ON s.row_index=l.stat_row'):
+              hint='internal_name_hint' if 'no_display' in sid.lower() else 'unknown'
+              counts[hint]+=1
+              db.execute('INSERT INTO stat_review(passive_id,slot,visibility_hint) VALUES(?,?,?)',(k,slot,hint))
+          assert db.execute('SELECT count(*) FROM stat_review').fetchone()[0]==db.execute('SELECT count(*) FROM passive_stat_links').fetchone()[0]
+          assert db.execute('SELECT count(*) FROM calculation_candidates').fetchone()[0]==0
+          assert not db.execute('PRAGMA foreign_key_check').fetchall()
+          assert db.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
+          db.commit()
+          report={'visibility_hints':dict(counts),'official_display_lines':db.execute('SELECT count(*) FROM passive_display').fetchone()[0],'verified_calculation_links':0,'scope':'display order independent of raw stat order; internal name hints not proof of hidden effects; no unverified calculation admitted'}
+          (p/'display-calculation-audit.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          print(json.dumps(report,ensure_ascii=False,indent=2))
+          db.close()
+          PY
+      - name: Preserve display and calculation separation audit
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: display-calculation-audit
+          path: |
+            /tmp/decode-probe/display-calculation-audit.json
+            /tmp/decode-probe/classified-passives.sqlite
+          retention-days: 90
+          if-no-files-found: error

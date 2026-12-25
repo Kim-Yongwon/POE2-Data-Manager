@@ -98,3 +98,39 @@ jobs:
           name: isolated-runtime-diagnostics
           path: /tmp/toolkit-diagnostics/
           retention-days: 90
+      - name: Bounded CDN connectivity and extraction contract
+        run: |
+          mkdir -p /tmp/cdn-probe
+          python3 - <<'PY'
+          import urllib.request, urllib.error, json, pathlib
+          url='https://patch-poe2.poecdn.com/'
+          request=urllib.request.Request(url,method='HEAD')
+          try:
+              with urllib.request.urlopen(request,timeout=15) as response:
+                  result={'status':response.status,'url':response.url}
+          except urllib.error.HTTPError as e:
+              result={'status':e.code,'url':e.url}
+          pathlib.Path('/tmp/cdn-probe/connectivity.json').write_text(json.dumps(result))
+          print(result)
+          PY
+          python3 - <<'PY'
+          import tarfile,pathlib
+          for p in pathlib.Path('/tmp/toolkit-audit').glob('*.tgz'):
+              with tarfile.open(p) as t:
+                  for name in ('package/README.md','package/dist/exportTablesBin.js','package/dist/patchServer.js'):
+                      try:
+                          data=t.extractfile(name).read(65536)
+                      except KeyError:
+                          continue
+                      target=pathlib.Path('/tmp/cdn-probe')/(p.stem+'-'+name.split('/')[-1])
+                      target.write_bytes(data)
+                      print(target.name)
+                      print(data.decode('utf-8',errors='replace'))
+          PY
+      - name: Preserve CDN probe evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cdn-probe
+          path: /tmp/cdn-probe/
+          retention-days: 90

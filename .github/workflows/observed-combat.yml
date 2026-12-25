@@ -22,3 +22,4 @@ jobs:
       - run: python3 scripts/modifier_engine.py
 
       - run: python3 scripts/support_rules.py
+      - run: python3 scripts/crafting_weights.py

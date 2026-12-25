@@ -211,7 +211,7 @@ jobs:
           mkdir -p /tmp/decode-probe
           chmod 777 /tmp/decode-probe
           patch=$(python3 -c 'import json;print(json.load(open("/tmp/patch-sample/gate.json"))["patch"])')
-          docker run --rm --read-only --cap-drop ALL --security-opt no-new-privileges --user 65534:65534 --memory 2g --cpus 2 --pids-limit 64 --tmpfs /tmp:rw,noexec,nosuid,size=32m -v /tmp/toolkit-dependencies/node_modules:/audit/node_modules:ro -v /tmp/decode-probe:/output -w /audit node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e node --input-type=module -e 'import {exportTables} from "@poe2-toolkit/ggpk"; const opts={patch:process.argv[1],tablesDir:"/output/tables",cacheDir:"/output/cache",fetchTimeoutMs:15000}; console.log(await exportTables({...opts,tables:["Characters","PassiveSkills","Ascendancy","PassiveSkillVariants","AscendancyPassiveSkillOverrides","Stats"]})); const {writeFileSync}=await import("node:fs"); const report=[]; for(const name of ["SkillGems","SupportGems","GemEffects","GemTags","SupportGemFamily","SupportGemSocketedVisualIdentity","SkillGemInfo","ActiveSkills","IndexableSupportGems","IndexableSkillGems","BaseItemTypes","Mods","ItemVisualIdentity","ModFamilies","Tags","ItemClasses","GrantedEffects","GrantedEffectsPerLevel","SkillStatSets","SkillStatSetsPerLevel","ModFamily","GrantedEffectStatSets","GrantedEffectStatSetsPerLevel","Characters","Ascendancy"]){try{await exportTables({...opts,tables:[name],tablesDir:"/output/optional/"+name});report.push({name,status:"EXPORTED"});}catch(e){report.push({name,status:String(e.message).includes("has no table")?"ABSENT_IN_PATCH":"ERROR",message:String(e.message)});}} writeFileSync("/output/optional-table-audit.json",JSON.stringify(report,null,2)); console.log("OPTIONAL_TABLE_REPORT",JSON.stringify(report));' "$patch"
+          docker run --rm --read-only --cap-drop ALL --security-opt no-new-privileges --user 65534:65534 --memory 2g --cpus 2 --pids-limit 64 --tmpfs /tmp:rw,noexec,nosuid,size=32m -v /tmp/toolkit-dependencies/node_modules:/audit/node_modules:ro -v /tmp/decode-probe:/output -w /audit node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e node --input-type=module -e 'import {exportTables} from "@poe2-toolkit/ggpk"; const opts={patch:process.argv[1],tablesDir:"/output/tables",cacheDir:"/output/cache",fetchTimeoutMs:15000}; console.log(await exportTables({...opts,tables:["Characters","PassiveSkills","Ascendancy","PassiveSkillVariants","AscendancyPassiveSkillOverrides","Stats"]})); const {writeFileSync}=await import("node:fs"); const report=[]; for(const name of ["SkillGems","SupportGems","GemEffects","GemTags","SupportGemFamily","SupportGemSocketedVisualIdentity","SkillGemInfo","ActiveSkills","IndexableSupportGems","IndexableSkillGems","BaseItemTypes","Mods","ItemVisualIdentity","ModFamilies","Tags","ItemClasses","GrantedEffects","GrantedEffectsPerLevel","SkillStatSets","SkillStatSetsPerLevel","ModFamily","GrantedEffectStatSets","GrantedEffectStatSetsPerLevel","Characters","Ascendancy","Stats","ActiveSkillType","ActiveSkillWeaponRequirement","ActiveSkillRequirements","AttackSkillDamageScalingValues","MinionGemLevelScaling","GrantedEffectQualityStats","GrantedSkillSocketNumbers","ModGrantedSkills","ItemInherentSkills"]){try{await exportTables({...opts,tables:[name],tablesDir:"/output/optional/"+name});report.push({name,status:"EXPORTED"});}catch(e){report.push({name,status:String(e.message).includes("has no table")?"ABSENT_IN_PATCH":"ERROR",message:String(e.message)});}} writeFileSync("/output/optional-table-audit.json",JSON.stringify(report,null,2)); console.log("OPTIONAL_TABLE_REPORT",JSON.stringify(report));' "$patch"
       - name: Validate decoded table
         run: |
           python3 - <<'PY'
@@ -1508,7 +1508,7 @@ jobs:
           CREATE TABLE reference_candidates(source_table TEXT,source_row INTEGER,field TEXT,target_table TEXT,target_row INTEGER,PRIMARY KEY(source_table,source_row,field,target_table,target_row),FOREIGN KEY(source_table,source_row) REFERENCES source_rows(table_name,row_index),FOREIGN KEY(target_table,target_row) REFERENCES source_rows(table_name,row_index));
           CREATE INDEX idx_reference_reverse ON reference_candidates(target_table,target_row);
           """)
-          pairs=[('SupportGems','SkillGem','SkillGems'),('SupportGems','Family','SupportGemFamily'),('SupportGems','VisualIdentity','SupportGemSocketedVisualIdentity'),('SkillGems','GemEffects','GemEffects'),('SkillGems','BaseItemType','BaseItemTypes'),('BaseItemTypes','ItemVisualIdentity','ItemVisualIdentity'),('BaseItemTypes','ItemClass','ItemClasses'),('BaseItemTypes','Tags','Tags'),('BaseItemTypes','Implicit_Mods','Mods'),('Mods','SpawnWeight_Tags','Tags'),('Mods','GenerationWeight_Tags','Tags'),('GrantedEffectsPerLevel','GrantedEffect','GrantedEffects'),('GrantedEffects','ActiveSkill','ActiveSkills'),('GemEffects','GrantedEffect','GrantedEffects'),('GrantedEffects','StatSet','GrantedEffectStatSets'),('GrantedEffects','AdditionalStatSets','GrantedEffectStatSets'),('Mods','Families','ModFamily')]
+          pairs=[('SupportGems','SkillGem','SkillGems'),('SupportGems','Family','SupportGemFamily'),('SupportGems','VisualIdentity','SupportGemSocketedVisualIdentity'),('SkillGems','GemEffects','GemEffects'),('SkillGems','BaseItemType','BaseItemTypes'),('BaseItemTypes','ItemVisualIdentity','ItemVisualIdentity'),('BaseItemTypes','ItemClass','ItemClasses'),('BaseItemTypes','Tags','Tags'),('BaseItemTypes','Implicit_Mods','Mods'),('Mods','SpawnWeight_Tags','Tags'),('Mods','GenerationWeight_Tags','Tags'),('GrantedEffectsPerLevel','GrantedEffect','GrantedEffects'),('GrantedEffects','ActiveSkill','ActiveSkills'),('GemEffects','GrantedEffect','GrantedEffects'),('GrantedEffects','StatSet','GrantedEffectStatSets'),('GrantedEffects','AdditionalStatSets','GrantedEffectStatSets'),('Mods','Families','ModFamily'),('GrantedEffectStatSetsPerLevel','StatSet','GrantedEffectStatSets'),('GrantedEffectStatSetsPerLevel','GrantedEffects','GrantedEffects'),('GrantedEffectStatSets','ImplicitStats','Stats'),('GrantedEffectStatSets','ConstantStats','Stats'),('GrantedEffectStatSets','IgnoredStats','Stats'),('GrantedEffectStatSetsPerLevel','AdditionalStats','Stats'),('GrantedEffectStatSetsPerLevel','FloatStats','Stats'),('Ascendancy','Character','Characters')]
           report=[]
           for src,field,dst in pairs:
               targets={r[0] for r in db.execute('SELECT row_index FROM source_rows WHERE table_name=?',(dst,))}
@@ -1663,6 +1663,28 @@ jobs:
           (p/'universal-stat-schema-audit.json').write_text(json.dumps(report,indent=2))
           print('UNIVERSAL_STAT_SCHEMA',json.dumps(report))
           PY
+      - name: Audit stat value alignment
+        run: |
+          python3 - <<'PY'
+          import json,pathlib,sqlite3,collections
+          p=pathlib.Path('/tmp/decode-probe')
+          db=sqlite3.connect(p/'optional-catalog.sqlite')
+          db.execute('CREATE TABLE stat_set_level_lookup(row_id INTEGER PRIMARY KEY,stat_set INTEGER,gem_level INTEGER,raw_json TEXT NOT NULL)')
+          db.execute('CREATE INDEX idx_stat_set_level ON stat_set_level_lookup(stat_set,gem_level)')
+          counts=collections.Counter()
+          for table,pairs in [('GrantedEffectStatSets',[('ConstantStats','ConstantStatsValues')]),('GrantedEffectStatSetsPerLevel',[('AdditionalStats','AdditionalStatsValues'),('FloatStats','FloatStatsValues')])]:
+              for i,raw in db.execute('SELECT row_index,raw_json FROM source_rows WHERE table_name=?',(table,)):
+                  m=json.loads(raw)
+                  if table.endswith('PerLevel'):
+                      db.execute('INSERT INTO stat_set_level_lookup VALUES(?,?,?,?)',(i,m.get('StatSet'),m.get('GemLevel'),raw))
+                  for a,b in pairs:
+                      x,y=m.get(a),m.get(b)
+                      counts[a+(':aligned' if isinstance(x,list) and isinstance(y,list) and len(x)==len(y) else ':mismatch')]+=1
+          db.commit()
+          report={'alignment':dict(counts),'rows':db.execute('SELECT count(*) FROM stat_set_level_lookup').fetchone()[0],'duplicate_keys':db.execute('SELECT count(*) FROM (SELECT stat_set,gem_level FROM stat_set_level_lookup GROUP BY stat_set,gem_level HAVING count(*)>1)').fetchone()[0],'status':'UNVERIFIED'}
+          (p/'stat-value-alignment-audit.json').write_text(json.dumps(report,indent=2))
+          print('STAT_VALUE_ALIGNMENT',json.dumps(report))
+          PY
       - name: Preserve optional catalog
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -1678,6 +1700,7 @@ jobs:
             /tmp/decode-probe/skill-level-audit.json
             /tmp/decode-probe/crafting-family-audit.json
             /tmp/decode-probe/universal-stat-schema-audit.json
+            /tmp/decode-probe/stat-value-alignment-audit.json
           retention-days: 90
           if-no-files-found: error
       - name: Generate unified validation report

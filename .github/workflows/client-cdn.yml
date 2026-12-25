@@ -1085,6 +1085,50 @@ jobs:
             /tmp/decode-probe/classified-passives.sqlite
           retention-days: 90
           if-no-files-found: error
+      - name: Structure effect clauses and interaction candidates
+        run: |
+          python3 - <<'PY'
+          import sqlite3,json,pathlib,re,collections
+          p=pathlib.Path('/tmp/decode-probe')
+          db=sqlite3.connect(p/'classified-passives.sqlite')
+          db.execute('PRAGMA foreign_keys=ON')
+          db.executescript("""
+          CREATE TABLE effect_clauses(passive_id INTEGER NOT NULL REFERENCES passives(id), line_index INTEGER NOT NULL, clause_index INTEGER NOT NULL, source_text TEXT NOT NULL, normalized_text TEXT NOT NULL, operator_hints_json TEXT NOT NULL, condition_hints_json TEXT NOT NULL, target_hints_json TEXT NOT NULL, status TEXT NOT NULL CHECK(status='UNVERIFIED'), PRIMARY KEY(passive_id,line_index,clause_index));
+          CREATE TABLE effect_interaction_candidates(passive_id INTEGER REFERENCES passives(id), interaction_key TEXT NOT NULL, evidence_json TEXT NOT NULL, PRIMARY KEY(passive_id,interaction_key));
+          """)
+          counts=collections.Counter()
+          ops={'increased':r'\bincreased\b','reduced':r'\breduced\b','more':r'\bmore\b','less':r'\bless\b','conversion':r'\bconvert(?:ed|s)?\b','gain':r'\bgain(?:s|ed)?\b'}
+          conditions={'on_kill':r'\bon kill\b','on_hit':r'\bon hit\b','while':r'\bwhile\b','if':r'\bif\b','when':r'\bwhen\b','per':r'\bper\b','recently':r'\brecently\b','periodic':r'\bevery\b'}
+          targets={'attack':r'\battacks?\b','strike':r'\bstrikes?\b','spell':r'\bspells?\b','minion':r'\bminions?\b','weapon_set':r'\bweapon sets?\b','martial_weapon':r'\bmartial weapons?\b','projectile':r'\bprojectiles?\b','ailment':r'\bailments?\b'}
+          def matches(patterns,t): return [k for k,v in patterns.items() if re.search(v,t,re.I)]
+          for k,i,line in db.execute('SELECT passive_id,line_index,official_text FROM passive_display'):
+              for j,clause in enumerate(line.splitlines() or [line]):
+                  t=re.sub(r'\[([^\]|]+)\|([^\]]+)\]',r'\2',clause)
+                  t=re.sub(r'\[([^\]]+)\]',r'\1',t)
+                  o,c,a=matches(ops,t),matches(conditions,t),matches(targets,t)
+                  db.execute('INSERT INTO effect_clauses VALUES(?,?,?,?,?,?,?,?,?)',(k,i,j,clause,t,json.dumps(o),json.dumps(c),json.dumps(a),'UNVERIFIED'))
+                  for category,values in [('operator',o),('condition',c),('target',a)]:
+                      for v in values: counts[category+':'+v]+=1
+                  for v in c+a:
+                      db.execute('INSERT OR IGNORE INTO effect_interaction_candidates VALUES(?,?,?)',(k,v,json.dumps({'line':i,'clause':j,'text':clause})))
+          assert db.execute('SELECT count(*) FROM effect_clauses').fetchone()[0]>=db.execute('SELECT count(*) FROM passive_display').fetchone()[0]
+          assert not db.execute('PRAGMA foreign_key_check').fetchall()
+          assert db.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
+          assert db.execute('SELECT count(*) FROM calculation_candidates').fetchone()[0]==0
+          db.commit()
+          report={'counts':dict(counts),'clauses':db.execute('SELECT count(*) FROM effect_clauses').fetchone()[0],'interaction_candidates':db.execute('SELECT count(*) FROM effect_interaction_candidates').fetchone()[0],'master_at_arms_examples':db.execute('SELECT passive_id,normalized_text,target_hints_json,condition_hints_json FROM effect_clauses WHERE passive_id IN (50042,46444)').fetchall(),'scope':'lexical evidence only; no operator, condition or interaction is certified'}
+          (p/'effect-clause-audit.json').write_text(json.dumps(report,indent=2))
+          print(json.dumps(report,indent=2))
+          PY
+      - name: Preserve effect clause review
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: effect-clause-review
+          path: |
+            /tmp/decode-probe/effect-clause-audit.json
+            /tmp/decode-probe/classified-passives.sqlite
+          retention-days: 90
+          if-no-files-found: error
       - name: Generate unified validation report
         if: always()
         env:

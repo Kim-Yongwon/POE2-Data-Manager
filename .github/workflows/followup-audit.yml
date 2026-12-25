@@ -31,10 +31,14 @@ jobs:
           import json,os
           r=json.load(open('upstream.json'))
           assert r['status']=='completed'
-          assert r['name'] in ('Client CDN discovery','Observed combat regression')
+          workflows={
+              '.github/workflows/client-cdn.yml':'Client CDN discovery',
+              '.github/workflows/observed-combat.yml':'Observed combat regression',
+          }
+          workflow=workflows[r['path'].split('@',1)[0]]
           jobs=[j for p in json.load(open('jobs.json')) for j in p['jobs']]
           failed=[{'job':j['name'],'steps':[s['name'] for s in j.get('steps',[]) if s.get('conclusion')=='failure']} for j in jobs if j.get('conclusion')=='failure']
-          report={'run_id':r['id'],'sha':r['head_sha'],'workflow':r['name'],'conclusion':r['conclusion'],'failed':failed,'next':'REVIEW_DATA' if r['conclusion']=='success' else 'REVIEW_FAILURE','automatic_retry':False}
+          report={'run_id':r['id'],'sha':r['head_sha'],'workflow':workflow,'conclusion':r['conclusion'],'failed':failed,'next':'REVIEW_DATA' if r['conclusion']=='success' else 'REVIEW_FAILURE','automatic_retry':False}
           json.dump(report,open('followup.json','w'),indent=2)
           print(json.dumps(report))
           with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:

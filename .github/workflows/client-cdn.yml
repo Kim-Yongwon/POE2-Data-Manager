@@ -754,3 +754,61 @@ jobs:
             /tmp/decode-probe/classified-passives.sqlite
           retention-days: 90
           if-no-files-found: error
+      - name: Build provisional structural route index with explicit attribute choices
+        run: |
+          python3 - <<'PY'
+          import json,sqlite3,pathlib,collections
+          p=pathlib.Path('/tmp/decode-probe')
+          db=sqlite3.connect(p/'classified-passives.sqlite')
+          db.execute('PRAGMA foreign_keys=ON')
+          db.executescript("""
+          CREATE TABLE route_nodes(passive_id INTEGER PRIMARY KEY REFERENCES passives(id), route_kind TEXT NOT NULL CHECK(route_kind IN ('ORDINARY','ATTRIBUTE_CHOICE','START')));
+          CREATE TABLE route_edges(a INTEGER REFERENCES route_nodes(passive_id), b INTEGER REFERENCES route_nodes(passive_id), PRIMARY KEY(a,b), CHECK(a<b));
+          CREATE TABLE route_distances(start_id INTEGER REFERENCES route_nodes(passive_id), target_id INTEGER REFERENCES route_nodes(passive_id), hops INTEGER NOT NULL CHECK(hops>=0), predecessor INTEGER REFERENCES route_nodes(passive_id), PRIMARY KEY(start_id,target_id));
+          """)
+          graph={k:json.loads(g) for k,g in db.execute('SELECT id,graph_json FROM passives WHERE graph_json IS NOT NULL')}
+          starts={r[0] for r in db.execute('SELECT passive_id FROM class_start_mapping')}
+          kinds={}
+          for k,status,reasons in db.execute('SELECT passive_id,route_status,reasons_json FROM allocation_review'):
+              if k in starts: kinds[k]='START'
+              elif status=='ORDINARY_CANDIDATE': kinds[k]='ORDINARY'
+              elif k in graph and graph[k].get('isGenericAttribute') and set(json.loads(reasons))=={'constraint:isGenericAttribute'}: kinds[k]='ATTRIBUTE_CHOICE'
+          db.executemany('INSERT INTO route_nodes VALUES(?,?)',sorted(kinds.items()))
+          edges=set()
+          for k in kinds:
+              for v in graph[k].get('in',[])+graph[k].get('out',[]):
+                  if str(v).isdigit() and int(v) in kinds and int(v)!=k: edges.add(tuple(sorted((k,int(v)))))
+          db.executemany('INSERT INTO route_edges VALUES(?,?)',sorted(edges))
+          adj=collections.defaultdict(set)
+          for a,b in edges: adj[a].add(b); adj[b].add(a)
+          counts={}
+          for start in sorted(starts):
+              seen={start:(0,None)}; q=collections.deque([start])
+              while q:
+                  u=q.popleft()
+                  for v in sorted(adj[u]):
+                      if v in seen or v in starts: continue
+                      seen[v]=(seen[u][0]+1,u); q.append(v)
+              for v,(d,prev) in seen.items():
+                  if prev is not None:
+                      assert v in adj[prev] and seen[prev][0]+1==d
+                  db.execute('INSERT INTO route_distances VALUES(?,?,?,?)',(start,v,d,prev))
+              counts[start]=len(seen)-1
+          assert not db.execute("SELECT 1 FROM route_distances d JOIN route_nodes n ON n.passive_id=d.target_id WHERE n.route_kind='START' AND d.start_id<>d.target_id").fetchall()
+          assert not db.execute('PRAGMA foreign_key_check').fetchall()
+          assert db.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
+          db.commit()
+          report={'node_kinds':dict(collections.Counter(kinds.values())),'edges':len(edges),'reachable':counts,'scope':'provisional undirected hop distances only; no point cost or allocation legality; attribute choices unresolved; other class starts cannot be traversed'}
+          (p/'structural-route-index.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          print(json.dumps(report,ensure_ascii=False,indent=2))
+          db.close()
+          PY
+      - name: Preserve provisional structural route index
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: structural-route-index
+          path: |
+            /tmp/decode-probe/structural-route-index.json
+            /tmp/decode-probe/classified-passives.sqlite
+          retention-days: 90
+          if-no-files-found: error

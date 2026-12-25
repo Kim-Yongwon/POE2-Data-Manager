@@ -178,3 +178,29 @@ jobs:
           name: patch-sample
           path: /tmp/patch-sample/
           retention-days: 90
+      - name: Gate sample integrity and patch provenance
+        run: |
+          python3 - <<'PY'
+          import pathlib,json,hashlib,re
+          p=pathlib.Path('/tmp/patch-sample')
+          patch=json.loads((p/'patch.json').read_text())
+          sample=json.loads((p/'sample.json').read_text())
+          data=(p/'index-prefix.bin').read_bytes()
+          assert re.fullmatch(r'[0-9]+(?:\.[0-9]+)+',patch['patch'])
+          assert patch['cdn']=='https://patch-poe2.poecdn.com/'+patch['patch']+'/'
+          assert sample['status']==206
+          assert len(data)==sample['bytes']==65536
+          assert re.fullmatch(r'bytes 0-65535/[0-9]+',sample['content_range'])
+          assert int(sample['content_range'].split('/')[-1])>=len(data)
+          assert hashlib.sha256(data).hexdigest()==sample['sha256']
+          report={'stage':'sample-integrity','status':'passed','patch':patch['patch'],'sample':sample,'scope':'transport and byte integrity only; not decoded game data'}
+          (p/'gate.json').write_text(json.dumps(report,indent=2))
+          print(json.dumps(report))
+          PY
+      - name: Preserve gate report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: patch-sample-gate
+          path: /tmp/patch-sample/gate.json
+          retention-days: 90

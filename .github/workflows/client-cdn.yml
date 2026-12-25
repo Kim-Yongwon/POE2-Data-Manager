@@ -1450,6 +1450,61 @@ jobs:
           (p/'gem-table-audit.json').write_text(json.dumps(report,indent=2))
           print('GEM_TABLE_NAMES',json.dumps(sorted(set(x['name'] for x in candidates))))
           PY
+      - name: Index exported gem and equipment rows
+        run: |
+          python3 - <<'PY'
+          import sqlite3,json,pathlib,hashlib
+          p=pathlib.Path('/tmp/decode-probe')
+          db=sqlite3.connect(p/'optional-catalog.sqlite')
+          db.execute('PRAGMA foreign_keys=ON')
+          db.executescript("""
+          CREATE TABLE source_tables(name TEXT PRIMARY KEY,status TEXT NOT NULL,sha256 TEXT,row_count INTEGER);
+          CREATE TABLE source_rows(table_name TEXT REFERENCES source_tables(name),row_index INTEGER,raw_json TEXT NOT NULL,PRIMARY KEY(table_name,row_index));
+          CREATE TABLE asset_candidates(table_name TEXT,row_index INTEGER,field_path TEXT,asset_ref TEXT,PRIMARY KEY(table_name,row_index,field_path),FOREIGN KEY(table_name,row_index) REFERENCES source_rows(table_name,row_index));
+          CREATE INDEX idx_asset_ref ON asset_candidates(asset_ref);
+          """)
+          report={}
+          def strings(v,path=()):
+              if isinstance(v,str): yield '.'.join(map(str,path)),v
+              elif isinstance(v,dict):
+                  for k,x in v.items(): yield from strings(x,path+(k,))
+              elif isinstance(v,list):
+                  for i,x in enumerate(v): yield from strings(x,path+(i,))
+          for item in json.loads((p/'optional-table-audit.json').read_text()):
+              name,status=item['name'],item['status']
+              if status!='EXPORTED':
+                  db.execute('INSERT INTO source_tables VALUES(?,?,NULL,NULL)',(name,status))
+                  report[name]={'status':status};continue
+              files=list((p/'optional'/name).rglob(name+'.json'))
+              assert len(files)==1,(name,files)
+              raw=files[0].read_bytes(); rows=json.loads(raw)
+              assert isinstance(rows,list),name
+              db.execute('INSERT INTO source_tables VALUES(?,?,?,?)',(name,status,hashlib.sha256(raw).hexdigest(),len(rows)))
+              fields=set(); assets=0
+              for i,row in enumerate(rows):
+                  assert isinstance(row,dict),name
+                  idx=row.get('_index',i)
+                  db.execute('INSERT INTO source_rows VALUES(?,?,?)',(name,idx,json.dumps(row,ensure_ascii=False)))
+                  fields.update(row)
+                  for field,value in strings(row):
+                      if value.lower().endswith(('.dds','.png','.webp','.jpg','.tga','.atlas','.ao','.aoc')):
+                          db.execute('INSERT INTO asset_candidates VALUES(?,?,?,?)',(name,idx,field,value));assets+=1
+              report[name]={'status':status,'rows':len(rows),'fields':sorted(fields),'asset_candidates':assets}
+          db.commit()
+          assert db.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
+          assert not db.execute('PRAGMA foreign_key_check').fetchall()
+          (p/'optional-catalog-audit.json').write_text(json.dumps(report,indent=2))
+          print('OPTIONAL_CATALOG',json.dumps(report))
+          PY
+      - name: Preserve optional catalog
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: optional-gem-equipment-catalog
+          path: |
+            /tmp/decode-probe/optional-catalog.sqlite
+            /tmp/decode-probe/optional-catalog-audit.json
+          retention-days: 90
+          if-no-files-found: error
       - name: Generate unified validation report
         if: always()
         env:

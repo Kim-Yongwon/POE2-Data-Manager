@@ -204,13 +204,13 @@ jobs:
           name: patch-sample-gate
           path: /tmp/patch-sample/gate.json
           retention-days: 90
-      - name: Decode one game table in disposable container
+      - name: Decode character and passive tables in disposable container
         timeout-minutes: 6
         run: |
           mkdir -p /tmp/decode-probe
           chmod 777 /tmp/decode-probe
           patch=$(python3 -c 'import json;print(json.load(open("/tmp/patch-sample/gate.json"))["patch"])')
-          docker run --rm --read-only --cap-drop ALL --security-opt no-new-privileges --user 65534:65534 --memory 2g --cpus 2 --pids-limit 64 --tmpfs /tmp:rw,noexec,nosuid,size=32m -v /tmp/toolkit-dependencies/node_modules:/audit/node_modules:ro -v /tmp/decode-probe:/output -w /audit node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e node --input-type=module -e 'import {exportTables} from "@poe2-toolkit/ggpk"; console.log(await exportTables({patch:process.argv[1],tables:["Characters"],tablesDir:"/output/tables",cacheDir:"/output/cache",fetchTimeoutMs:15000}));' "$patch"
+          docker run --rm --read-only --cap-drop ALL --security-opt no-new-privileges --user 65534:65534 --memory 2g --cpus 2 --pids-limit 64 --tmpfs /tmp:rw,noexec,nosuid,size=32m -v /tmp/toolkit-dependencies/node_modules:/audit/node_modules:ro -v /tmp/decode-probe:/output -w /audit node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e node --input-type=module -e 'import {exportTables} from "@poe2-toolkit/ggpk"; console.log(await exportTables({patch:process.argv[1],tables:["Characters","PassiveSkills","Ascendancy","PassiveSkillVariants","AscendancyPassiveSkillOverrides"],tablesDir:"/output/tables",cacheDir:"/output/cache",fetchTimeoutMs:15000}));' "$patch"
       - name: Validate decoded table
         run: |
           python3 - <<'PY'
@@ -227,6 +227,24 @@ jobs:
           (p.parent/'validation.json').write_text(json.dumps(report,indent=2))
           print(report)
           PY
+      - name: Build per-table content fingerprints
+        run: |
+          python3 - <<'PY'
+          import pathlib,json,hashlib
+          p=pathlib.Path('/tmp/decode-probe')
+          names=['Characters','PassiveSkills','Ascendancy','PassiveSkillVariants','AscendancyPassiveSkillOverrides']
+          patch=json.loads((p/'tables/_export.json').read_text())['patch']
+          schema=(p/'cache'/patch/'schema.json').read_bytes()
+          manifest={'patch':patch,'decoder':'5.1.0','schema_sha256':hashlib.sha256(schema).hexdigest(),'tables':{}}
+          for name in names:
+              raw=(p/'tables'/(name+'.json')).read_bytes()
+              rows=json.loads(raw)
+              assert isinstance(rows,list) and all(isinstance(r,dict) and r.get('_index')==i for i,r in enumerate(rows)),name
+              canonical=json.dumps(rows,sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()
+              manifest['tables'][name]={'rows':len(rows),'raw_sha256':hashlib.sha256(raw).hexdigest(),'content_sha256':hashlib.sha256(canonical).hexdigest()}
+          (p/'fingerprints.json').write_text(json.dumps(manifest,indent=2))
+          print(json.dumps(manifest,indent=2))
+          PY
       - name: Preserve decoded table and schema provenance
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -235,5 +253,6 @@ jobs:
           path: |
             /tmp/decode-probe/tables/
             /tmp/decode-probe/validation.json
+            /tmp/decode-probe/fingerprints.json
             /tmp/decode-probe/cache/*/schema.json
           retention-days: 90

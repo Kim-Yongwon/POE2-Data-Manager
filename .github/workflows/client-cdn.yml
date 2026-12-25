@@ -276,6 +276,28 @@ jobs:
               overlap=set(values)&nodes.keys()
               candidates[key]={'integer_rows':len(values),'distinct':len(set(values)),'matched_graph_ids':len(overlap),'duplicate_matched_ids':sum(n>1 for k,n in collections.Counter(values).items() if k in overlap)}
           report={'ggg_sha':sha,'graph_nodes':len(nodes),'cdn_rows':len(rows),'identifier_candidates':candidates,'scope':'candidate overlap only; no semantic ID equivalence asserted'}
+          by_id={r['PassiveSkillGraphId']:r for r in rows}
+          assert len(by_id)==len(rows)
+          assert nodes.keys()<=by_id.keys()
+          import sqlite3
+          db=sqlite3.connect(p/'classified-passives.sqlite')
+          db.executescript("""
+          CREATE TABLE passives(id INTEGER PRIMARY KEY, raw_json TEXT NOT NULL, graph_json TEXT, status TEXT NOT NULL CHECK(status IN ('VERIFIED','RELEASED','UNVERIFIED','UNRELEASED','CONFLICT','LEGACY')));
+          CREATE TABLE evidence(id INTEGER PRIMARY KEY, passive_id INTEGER NOT NULL REFERENCES passives(id), patch TEXT NOT NULL, source_type TEXT NOT NULL, source_ref TEXT NOT NULL, observation TEXT NOT NULL);
+          CREATE VIEW public_graph_candidates AS SELECT * FROM passives WHERE status IN ('RELEASED','VERIFIED');
+          CREATE VIEW research_passives AS SELECT * FROM passives WHERE status NOT IN ('RELEASED','VERIFIED');
+          """)
+          patch=json.loads((p/'fingerprints.json').read_text())['patch']
+          for k,r in by_id.items():
+              n=nodes.get(k)
+              db.execute('INSERT INTO passives VALUES(?,?,?,?)',(k,json.dumps(r,ensure_ascii=False),json.dumps(n,ensure_ascii=False) if n is not None else None,'RELEASED' if n is not None else 'UNVERIFIED'))
+              if n is not None:
+                  db.execute('INSERT INTO evidence(passive_id,patch,source_type,source_ref,observation) VALUES(?,?,?,?,?)',(k,patch,'official_graph',sha,'ID present in pinned public graph; allocation and name not verified'))
+          db.commit()
+          assert db.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
+          assert not db.execute('PRAGMA foreign_key_check').fetchall()
+          report['classification']=dict(db.execute('SELECT status,count(*) FROM passives GROUP BY status'))
+          db.close()
           (p/'graph-comparison.json').write_text(json.dumps(report,indent=2))
           print(json.dumps(report,indent=2))
           PY
@@ -284,5 +306,7 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: passive-graph-comparison
-          path: /tmp/decode-probe/graph-comparison.json
+          path: |
+            /tmp/decode-probe/graph-comparison.json
+            /tmp/decode-probe/classified-passives.sqlite
           retention-days: 90

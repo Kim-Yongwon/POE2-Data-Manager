@@ -1147,7 +1147,7 @@ jobs:
             AND abs(e.predicted-e.observed)<=e.tolerance AND length(e.source_ref)>0
           );
           """)
-          for f in sorted(pathlib.Path('data/evidence/in-game').glob('*.json')):
+          for f in sorted(pathlib.Path('data/evidence/in-game').glob('*-weapon-set-rules.json')):
               raw=f.read_bytes(); doc=json.loads(raw)
               for o in doc['observations']:
                   db.execute('INSERT INTO observed_game_evidence VALUES(?,?,?,?,?,?,?)',(doc['observed_date']+':'+o['id'],o.get('passive_id'),doc['observed_date'],doc['displayed_game_version'],hashlib.sha256(raw).hexdigest(),json.dumps(o),o['status']))

@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "observed_date": "2026-12-25",
+  "displayed_game_version": "1.0.1",
+  "cdn_version_equivalence": "unverified",
+  "source": "user supplied in-game screenshots and tooltip transcriptions in ChatGPT conversation",
+  "original_images_archived": false,
+  "observations": [
+    {
+      "id": "weapon-set-general",
+      "kind": "tooltip",
+      "facts": [
+        "Some skill points can be used as weapon set points",
+        "Weapon set effects depend on active weapon set",
+        "Weapon set points cannot allocate jewel sockets or keystones"
+      ],
+      "status": "observed_tooltip_not_measured"
+    },
+    {
+      "id": "manifold-master",
+      "passive_id": 50042,
+      "kind": "tooltip",
+      "facts": [
+        "Gain one additional weapon set",
+        "Select one free weapon mastery per weapon set",
+        "Six passive skill points become weapon set passive skill points"
+      ],
+      "status": "observed_tooltip_not_measured"
+    },
+    {
+      "id": "determination",
+      "passive_id": 46444,
+      "kind": "tooltip",
+      "facts": [
+        "Free allocation",
+        "Intimidate nearby enemies on kill",
+        "Parried debuff additional duration one second",
+        "Periodic vampiric boost every six seconds"
+      ],
+      "status": "observed_tooltip_not_measured",
+      "note": "Exact Strike versus Hit scope must be checked against official English display."
+    },
+    {
+      "id": "character-ui",
+      "kind": "screen",
+      "facts": [
+        "Weapon sets I, II and III displayed",
+        "General weapon set point counters each 26(26)",
+        "General unallocated points 6"
+      ],
+      "status": "observed_ui_not_measured"
+    }
+  ],
+  "limitations": [
+    "No controlled before/after experiment",
+    "No original image archived",
+    "No runtime calculation certified",
+    "No personal character identifier retained"
+  ]
+}

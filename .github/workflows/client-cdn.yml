@@ -1,0 +1,31 @@
+name: Client CDN discovery
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/client-cdn.yml'
+permissions:
+  contents: read
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Inspect published toolkit metadata
+        run: |
+          npm view @poe2-toolkit/patch-version version repository dist.integrity engines --json
+          npm view @poe2-toolkit/ggpk version repository dist.integrity engines --json
+          npm view @poe2-toolkit/tree-extractor version repository dist.integrity engines --json
+      - name: Download package archives without executing package code
+        run: |
+          mkdir -p /tmp/toolkit-audit
+          cd /tmp/toolkit-audit
+          npm pack --ignore-scripts @poe2-toolkit/patch-version @poe2-toolkit/ggpk @poe2-toolkit/tree-extractor
+          sha256sum *.tgz
+          for f in *.tgz; do
+            echo "$f"
+            tar -tzf "$f" | head -80
+          done

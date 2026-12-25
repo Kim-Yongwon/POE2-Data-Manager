@@ -1766,6 +1766,27 @@ jobs:
           (p/'class-reference-audit.json').write_text(json.dumps(report,indent=2))
           print('CLASS_REFERENCE',json.dumps(report))
           PY
+      - name: Inventory combat rule source schemas
+        run: |
+          python3 - <<'PY'
+          import json,pathlib,sqlite3,collections
+          p=pathlib.Path('/tmp/decode-probe')
+          db=sqlite3.connect(p/'optional-catalog.sqlite')
+          tables=['Stats','ActiveSkillType','ActiveSkillWeaponRequirement','ActiveSkillRequirements','AttackSkillDamageScalingValues','MinionGemLevelScaling','GrantedEffectQualityStats','GrantedSkillSocketNumbers','ModGrantedSkills','ItemInherentSkills']
+          report={}
+          for t in tables:
+              fields=collections.defaultdict(collections.Counter)
+              samples=[]
+              n=0
+              for i,raw in db.execute('SELECT row_index,raw_json FROM source_rows WHERE table_name=? ORDER BY row_index',(t,)):
+                  m=json.loads(raw)
+                  n+=1
+                  if len(samples)<2: samples.append(m)
+                  for k,v in m.items(): fields[k][type(v).__name__]+=1
+              report[t]={'rows':n,'fields':{k:dict(v) for k,v in fields.items()},'samples':samples}
+          (p/'combat-rule-source-schema.json').write_text(json.dumps(report,indent=2))
+          print('COMBAT_RULE_SOURCE_SCHEMA',json.dumps(report))
+          PY
       - name: Preserve optional catalog
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -1785,6 +1806,7 @@ jobs:
             /tmp/decode-probe/skill-stat-value-audit.json
             /tmp/decode-probe/skill-stat-semantic-audit.json
             /tmp/decode-probe/class-reference-audit.json
+            /tmp/decode-probe/combat-rule-source-schema.json
           retention-days: 90
           if-no-files-found: error
       - name: Generate unified validation report

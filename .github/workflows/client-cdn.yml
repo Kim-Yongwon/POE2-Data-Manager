@@ -1,11 +1,23 @@
 name: Client CDN discovery
+run-name: Client CDN discovery ${{ inputs.version_key || github.sha }}
 on:
   workflow_dispatch:
+    inputs:
+      version_key:
+        description: Recorded upstream version checksum
+        type: string
+        required: false
+      expected_patch:
+        description: Expected CDN patch revision
+        type: string
+        required: false
   push:
     paths:
       - '.github/workflows/client-cdn.yml'
       - 'scripts/crafting_catalog.py'
       - 'scripts/audit_skill_references.py'
+      - 'scripts/discover_client_patch.py'
+      - 'scripts/record_version_validation.py'
       - 'data/evidence/in-game/2026-12-25-skill-reference-cases.json'
       - 'scripts/league_context.py'
       - 'data/evidence/in-game/*-weapon-set-rules.json'
@@ -139,29 +151,18 @@ jobs:
           name: cdn-probe
           path: /tmp/cdn-probe/
           retention-days: 90
+      - name: Checkout pinned repository configuration
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
       - name: Discover patch and sample official bundle index
         run: |
           mkdir -p /tmp/patch-sample
+          timeout 20s python3 scripts/discover_client_patch.py > /tmp/patch-sample/patch.json
           timeout 45s python3 - <<'PY'
-          import socket, re, time, urllib.request, pathlib, json, hashlib
+          import urllib.request, pathlib, json, hashlib
           out=pathlib.Path('/tmp/patch-sample')
-          deadline=time.monotonic()+12
-          reply=b''
-          with socket.create_connection(('patch.pathofexile2.com',13060),timeout=8) as s:
-              s.sendall(bytes([1,7]))
-              while len(reply)<4096 and time.monotonic()<deadline:
-                  s.settimeout(max(0.1,deadline-time.monotonic()))
-                  chunk=s.recv(4096-len(reply))
-                  if not chunk: break
-                  reply+=chunk
-                  start=reply.find('https://'.encode('utf-16le'))
-                  if start>0 and len(reply)>=start+reply[start-1]*2:
-                      url=reply[start:start+reply[start-1]*2].decode('utf-16le')
-                      break
-              else: raise RuntimeError('No complete patch response')
-          if not re.fullmatch(r'https://patch-poe2\.poecdn\.com/[0-9]+(?:\.[0-9]+)+/',url):
-              raise RuntimeError('Unexpected CDN URL')
-          (out/'patch.json').write_text(json.dumps({'cdn':url,'patch':url.rstrip('/').split('/')[-1]}))
+          url=json.loads((out/'patch.json').read_text())['cdn']
           print('Patch:',url,flush=True)
           class NoRedirect(urllib.request.HTTPRedirectHandler):
               def redirect_request(self,*args,**kwargs): return None
@@ -184,15 +185,28 @@ jobs:
           path: /tmp/patch-sample/
           retention-days: 90
       - name: Gate sample integrity and patch provenance
+        env:
+          EXPECTED_PATCH: ${{ inputs.expected_patch }}
+          VERSION_KEY: ${{ inputs.version_key }}
         run: |
           python3 - <<'PY'
-          import pathlib,json,hashlib,re
+          import pathlib,json,hashlib,re,os
           p=pathlib.Path('/tmp/patch-sample')
           patch=json.loads((p/'patch.json').read_text())
           sample=json.loads((p/'sample.json').read_text())
           data=(p/'index-prefix.bin').read_bytes()
           assert re.fullmatch(r'[0-9]+(?:\.[0-9]+)+',patch['patch'])
           assert patch['cdn']=='https://patch-poe2.poecdn.com/'+patch['patch']+'/'
+          expected_patch=os.environ.get('EXPECTED_PATCH')
+          if expected_patch:
+              assert patch['patch']==expected_patch, 'CDN patch changed after the monitored revision'
+          key=os.environ.get('VERSION_KEY')
+          if key:
+              assert re.fullmatch(r'[a-f0-9]{64}',key)
+              observed=pathlib.Path('data/upstream-versions.json').read_bytes()
+              archived=pathlib.Path('archive/upstream',key+'.json').read_bytes()
+              assert hashlib.sha256(observed).hexdigest()==key and archived==observed
+              assert json.loads(observed)['CDN']['patch']==patch['patch']
           assert sample['status']==206
           assert len(data)==sample['bytes']==65536
           assert re.fullmatch(r'bytes 0-65535/[0-9]+',sample['content_range'])
@@ -476,10 +490,6 @@ jobs:
             /tmp/decode-probe/classified-passives.sqlite
           retention-days: 90
           if-no-files-found: error
-      - name: Checkout pinned repository configuration
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          persist-credentials: false
       - name: Correct class start references against official class ordering
         run: |
           python3 - <<'PY'
@@ -2091,3 +2101,42 @@ jobs:
           path: /tmp/validation-report/validation.json
           retention-days: 90
           if-no-files-found: error
+
+  preserve_version_validation:
+    name: Preserve verified version metadata
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.version_key != ''
+    needs: discover
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Get artifacts from this validation run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/version-validation
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" > /tmp/version-validation/list.json
+          for pair in "unified-validation-report validation" "patch-sample-gate gate"; do
+            read -r artifact filename <<< "$pair"
+            id=$(jq -er --arg name "$artifact" '[.[].artifacts[] | select(.name == $name and .expired == false)] | if length == 1 then .[0].id else error($name) end' /tmp/version-validation/list.json)
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > "/tmp/version-validation/$filename.zip"
+          done
+          jq -e '[.[].artifacts[] | select(.name == "optional-gem-equipment-catalog" and .expired == false)] | if length == 1 then .[0] else error("optional catalogue") end' /tmp/version-validation/list.json > /tmp/version-validation/catalogue.json
+      - name: Append the validation record
+        env:
+          VERSION_KEY: ${{ inputs.version_key }}
+        run: |
+          set -euo pipefail
+          python3 scripts/record_version_validation.py "$VERSION_KEY" /tmp/version-validation
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add "archive/upstream-validation/$VERSION_KEY.json"
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Archive verified upstream version $VERSION_KEY"
+          git fetch origin main
+          git rebase origin/main
+          git push origin HEAD:main

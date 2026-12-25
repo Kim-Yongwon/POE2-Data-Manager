@@ -1,6 +1,12 @@
 name: Durable passive archive
+run-name: Durable passive archive ${{ inputs.expected_ggg || github.sha }}
 on:
   workflow_dispatch:
+    inputs:
+      expected_ggg:
+        description: Expected GGG source revision
+        type: string
+        required: false
   push:
     paths:
       - '.github/workflows/passive-archive.yml'
@@ -16,6 +22,14 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Verify the selected GGG revision
+        env:
+          EXPECTED_GGG: ${{ inputs.expected_ggg }}
+        run: |
+          if test -n "$EXPECTED_GGG"; then
+            actual=$(python3 -c 'import json; print(json.load(open("data/upstream-versions.json"))["GGG"]["sha"])')
+            test "$actual" = "$EXPECTED_GGG"
+          fi
       - run: |
           python3 scripts/build_passives.py
           python3 scripts/verify_passive_snapshot.py

@@ -6,41 +6,33 @@ on:
   push:
     paths:
       - '.github/workflows/version-monitor.yml'
+      - 'scripts/monitor_upstream_versions.py'
 permissions:
   contents: write
+  actions: write
 concurrency:
   group: upstream-version-monitor
   cancel-in-progress: false
 jobs:
   monitor:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-      - name: Fetch and validate upstream versions
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Record current upstream versions
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          python3 - <<'PY'
-          import json, os, re, urllib.request
-          from pathlib import Path
-          sources = {'GGG':'grindinggear/poe2-skilltree-export','PoB':'PathOfBuildingCommunity/PathOfBuilding-PoE2'}
-          result = {}
-          for name, repo in sources.items():
-              req = urllib.request.Request('https://api.github.com/repos/'+repo+'/commits?per_page=1', headers={'User-Agent':'POE2-Data-Manager','Authorization':'Bearer '+os.environ['GH_TOKEN'],'Accept':'application/vnd.github+json'})
-              with urllib.request.urlopen(req, timeout=30) as response:
-                  item = json.load(response)[0]
-              assert re.fullmatch('[0-9a-f]{40}', item['sha'])
-              result[name] = {'repository':repo,'sha':item['sha'],'date':item['commit']['committer']['date']}
-          p = Path('data/upstream-versions.json')
-          p.parent.mkdir(exist_ok=True)
-          p.write_text(json.dumps(result, indent=2, sort_keys=True)+'\n')
-          PY
-      - name: Commit changed version metadata only
+        run: python3 scripts/monitor_upstream_versions.py record
+      - name: Preserve changed upstream metadata
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/upstream-versions.json
+          git add data/upstream-versions.json archive/upstream
           if git diff --cached --quiet; then exit 0; fi
-          git commit -m 'Record upstream version metadata'
-          git push
+          git commit -m 'Record upstream version snapshot'
+          git push origin HEAD:main
+      - name: Request validation for unrecorded upstream versions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/monitor_upstream_versions.py request

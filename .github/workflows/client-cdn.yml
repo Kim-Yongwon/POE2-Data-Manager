@@ -1031,6 +1031,60 @@ jobs:
             /tmp/decode-probe/classified-passives.sqlite
           retention-days: 90
           if-no-files-found: error
+      - name: Audit rule coverage and build effect review dictionary
+        run: |
+          python3 - <<'PY'
+          import sqlite3,json,pathlib,collections,re
+          p=pathlib.Path('/tmp/decode-probe')
+          db=sqlite3.connect(p/'classified-passives.sqlite')
+          db.execute('PRAGMA foreign_keys=ON')
+          db.executescript("""
+          CREATE TABLE stat_semantic_review(stat_row INTEGER PRIMARY KEY REFERENCES stat_definitions(row_index), unit_hint TEXT NOT NULL, operator_hint TEXT NOT NULL, usage_count INTEGER NOT NULL, review_status TEXT NOT NULL);
+          CREATE TABLE ascendancy_effect_review(passive_id INTEGER PRIMARY KEY REFERENCES semantic_inventory(passive_id), effect_lines INTEGER NOT NULL, stat_links INTEGER NOT NULL, rule_evidence INTEGER NOT NULL, review_status TEXT NOT NULL);
+          CREATE TABLE semantic_review_queue(passive_id INTEGER PRIMARY KEY REFERENCES semantic_inventory(passive_id), priority INTEGER NOT NULL, reasons_json TEXT NOT NULL);
+          """)
+          counts=collections.Counter()
+          for row,sid,n in db.execute('SELECT s.row_index,s.stat_id,count(l.passive_id) FROM stat_definitions s LEFT JOIN passive_stat_links l ON l.stat_row=s.row_index GROUP BY s.row_index,s.stat_id'):
+              unit='milliseconds_hint' if re.search(r'_ms(?:_|$)',sid) else 'percent_hint' if '%' in sid else 'unknown'
+              op='final_modifier_hint' if '_final' in sid else 'additive_hint' if sid.endswith('_+%') else 'unknown'
+              db.execute('INSERT INTO stat_semantic_review VALUES(?,?,?,?,?)',(row,unit,op,n,'UNVERIFIED'))
+              if n: counts['used_stat:'+unit]+=1
+          for k,n,a,d,s,c in db.execute('SELECT passive_id,name,ascendancy,display_json,stat_json,constraints_json FROM semantic_inventory'):
+              lines=json.loads(d); stats=json.loads(s); constraints=json.loads(c)
+              tags={x[0] for x in db.execute('SELECT tag FROM semantic_tags WHERE passive_id=?',(k,))}
+              rules=db.execute('SELECT count(*) FROM system_rule_evidence WHERE passive_id=?',(k,)).fetchone()[0]
+              reasons=[]
+              if a: 
+                  db.execute('INSERT INTO ascendancy_effect_review VALUES(?,?,?,?,?)',(k,len(lines),len(stats),rules,'NEEDS_INTERPRETATION'))
+                  reasons.append('ascendancy')
+              if rules: reasons.append('structural_rule')
+              if tags & {'weapon_set','point_economy','free_or_choice','conversion','skill_grant_or_override','requirements'}: reasons.append('system_effect_candidate')
+              if not tags: reasons.append('no_initial_tag')
+              if not lines and stats: reasons.append('undisplayed_stats')
+              if reasons:
+                  priority=1 if rules or 'system_effect_candidate' in reasons else 2 if a else 3
+                  db.execute('INSERT INTO semantic_review_queue VALUES(?,?,?)',(k,priority,json.dumps(reasons)))
+                  for reason in reasons: counts[reason]+=1
+          assert db.execute('SELECT count(*) FROM stat_semantic_review').fetchone()[0]==db.execute('SELECT count(*) FROM stat_definitions').fetchone()[0]
+          assert db.execute('SELECT count(*) FROM ascendancy_effect_review').fetchone()[0]==db.execute("SELECT count(*) FROM semantic_inventory WHERE ascendancy<>''").fetchone()[0]
+          assert db.execute('SELECT sum(usage_count) FROM stat_semantic_review').fetchone()[0]==db.execute('SELECT count(*) FROM passive_stat_links').fetchone()[0]
+          conflicts=db.execute('SELECT passive_id,rule_key FROM system_rule_evidence GROUP BY passive_id,rule_key HAVING count(DISTINCT value_json)>1').fetchall()
+          assert not db.execute('PRAGMA foreign_key_check').fetchall()
+          assert db.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
+          db.commit()
+          report={'counts':dict(counts),'queue_by_priority':dict(db.execute('SELECT priority,count(*) FROM semantic_review_queue GROUP BY priority')),'rule_value_conflicts':conflicts,'ascendancy_coverage':db.execute('SELECT count(*) FROM ascendancy_effect_review').fetchone()[0],'scope':'review inventory and identifier hints only; no inferred formula is certified'}
+          (p/'effect-review-audit.json').write_text(json.dumps(report,indent=2))
+          print(json.dumps(report,indent=2))
+          PY
+      - name: Preserve effect review dictionary
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: effect-review-dictionary
+          path: |
+            /tmp/decode-probe/effect-review-audit.json
+            /tmp/decode-probe/classified-passives.sqlite
+          retention-days: 90
+          if-no-files-found: error
       - name: Generate unified validation report
         if: always()
         env:

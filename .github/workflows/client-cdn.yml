@@ -918,6 +918,67 @@ jobs:
           path: /tmp/decode-probe/multi-target-audit.json
           retention-days: 90
           if-no-files-found: error
+      - name: Inventory semantic effects and system-changing passives
+        run: |
+          python3 - <<'PY'
+          import sqlite3,json,pathlib,re,collections
+          p=pathlib.Path('/tmp/decode-probe')
+          db=sqlite3.connect(p/'classified-passives.sqlite')
+          db.execute('PRAGMA foreign_keys=ON')
+          db.executescript("""
+          CREATE TABLE semantic_inventory(passive_id INTEGER PRIMARY KEY REFERENCES passives(id), name TEXT, ascendancy TEXT, display_json TEXT NOT NULL, stat_json TEXT NOT NULL, constraints_json TEXT NOT NULL, review_status TEXT NOT NULL);
+          CREATE TABLE semantic_tags(passive_id INTEGER REFERENCES semantic_inventory(passive_id), tag TEXT, evidence_json TEXT NOT NULL, PRIMARY KEY(passive_id,tag));
+          """)
+          patterns={
+            'weapon_set':r'weapon[ _-]*(set|swap)|weaponpassivepoints',
+            'point_economy':r'passive[ _-]*(skill[ _-]*)?points?|skillpointsgranted|passivepointsgranted',
+            'free_or_choice':r'without cost|for free|isfree|multiplechoice|choose|select one',
+            'requirements':r'requirement|attribute requirements',
+            'skill_grant_or_override':r'grants? skill|grantedskill|skilloverride|skill replacement',
+            'conversion':r'convert|conversion|instead of|becomes?',
+            'conditional':r'\b(if|while|when|unless|per|recently)\b',
+            'damage_rule':r'damage|critical|penetration|resistance|ailment',
+            'defence_rule':r'armour|evasion|energy shield|block|ward|life recovery',
+            'resource_rule':r'mana|spirit|rage|charges|resource',
+            'allocation_constraint':r'unlockconstraint|isjewelsocket|iskeystone|isanointmentonly|ismastery|isproxy'
+          }
+          counts=collections.Counter(); classes=collections.Counter(); examples=[]
+          for k,raw,g in db.execute('SELECT id,raw_json,graph_json FROM passives WHERE graph_json IS NOT NULL'):
+              a=json.loads(raw); b=json.loads(g)
+              name=b.get('name') or a.get('Name') or ''
+              asc=b.get('ascendancyId') or ''
+              display=b.get('stats') or []
+              stats=[{'slot':slot,'id':sid,'value':v} for slot,sid,v in db.execute('SELECT l.slot,s.stat_id,l.raw_value FROM passive_stat_links l JOIN stat_definitions s ON s.row_index=l.stat_row WHERE l.passive_id=? ORDER BY l.slot',(k,))]
+              constraints={field:json.loads(v) for field,v in db.execute('SELECT field,value_json FROM allocation_constraints WHERE passive_id=?',(k,))}
+              flags={key:v for key,v in {**a,**b}.items() if key.lower().startswith('is') and v}
+              evidence={'display':display,'stats':stats,'constraints':constraints,'flags':flags}
+              db.execute('INSERT INTO semantic_inventory VALUES(?,?,?,?,?,?,?)',(k,name,str(asc),json.dumps(display),json.dumps(stats),json.dumps(constraints),'NEEDS_SEMANTIC_REVIEW'))
+              if asc: classes[str(asc)]+=1
+              sources=[('display',str(x)) for x in display]+[('stat_id',x['id']) for x in stats]+[('constraint',x) for x,v in constraints.items() if v]+[('flag',x) for x in flags]
+              for tag,pattern in patterns.items():
+                  matches=[{'source':src,'text':v} for src,v in sources if re.search(pattern,v,re.I)]
+                  if matches:
+                      db.execute('INSERT INTO semantic_tags VALUES(?,?,?)',(k,tag,json.dumps(matches)))
+                      counts[tag]+=1
+              if 'manifold master' in name.lower() or 'weapon mastery:' in name.lower():
+                  examples.append({'id':k,'name':name,'ascendancy':asc,**evidence})
+          assert db.execute('SELECT count(*) FROM semantic_inventory').fetchone()[0]==db.execute('SELECT count(*) FROM passives WHERE graph_json IS NOT NULL').fetchone()[0]
+          assert db.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
+          assert not db.execute('PRAGMA foreign_key_check').fetchall()
+          db.commit()
+          report={'inventory_count':db.execute('SELECT count(*) FROM semantic_inventory').fetchone()[0],'ascendancy_counts':dict(classes),'tag_counts':dict(counts),'mastery_examples':examples,'scope':'exhaustive public graph inventory; heuristic nonexclusive tags are review leads, not certified game rules'}
+          (p/'semantic-inventory-audit.json').write_text(json.dumps(report,indent=2))
+          print(json.dumps(report,indent=2))
+          PY
+      - name: Preserve semantic inventory
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: semantic-inventory
+          path: |
+            /tmp/decode-probe/semantic-inventory-audit.json
+            /tmp/decode-probe/classified-passives.sqlite
+          retention-days: 90
+          if-no-files-found: error
       - name: Generate unified validation report
         if: always()
         env:

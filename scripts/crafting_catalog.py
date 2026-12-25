@@ -24,13 +24,27 @@ def screen(db, *, domain, item_level, free_slots, occupied_families):
 def audit(db):
     counts = {"rows":0,"unverified":0,"excluded":0}
     shapes = {}
+    enums = {"domain":{}, "generation":{}}
+    levels = {}
+    family_counts = {}
+    restriction_counts = {}
     for entry in screen(db,domain=None,item_level=None,free_slots={},occupied_families=None):
         counts["rows"] += 1
         counts[entry["screen"]["status"].lower()] += 1
-        for key,value in entry["raw"].items():
+        raw = entry["raw"]
+        for key in enums:
+            token = json.dumps(raw[key],sort_keys=True)
+            enums[key][token] = enums[key].get(token,0)+1
+        token = json.dumps(raw["level"],sort_keys=True)
+        levels[token] = levels.get(token,0)+1
+        for key, counts_by_size in (("families",family_counts),("restrictions",restriction_counts)):
+            value = raw[key]
+            size = str(len(value)) if isinstance(value,list) else "unknown"
+            counts_by_size[size] = counts_by_size.get(size,0)+1
+        for key,value in raw.items():
             label = key + ":" + type(value).__name__
             shapes[label] = shapes.get(label,0)+1
-    return {"counts":counts,"raw_shapes":shapes,"certified":False}
+    return {"counts":counts,"raw_shapes":shapes,"enum_counts":enums,"level_counts":levels,"family_sizes":family_counts,"restriction_sizes":restriction_counts,"certified":False}
 
 if __name__ == "__main__":
     import sys
@@ -45,5 +59,8 @@ if __name__ == "__main__":
             result=audit(db)
             assert result["counts"]=={"rows":1,"unverified":1,"excluded":0}
             assert result["raw_shapes"]["domain:int"]==1
+            assert result["enum_counts"] == {"domain":{"1":1},"generation":{"2":1}}
+            assert result["family_sizes"] == {"1":1}
+            assert result["restriction_sizes"] == {"unknown":1}
             assert not result["certified"]
         print("catalog bridge fixtures passed")

@@ -1963,6 +1963,38 @@ jobs:
           (p/'interaction-reference-audit.json').write_text(json.dumps(result,indent=2))
           print('INTERACTION_REFERENCE',json.dumps(result))
           PY
+      - name: Audit reverse active skill references and test league context
+        run: |
+          python3 scripts/league_context.py
+          python3 - <<'PY'
+          import json,pathlib,sqlite3,collections
+          p=pathlib.Path('/tmp/decode-probe')
+          db=sqlite3.connect(p/'optional-catalog.sqlite')
+          def rows(t):
+              return [(i,json.loads(raw)) for i,raw in db.execute('SELECT row_index,raw_json FROM source_rows WHERE table_name=?',(t,))]
+          active=dict(rows('ActiveSkills'))
+          reverse=collections.defaultdict(list)
+          counts=collections.Counter()
+          samples=[]
+          db.execute('CREATE TABLE reverse_active_effect_reference(effect_row INTEGER PRIMARY KEY,active_row INTEGER,effect_id TEXT,active_id TEXT,status TEXT)')
+          for i,m in rows('GrantedEffects'):
+              v=m.get('ActiveSkill')
+              counts['type:'+type(v).__name__]+=1
+              if v is None: continue
+              if type(v) is int and v in active:
+                  reverse[v].append(i)
+                  counts['REFERENCE_CANDIDATE']+=1
+                  db.execute('INSERT INTO reverse_active_effect_reference VALUES(?,?,?,?,?)',(i,v,m.get('Id'),active[v].get('Id'),'REFERENCE_CANDIDATE'))
+              else:
+                  counts['UNRESOLVED']+=1
+                  if len(samples)<10: samples.append({'effect':i,'value':v})
+          db.execute('CREATE INDEX idx_reverse_active ON reverse_active_effect_reference(active_row)')
+          db.commit()
+          assert db.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
+          result={'counts':dict(counts),'active_covered':len(reverse),'active_total':len(active),'multiple_effects':sum(len(v)>1 for v in reverse.values()),'unresolved_samples':samples,'certified':False}
+          (p/'reverse-active-effect-audit.json').write_text(json.dumps(result,indent=2))
+          print('REVERSE_ACTIVE_EFFECT',json.dumps(result))
+          PY
       - name: Preserve optional catalog
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -1990,6 +2022,7 @@ jobs:
             /tmp/decode-probe/granted-skill-dependency-audit.json
             /tmp/decode-probe/buff-interaction-schema.json
             /tmp/decode-probe/interaction-reference-audit.json
+            /tmp/decode-probe/reverse-active-effect-audit.json
           retention-days: 90
           if-no-files-found: error
       - name: Generate unified validation report

@@ -705,3 +705,52 @@ jobs:
             /tmp/decode-probe/classified-passives.sqlite
           retention-days: 90
           if-no-files-found: error
+      - name: Integrated regression and route connectivity diagnostics
+        run: |
+          python3 - <<'PY'
+          import json,sqlite3,pathlib,collections
+          p=pathlib.Path('/tmp/decode-probe')
+          db=sqlite3.connect(p/'classified-passives.sqlite')
+          db.execute('PRAGMA foreign_keys=ON')
+          def count(table): return db.execute('SELECT count(*) FROM '+table).fetchone()[0]
+          assert count('passives')==count('allocation_review')==count('node_review')
+          assert count('passive_stat_links')==count('stat_review')==count('effect_interpretation')
+          assert count('calculation_candidates')==0
+          assert count('class_start_mapping')==12
+          graph={k:json.loads(g) for k,g in db.execute('SELECT id,graph_json FROM passives WHERE graph_json IS NOT NULL')}
+          starts=dict(db.execute('SELECT class_name,passive_id FROM class_start_mapping'))
+          ordinary={r[0] for r in db.execute('SELECT id FROM ordinary_route_candidates')}
+          attributes={k for k,g in graph.items() if g.get('isGenericAttribute')}
+          edges=set()
+          for k,g in graph.items():
+              for v in g.get('in',[])+g.get('out',[]):
+                  if str(v).isdigit() and int(v) in graph and int(v)!=k:
+                      edges.add(tuple(sorted((k,int(v)))))
+          adj=collections.defaultdict(set)
+          for a,b in edges: adj[a].add(b); adj[b].add(a)
+          def reach(start,allowed):
+              seen={start}; queue=collections.deque([start])
+              while queue:
+                  for v in adj[queue.popleft()] & allowed - seen:
+                      seen.add(v); queue.append(v)
+              return len(seen)-1
+          diagnostics={}
+          for name,k in starts.items():
+              diagnostics[name]={'ordinary_only':reach(k,ordinary),'with_attribute_candidates':reach(k,ordinary|attributes)}
+          assert not (set(starts.values()) & ordinary)
+          assert not db.execute('PRAGMA foreign_key_check').fetchall()
+          assert db.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
+          report={'nodes':len(graph),'edges':len(edges),'ordinary_candidates':len(ordinary),'attribute_candidates':len(attributes),'reachability':diagnostics,'scope':'undirected structural diagnostics only; not legal allocation paths; attribute inclusion is a hypothetical comparison'}
+          (p/'integrated-regression.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          print(json.dumps(report,ensure_ascii=False,indent=2))
+          db.close()
+          PY
+      - name: Preserve integrated regression
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: integrated-regression
+          path: |
+            /tmp/decode-probe/integrated-regression.json
+            /tmp/decode-probe/classified-passives.sqlite
+          retention-days: 90
+          if-no-files-found: error

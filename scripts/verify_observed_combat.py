@@ -85,6 +85,20 @@ def joint_speed_review(data):
             "intersection":[str(lo),str(hi)],
             "scope":"same coefficient, additive support, unchanged average hit; not certified current allocation"}
 
+def check_support_scope(data):
+    # Each test is a separate skill-local support attachment scenario.
+    skills=[t["skill"] for t in data["tests"]]
+    assert len(skills)==len(set(skills))
+    def modifier(skill, attachments):
+        return sum((v for target,v in attachments.items() if target==skill),D(0))
+    value=D(data["support_modifier_value"])
+    for target in skills:
+        attachments={target:value}
+        for skill in skills:
+            assert modifier(skill,attachments)==(value if skill==target else 0)
+    assert all(modifier(s,{k:value for k in skills})==value for s in skills)
+    return {"scope":"direct supported-skill attack speed only","skills":skills,"cross_skill_leakage_tests":len(skills)**2,"same_support_on_distinct_skills_not_stacked":True,"global_secondary_effects":"not modeled","status":"SYNTHETIC_SCOPE_TEST"}
+
 def check():
     data=json.loads(Path("data/evidence/in-game/2026-12-25-attack-speed-baseline.json").read_text(),parse_float=D)
     assert data["support_modifier_operator"]=="increased"
@@ -109,6 +123,7 @@ def check():
     report["speed_source_audit"]=audit_speed_sources(data)
     report["passive_speed_review"]=passive_speed_review(data)
     report["joint_speed_review"]=joint_speed_review(data)
+    report["support_scope"]=check_support_scope(data)
     print(json.dumps(report,ensure_ascii=False))
     return report
 

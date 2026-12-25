@@ -565,3 +565,45 @@ jobs:
             /tmp/decode-probe/classified-passives.sqlite
           retention-days: 90
           if-no-files-found: error
+      - name: Audit signed values and effect interpretation without promoting guesses
+        run: |
+          python3 - <<'PY'
+          import json,sqlite3,pathlib,collections,re
+          p=pathlib.Path('/tmp/decode-probe')
+          db=sqlite3.connect(p/'classified-passives.sqlite')
+          db.execute('PRAGMA foreign_keys=ON')
+          db.execute('CREATE TABLE effect_interpretation(passive_id INTEGER, slot INTEGER, sign_hint TEXT NOT NULL, unit_hint TEXT NOT NULL, operator_hint TEXT NOT NULL, PRIMARY KEY(passive_id,slot), FOREIGN KEY(passive_id,slot) REFERENCES passive_stat_links(passive_id,slot))')
+          counts=collections.Counter()
+          for k,slot,sid,v in db.execute('SELECT l.passive_id,l.slot,s.stat_id,l.raw_value FROM passive_stat_links l JOIN stat_definitions s ON s.row_index=l.stat_row'):
+              sign='missing' if v is None else 'negative' if v<0 else 'positive' if v>0 else 'zero'
+              unit='percent_name_hint' if '%' in sid else 'unknown'
+              operator='additive_name_hint' if sid.endswith('_+%') else 'unknown'
+              db.execute('INSERT INTO effect_interpretation VALUES(?,?,?,?,?)',(k,slot,sign,unit,operator))
+              counts[sign]+=1
+              counts[unit]+=1
+              counts[operator]+=1
+          def pairs(k):
+              return dict(db.execute('SELECT s.stat_id,l.raw_value FROM passive_stat_links l JOIN stat_definitions s ON s.row_index=l.stat_row WHERE l.passive_id=?',(k,)))
+          assert pairs(71)['physical_damage_+%']==8
+          assert pairs(71)['skill_effect_duration_+%']==-4
+          assert pairs(97)['attack_speed_+%']==3
+          assert pairs(110)['base_physical_damage_reduction_rating_no_display']==200
+          assert db.execute('SELECT count(*) FROM effect_interpretation').fetchone()[0]==db.execute('SELECT count(*) FROM passive_stat_links').fetchone()[0]
+          assert db.execute('SELECT count(*) FROM calculation_candidates').fetchone()[0]==0
+          assert not db.execute('PRAGMA foreign_key_check').fetchall()
+          assert db.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
+          db.commit()
+          report={'counts':dict(counts),'regression_examples':[71,97,110],'scope':'signed raw values preserved; unit and operator hints are not validated formulas; fixed examples are baseline-specific'}
+          (p/'effect-interpretation-audit.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          print(json.dumps(report,ensure_ascii=False,indent=2))
+          db.close()
+          PY
+      - name: Preserve effect interpretation audit
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: effect-interpretation-audit
+          path: |
+            /tmp/decode-probe/effect-interpretation-audit.json
+            /tmp/decode-probe/classified-passives.sqlite
+          retention-days: 90
+          if-no-files-found: error

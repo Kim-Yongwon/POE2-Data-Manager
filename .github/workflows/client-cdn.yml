@@ -210,7 +210,7 @@ jobs:
           mkdir -p /tmp/decode-probe
           chmod 777 /tmp/decode-probe
           patch=$(python3 -c 'import json;print(json.load(open("/tmp/patch-sample/gate.json"))["patch"])')
-          docker run --rm --read-only --cap-drop ALL --security-opt no-new-privileges --user 65534:65534 --memory 2g --cpus 2 --pids-limit 64 --tmpfs /tmp:rw,noexec,nosuid,size=32m -v /tmp/toolkit-dependencies/node_modules:/audit/node_modules:ro -v /tmp/decode-probe:/output -w /audit node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e node --input-type=module -e 'import {exportTables} from "@poe2-toolkit/ggpk"; console.log(await exportTables({patch:process.argv[1],tables:["Characters","PassiveSkills","Ascendancy","PassiveSkillVariants","AscendancyPassiveSkillOverrides"],tablesDir:"/output/tables",cacheDir:"/output/cache",fetchTimeoutMs:15000}));' "$patch"
+          docker run --rm --read-only --cap-drop ALL --security-opt no-new-privileges --user 65534:65534 --memory 2g --cpus 2 --pids-limit 64 --tmpfs /tmp:rw,noexec,nosuid,size=32m -v /tmp/toolkit-dependencies/node_modules:/audit/node_modules:ro -v /tmp/decode-probe:/output -w /audit node:22-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e node --input-type=module -e 'import {exportTables} from "@poe2-toolkit/ggpk"; console.log(await exportTables({patch:process.argv[1],tables:["Characters","PassiveSkills","Ascendancy","PassiveSkillVariants","AscendancyPassiveSkillOverrides","Stats"],tablesDir:"/output/tables",cacheDir:"/output/cache",fetchTimeoutMs:15000}));' "$patch"
       - name: Validate decoded table
         run: |
           python3 - <<'PY'
@@ -377,5 +377,52 @@ jobs:
         with:
           name: class-stat-audit
           path: /tmp/decode-probe/class-stat-audit.json
+          retention-days: 90
+          if-no-files-found: error
+      - name: Classify special nodes and audit stat references
+        run: |
+          python3 - <<'PY'
+          import json,sqlite3,pathlib,collections
+          p=pathlib.Path('/tmp/decode-probe')
+          db=sqlite3.connect(p/'classified-passives.sqlite')
+          stats=json.loads((p/'tables/Stats.json').read_text())
+          by_index={r['_index']:r for r in stats}
+          assert len(by_index)==len(stats)
+          counts=collections.Counter()
+          refs=collections.Counter()
+          examples=[]
+          db.execute('CREATE TABLE node_review(passive_id INTEGER PRIMARY KEY REFERENCES passives(id), public_graph INTEGER NOT NULL, review_category TEXT NOT NULL, flags_json TEXT NOT NULL)')
+          for k,raw,graph in db.execute('SELECT id,raw_json,graph_json FROM passives'):
+              r=json.loads(raw)
+              g=json.loads(graph) if graph else {}
+              flags=[x for x in ('IsAscendancyStartingNode','IsAnointmentOnly','IsFree','IsJustIcon','IsProxyPassive','IsMultipleChoice','IsMultipleChoiceOption','IsExpansion','IsRootOfAtlasTree') if r.get(x) is True]
+              name=r.get('Name') or ''
+              if 'DNT' in name.upper() or 'UNUSED' in name.upper(): category='internal_marker_review'
+              elif flags: category='special_node_review'
+              elif not name or not g.get('name'): category='missing_name_review'
+              else: category='ordinary_candidate'
+              if not graph: category='raw_only_review'
+              counts[category]+=1
+              db.execute('INSERT INTO node_review VALUES(?,?,?,?)',(k,int(bool(graph)),category,json.dumps(flags)))
+              for v in r.get('Stats') or []:
+                  if type(v) is int and v in by_index: refs['row_index_candidate']+=1
+                  else: refs['unresolved']+=1
+              if len(examples)<8 and r.get('Stats'):
+                  examples.append({'id':k,'refs':r['Stats'],'values':[r.get('Stat%dValue'%i) for i in range(1,8)]})
+          db.commit()
+          assert db.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
+          assert not db.execute('PRAGMA foreign_key_check').fetchall()
+          report={'categories':dict(counts),'stat_rows':len(stats),'stat_fields':sorted(stats[0]),'reference_candidates':dict(refs),'examples':examples,'scope':'review categories and reference candidates only; no allocation or effect semantics certified'}
+          (p/'node-stat-review.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          print(json.dumps(report,ensure_ascii=False,indent=2))
+          db.close()
+          PY
+      - name: Preserve node and stat review
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: node-stat-review
+          path: |
+            /tmp/decode-probe/node-stat-review.json
+            /tmp/decode-probe/classified-passives.sqlite
           retention-days: 90
           if-no-files-found: error

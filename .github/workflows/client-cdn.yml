@@ -1739,6 +1739,33 @@ jobs:
           (p/'skill-stat-semantic-audit.json').write_text(json.dumps(report,indent=2))
           print('SKILL_STAT_SEMANTICS',json.dumps(report))
           PY
+      - name: Build universal class and ascendancy reference
+        run: |
+          python3 - <<'PY'
+          import json,pathlib,sqlite3,collections
+          p=pathlib.Path('/tmp/decode-probe')
+          db=sqlite3.connect(p/'optional-catalog.sqlite')
+          db.execute('CREATE TABLE class_reference(row_id INTEGER PRIMARY KEY,internal_id TEXT,name TEXT,base_class TEXT,raw_json TEXT,availability_status TEXT)')
+          db.execute('CREATE TABLE ascendancy_reference(row_id INTEGER PRIMARY KEY,character_row INTEGER REFERENCES class_reference(row_id),internal_id TEXT,name TEXT,disabled INTEGER,raw_json TEXT,availability_status TEXT)')
+          db.execute('PRAGMA foreign_keys=ON')
+          counts=collections.Counter()
+          for i,raw in db.execute("SELECT row_index,raw_json FROM source_rows WHERE table_name='Characters'"):
+              m=json.loads(raw)
+              db.execute('INSERT INTO class_reference VALUES(?,?,?,?,?,?)',(i,m.get('Id'),m.get('Name'),m.get('BaseClass'),raw,'UNVERIFIED'))
+              counts['classes']+=1
+          for i,raw in db.execute("SELECT row_index,raw_json FROM source_rows WHERE table_name='Ascendancy'"):
+              m=json.loads(raw)
+              d=m.get('Disabled')
+              db.execute('INSERT INTO ascendancy_reference VALUES(?,?,?,?,?,?,?)',(i,m.get('Character'),m.get('Id'),m.get('Name'),int(d) if type(d) is bool else None,raw,'UNVERIFIED'))
+              counts['ascendancies']+=1
+              counts['disabled_flag_'+str(d)]+=1
+          db.execute('CREATE INDEX idx_ascendancy_character ON ascendancy_reference(character_row)')
+          db.commit()
+          assert not db.execute('PRAGMA foreign_key_check').fetchall()
+          report={'counts':dict(counts),'scope':'all raw classes; disabled flag is not public availability evidence','certified':False}
+          (p/'class-reference-audit.json').write_text(json.dumps(report,indent=2))
+          print('CLASS_REFERENCE',json.dumps(report))
+          PY
       - name: Preserve optional catalog
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -1757,6 +1784,7 @@ jobs:
             /tmp/decode-probe/stat-value-alignment-audit.json
             /tmp/decode-probe/skill-stat-value-audit.json
             /tmp/decode-probe/skill-stat-semantic-audit.json
+            /tmp/decode-probe/class-reference-audit.json
           retention-days: 90
           if-no-files-found: error
       - name: Generate unified validation report

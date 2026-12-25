@@ -1787,6 +1787,31 @@ jobs:
           (p/'combat-rule-source-schema.json').write_text(json.dumps(report,indent=2))
           print('COMBAT_RULE_SOURCE_SCHEMA',json.dumps(report))
           PY
+      - name: Index raw stat scope metadata
+        run: |
+          python3 - <<'PY'
+          import json,pathlib,sqlite3,collections
+          p=pathlib.Path('/tmp/decode-probe')
+          db=sqlite3.connect(p/'optional-catalog.sqlite')
+          db.execute('PRAGMA foreign_keys=ON')
+          db.execute('CREATE TABLE stat_scope_reference(row_id INTEGER PRIMARY KEY,stat_id TEXT NOT NULL,semantic INTEGER,category INTEGER,local_flag INTEGER,weapon_local_flag INTEGER,main_alias INTEGER REFERENCES stat_scope_reference(row_id) DEFERRABLE INITIALLY DEFERRED,off_alias INTEGER REFERENCES stat_scope_reference(row_id) DEFERRABLE INITIALLY DEFERRED,metadata_json TEXT NOT NULL,status TEXT NOT NULL)')
+          db.execute('CREATE INDEX idx_stat_scope_id ON stat_scope_reference(stat_id)')
+          db.execute('CREATE INDEX idx_stat_scope_semantic ON stat_scope_reference(semantic,category)')
+          counts=collections.Counter()
+          for i,raw in db.execute("SELECT row_index,raw_json FROM source_rows WHERE table_name='Stats'"):
+              m=json.loads(raw)
+              for k in ['IsPublic','IsLocal','IsWeaponLocal','IsParty','IsVirtual','IsProxied','CannotGrantToMinion','IsApplyDamageFunctionStat','IsScalable','WeaponHandCheck']:
+                  assert type(m[k]) is bool
+                  counts[k+':'+str(m[k])]+=1
+              counts['Semantic:'+str(m['Semantic'])]+=1
+              db.execute('INSERT INTO stat_scope_reference VALUES(?,?,?,?,?,?,?,?,?,?)',(i,m['Id'],m['Semantic'],m['Category'],int(m['IsLocal']),int(m['IsWeaponLocal']),m['MainHandAlias_Stat'],m['OffHandAlias_Stat'],raw,'REFERENCE_CANDIDATE'))
+          db.commit()
+          assert not db.execute('PRAGMA foreign_key_check').fetchall()
+          assert db.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
+          report={'rows':db.execute('SELECT count(*) FROM stat_scope_reference').fetchone()[0],'counts':dict(counts),'certified':False,'scope':'raw flags and alias references; no inferred stacking or scope rules'}
+          (p/'stat-scope-audit.json').write_text(json.dumps(report,indent=2))
+          print('STAT_SCOPE_REFERENCE',json.dumps(report))
+          PY
       - name: Preserve optional catalog
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -1807,6 +1832,7 @@ jobs:
             /tmp/decode-probe/skill-stat-semantic-audit.json
             /tmp/decode-probe/class-reference-audit.json
             /tmp/decode-probe/combat-rule-source-schema.json
+            /tmp/decode-probe/stat-scope-audit.json
           retention-days: 90
           if-no-files-found: error
       - name: Generate unified validation report

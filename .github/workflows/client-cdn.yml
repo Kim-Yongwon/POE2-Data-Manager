@@ -1718,6 +1718,27 @@ jobs:
           (p/'skill-stat-value-audit.json').write_text(json.dumps(report,indent=2))
           print('SKILL_STAT_VALUES',json.dumps(report))
           PY
+      - name: Build provisional stat semantic review
+        run: |
+          python3 - <<'PY'
+          import json,pathlib,sqlite3,collections,re
+          p=pathlib.Path('/tmp/decode-probe')
+          db=sqlite3.connect(p/'optional-catalog.sqlite')
+          db.execute('CREATE TABLE skill_stat_semantic_review(stat_id TEXT PRIMARY KEY,category_hints_json TEXT,operator_hint TEXT,occurrences INTEGER,status TEXT NOT NULL)')
+          db.execute('CREATE INDEX idx_skill_stat_review_status ON skill_stat_semantic_review(status)')
+          patterns={'attack':r'attack|melee|weapon|projectile','spell':r'spell|cast','minion':r'minion|summon','damage_over_time':r'damage_over_time|bleed|poison|ignite','damage':r'damage|critical|penetration','defence':r'armour|evasion|energy_shield|resist|block|deflect|ward','resource':r'life|mana|spirit|rage|charge|reservation','timing':r'speed|duration|cooldown|time'}
+          counts=collections.Counter()
+          for sid,n in db.execute('SELECT stat_id,count(*) FROM skill_stat_values WHERE stat_id IS NOT NULL GROUP BY stat_id'):
+              hints=[k for k,v in patterns.items() if re.search(v,sid.lower())]
+              operator='MORE_LESS_HINT' if re.search(r'final|more|less',sid.lower()) else 'PERCENT_HINT' if '%' in sid else 'UNKNOWN'
+              counts.update(hints or ['unclassified'])
+              counts[operator]+=1
+              db.execute('INSERT INTO skill_stat_semantic_review VALUES(?,?,?,?,?)',(sid,json.dumps(hints),operator,n,'UNVERIFIED'))
+          db.commit()
+          report={'distinct_stats':db.execute('SELECT count(*) FROM skill_stat_semantic_review').fetchone()[0],'hints':dict(counts),'certified':False,'scope':'lexical multi-label review only; never executable rules'}
+          (p/'skill-stat-semantic-audit.json').write_text(json.dumps(report,indent=2))
+          print('SKILL_STAT_SEMANTICS',json.dumps(report))
+          PY
       - name: Preserve optional catalog
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -1735,6 +1756,7 @@ jobs:
             /tmp/decode-probe/universal-stat-schema-audit.json
             /tmp/decode-probe/stat-value-alignment-audit.json
             /tmp/decode-probe/skill-stat-value-audit.json
+            /tmp/decode-probe/skill-stat-semantic-audit.json
           retention-days: 90
           if-no-files-found: error
       - name: Generate unified validation report

@@ -42,3 +42,60 @@ if __name__=='__main__':
     db.execute("UPDATE league_patch SET status='UNVERIFIED'")
     assert comparable(db,'a','b')=='UNVERIFIED_CONTEXT'
     print('synthetic league context checks passed')
+
+
+def initialize_item_context(db):
+    initialize(db)
+    db.executescript("""
+    CREATE TABLE IF NOT EXISTS item_league_evidence(
+      evidence_id TEXT PRIMARY KEY, item_id TEXT NOT NULL,
+      league_id TEXT NOT NULL REFERENCES league(league_id),
+      snapshot_id TEXT NOT NULL REFERENCES patch_snapshot(snapshot_id),
+      kind TEXT NOT NULL CHECK(kind IN ('ORIGIN','ACQUISITION','POSSESSION')),
+      allowed INTEGER NOT NULL CHECK(allowed IN (0,1)),
+      source_ref TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN ('VERIFIED','UNVERIFIED')));
+    CREATE INDEX IF NOT EXISTS idx_item_league ON item_league_evidence(item_id,snapshot_id,kind);
+    """)
+def infer_item_context(db, item_ids, snapshot_id, league_ids, *, kind='POSSESSION', universe_complete=False):
+    if kind not in ('ORIGIN','ACQUISITION','POSSESSION'):
+        raise ValueError('invalid evidence kind')
+    items=set(item_ids)
+    leagues=set(league_ids)
+    if not items or not leagues:
+        return {'status':'UNVERIFIED_CONTEXT','candidates':sorted(leagues)}
+    possible=set(leagues)
+    conflicts=[]
+    unknown=[]
+    for league in sorted(leagues):
+        for item in sorted(items):
+            values={v for v, in db.execute("""SELECT e.allowed FROM item_league_evidence e
+              JOIN league l ON l.league_id=e.league_id
+              JOIN league_patch p ON p.league_id=e.league_id AND p.snapshot_id=e.snapshot_id
+              WHERE e.item_id=? AND e.snapshot_id=? AND e.league_id=? AND e.kind=?
+              AND e.status='VERIFIED' AND l.status='VERIFIED' AND p.status='VERIFIED'""",(item,snapshot_id,league,kind))}
+            if len(values)>1: conflicts.append((item,league))
+            elif values=={0}: possible.discard(league)
+            elif not values: unknown.append((item,league))
+    status='CONFLICT' if conflicts else 'NO_MATCH' if not possible and universe_complete else 'UNIQUE_CONTEXT' if universe_complete and len(possible)==1 and not any(l in possible for _,l in unknown) else 'UNVERIFIED_CONTEXT'
+    return {'status':status,'candidates':sorted(possible),'unknown':unknown,'conflicts':conflicts,'universe_complete':universe_complete,'kind':kind}
+
+def test_item_context():
+    db=sqlite3.connect(':memory:')
+    db.execute('PRAGMA foreign_keys=ON')
+    initialize_item_context(db)
+    for l in ('standard','season'):
+        db.execute("INSERT INTO league VALUES(?,?,NULL,'trade',NULL,NULL,'fixture','VERIFIED')",(l,l))
+    db.execute("INSERT INTO patch_snapshot VALUES('p',NULL,'test','fixture','2026-01-01')")
+    for l in ('standard','season'):
+        db.execute("INSERT INTO league_patch VALUES(?,'p','fixture','VERIFIED')",(l,))
+    for i,l,k,a in [('1','season','ORIGIN',1),('2','standard','POSSESSION',1),('3','season','POSSESSION',1)]:
+        db.execute("INSERT INTO item_league_evidence VALUES(?,'item',?,'p',?,?,'fixture','VERIFIED')",(i,l,k,a))
+    assert infer_item_context(db,['item'],'p',['standard','season'],universe_complete=True)['status']=='UNVERIFIED_CONTEXT'
+    db.execute("INSERT INTO item_league_evidence VALUES('4','new','standard','POSSESSION',0,'fixture','VERIFIED')")
+    db.execute("INSERT INTO item_league_evidence VALUES('5','new','season','POSSESSION',1,'fixture','VERIFIED')")
+    assert infer_item_context(db,['new'],'p',['standard','season'],universe_complete=True)['status']=='UNIQUE_CONTEXT'
+    assert infer_item_context(db,['new'],'p',['standard','season'])['status']=='UNVERIFIED_CONTEXT'
+    print('synthetic item league checks passed')
+
+if __name__=='__main__':
+    test_item_context()

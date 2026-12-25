@@ -1585,6 +1585,10 @@ jobs:
           (p/'crafting-audit.json').write_text(json.dumps(report,indent=2))
           print('CRAFTING_AUDIT',json.dumps(report))
           PY
+      - name: Audit crafting catalog bridge
+        run: |
+          python3 scripts/crafting_catalog.py /tmp/decode-probe/optional-catalog.sqlite > /tmp/decode-probe/crafting-bridge-audit.json
+          cat /tmp/decode-probe/crafting-bridge-audit.json
       - name: Preserve optional catalog
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -1595,6 +1599,7 @@ jobs:
             /tmp/decode-probe/reference-audit.json
             /tmp/decode-probe/support-lookup-audit.json
             /tmp/decode-probe/crafting-audit.json
+            /tmp/decode-probe/crafting-bridge-audit.json
           retention-days: 90
           if-no-files-found: error
       - name: Generate unified validation report

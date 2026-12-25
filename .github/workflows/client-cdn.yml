@@ -1221,6 +1221,43 @@ jobs:
           (p/'character-state-audit.json').write_text(json.dumps(report,indent=2))
           print(json.dumps(report,indent=2))
           PY
+      - name: Test documented weapon set entitlement scenarios
+        run: |
+          python3 - <<'PY'
+          import sqlite3,json,pathlib
+          p=pathlib.Path('/tmp/decode-probe')
+          db=sqlite3.connect(p/'classified-passives.sqlite')
+          def rule(key,source):
+              row=db.execute('SELECT value_json FROM system_rule_evidence WHERE passive_id=50042 AND rule_key=? AND source=?',(key,source)).fetchone()
+              if row is None: raise ValueError(key)
+              return json.loads(row[0])
+          extra=rule('additional_weapon_set','official_display')
+          free=rule('free_mastery_per_weapon_set','official_display')
+          constraints=dict((k,json.loads(v)) for k,v in db.execute('SELECT field,value_json FROM allocation_constraints WHERE passive_id=50042'))
+          assert extra==1 and free==1
+          assert constraints['passivePointsGranted']==-6 and constraints['weaponPassivePointsGranted']==6
+          mastery={x[0] for x in db.execute("SELECT child_id FROM dependency_review WHERE parent_id=50042 AND relation='mastery_entitlement'")}
+          assert len(mastery)==7
+          def scenario(active,common,weapon):
+              if active and common<6: raise ValueError('insufficient hypothetical common budget')
+              return {'set_count':2+(extra if active else 0),'common_budget':common+ (constraints['passivePointsGranted'] if active else 0),'weapon_budget_per_set':weapon+(constraints['weaponPassivePointsGranted'] if active else 0),'free_mastery_per_set':free if active else 0}
+          def check_selection(state,selections):
+              for key,values in selections.items():
+                  if not isinstance(key,int) or not 1<=key<=state['set_count']: raise ValueError('invalid set')
+                  if len(values)>state['free_mastery_per_set'] or len(set(values))!=len(values) or not set(values)<=mastery: raise ValueError('invalid mastery selection')
+          before=scenario(False,12,20)
+          after=scenario(True,12,20)
+          assert before['set_count']==2 and after['set_count']==3
+          assert after['common_budget']==6 and after['weapon_budget_per_set']==26
+          check_selection(after,{1:[46444],3:[46444]})
+          for state,selection in [(before,{3:[]}),(after,{1:[46444,49122]}),(after,{2:[50042]})]:
+              try: check_selection(state,selection)
+              except ValueError: pass
+              else: raise AssertionError('invalid selection accepted')
+          report={'before':before,'after':after,'mastery_candidates':sorted(mastery),'scope':'documented entitlement scenario only; baseline two sets and per-set budget model are assumptions; cross-set duplicate mastery allowed provisionally; no allocation or refund legality certified'}
+          (p/'weapon-entitlement-audit.json').write_text(json.dumps(report,indent=2))
+          print(json.dumps(report,indent=2))
+          PY
       - name: Generate unified validation report
         if: always()
         env:

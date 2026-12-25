@@ -12,6 +12,7 @@ def ordered_weight(entries, tags):
 
 def distribution(candidates):
     """Only calculate for a caller-supplied complete eligible pool."""
+    candidates = list(candidates)
     ids=set()
     for key, weight in candidates:
         if key in ids:
@@ -28,4 +29,5 @@ if __name__ == "__main__":
     assert ordered_weight([(None,0),("default",100)],{"default"}) is None
     assert distribution([("a",100),("b",300),("c",0)])=={"a":Fraction(1,4),"b":Fraction(3,4),"c":Fraction(0)}
     assert distribution([("a",None)]) is None
+    assert distribution(iter([("a",100),("b",300)]))=={"a":Fraction(1,4),"b":Fraction(3,4)}
     print("crafting weight fixtures passed")

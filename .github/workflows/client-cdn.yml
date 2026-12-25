@@ -350,3 +350,32 @@ jobs:
           path: /tmp/decode-probe/semantic-audit.json
           retention-days: 90
           if-no-files-found: error
+      - name: Cross-check class starts and passive stat identifiers
+        run: |
+          python3 - <<'PY'
+          import sqlite3,json,pathlib,collections
+          p=pathlib.Path('/tmp/decode-probe')
+          db=sqlite3.connect(p/'classified-passives.sqlite')
+          starts=[]
+          stat_fields=collections.Counter()
+          missing=[]
+          for k,r,g in db.execute('SELECT id,raw_json,graph_json FROM passives WHERE graph_json IS NOT NULL'):
+              r,g=json.loads(r),json.loads(g)
+              if 'classStartIndex' in g or 'classStartIndices' in g:
+                  starts.append({'id':k,'row_index':r['_index'],'name':g.get('name'),'classStartIndex':g.get('classStartIndex'),'classStartIndices':g.get('classStartIndices'),'graph_fields':sorted(g),'neighbors':g.get('out',[])})
+              for field in g:
+                  if 'stat' in field.lower(): stat_fields[field]+=1
+              if not r.get('Name') or not g.get('name'):
+                  missing.append({'id':k,'cdn_name':r.get('Name'),'graph_name':g.get('name'),'graph_fields':sorted(g),'raw_fields':sorted(r)})
+          report={'public_class_start_nodes':starts,'graph_stat_fields':dict(stat_fields),'missing_names':missing,'scope':'field discovery; class reference semantics and stat values require independent verification'}
+          (p/'class-stat-audit.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          print(json.dumps({**report,'missing_names':missing[:5]},ensure_ascii=False,indent=2))
+          db.close()
+          PY
+      - name: Preserve class and stat audit
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: class-stat-audit
+          path: /tmp/decode-probe/class-stat-audit.json
+          retention-days: 90
+          if-no-files-found: error

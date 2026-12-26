@@ -25,6 +25,7 @@ on:
       - 'scripts/record_version_validation.py'
       - 'data/evidence/in-game/2026-12-25-skill-reference-cases.json'
       - 'scripts/league_context.py'
+      - 'data/league-context/*.json'
       - 'data/evidence/in-game/*-weapon-set-rules.json'
 permissions:
   contents: read
@@ -1987,9 +1988,12 @@ jobs:
           (p/'interaction-reference-audit.json').write_text(json.dumps(result,indent=2))
           print('INTERACTION_REFERENCE',json.dumps(result))
           PY
-      - name: Audit reverse active skill references and test league context
+      - name: Verify league item evidence against the current catalogue
         run: |
           python3 scripts/league_context.py
+          python3 scripts/league_context.py --audit-catalogue /tmp/decode-probe/optional-catalog.sqlite --patch-file /tmp/patch-sample/gate.json --output /tmp/decode-probe/league-context-audit.json
+      - name: Audit reverse active skill references
+        run: |
           python3 - <<'PY'
           import json,pathlib,sqlite3,collections
           p=pathlib.Path('/tmp/decode-probe')
@@ -2050,6 +2054,7 @@ jobs:
             /tmp/decode-probe/crafting-audit.json
             /tmp/decode-probe/crafting-bridge-audit.json
             /tmp/decode-probe/equipment-crafting-audit.json
+            /tmp/decode-probe/league-context-audit.json
             /tmp/decode-probe/crafting-reference-audit.json
             /tmp/decode-probe/skill-level-audit.json
             /tmp/decode-probe/crafting-family-audit.json

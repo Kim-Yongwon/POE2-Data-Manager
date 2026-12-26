@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "snapshot": {
+    "id": "poe2-display-1.0.1",
+    "displayed_version": "1.0.1",
+    "checked_cdn_patch": "1.0.1.2.2",
+    "reviewed_at": "2026-12-26T09:32:00Z",
+    "scope": "Main softcore trade leagues in Path of Exile 2"
+  },
+  "sources": {
+    "launch": "https://pathofexile2.com/en/news/93",
+    "leagues": "https://pathofexile2.com/community/post/683/comment/1569",
+    "patch": "https://pathofexile2.com/br/community/post/24252",
+    "names": "https://poe2database.com/ko/items/bat-idol",
+    "base_items": "https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51870336834"
+  },
+  "leagues": [
+    {
+      "id": "poe2-standard",
+      "name": "Standard",
+      "kind": "PERMANENT",
+      "source": "leagues"
+    },
+    {
+      "id": "poe2-conquerors-of-wraeclast",
+      "name": "Conquerors of Wraeclast",
+      "kind": "CHALLENGE",
+      "starts_at": "2026-12-11T19:00:00Z",
+      "source": "leagues"
+    }
+  ],
+  "items": [
+    {
+      "id": "Metadata/Items/SoulCores/IdolBat",
+      "name": "Bat Idol",
+      "aliases": [
+        "박쥐 우상"
+      ],
+      "catalogue_row": 738,
+      "source": "patch",
+      "documented_source": "Hunting Grounds reward in Conquerors of Wraeclast"
+    },
+    {
+      "id": "Metadata/Items/Amulets/FourAmuletVampire1",
+      "name": "Enriched Crimson Amulet",
+      "catalogue_row": 2622,
+      "source": "patch",
+      "documented_source": "Added under Conquerors of Wraeclast improvements"
+    },
+    {
+      "id": "Metadata/Items/Amulets/FourAmuletVampire2",
+      "name": "Enriched Bloodstone Amulet",
+      "catalogue_row": 2623,
+      "source": "patch",
+      "documented_source": "Added under Conquerors of Wraeclast improvements"
+    },
+    {
+      "id": "challenge-reward:lordsworn-armour-set",
+      "name": "Lordsworn Armour Set",
+      "source": "leagues",
+      "documented_source": "Exclusive challenge reward in Conquerors of Wraeclast"
+    }
+  ],
+  "evidence": [
+    {
+      "item": "Metadata/Items/SoulCores/IdolBat",
+      "league": "poe2-conquerors-of-wraeclast",
+      "kind": "ORIGIN",
+      "allowed": true,
+      "source": "patch"
+    },
+    {
+      "item": "Metadata/Items/SoulCores/IdolBat",
+      "league": "poe2-conquerors-of-wraeclast",
+      "kind": "ACQUISITION",
+      "allowed": true,
+      "source": "patch"
+    },
+    {
+      "item": "Metadata/Items/Amulets/FourAmuletVampire1",
+      "league": "poe2-conquerors-of-wraeclast",
+      "kind": "ORIGIN",
+      "allowed": true,
+      "source": "patch"
+    },
+    {
+      "item": "Metadata/Items/Amulets/FourAmuletVampire2",
+      "league": "poe2-conquerors-of-wraeclast",
+      "kind": "ORIGIN",
+      "allowed": true,
+      "source": "patch"
+    },
+    {
+      "item": "challenge-reward:lordsworn-armour-set",
+      "league": "poe2-conquerors-of-wraeclast",
+      "kind": "ACQUISITION",
+      "allowed": true,
+      "source": "leagues"
+    },
+    {
+      "item": "challenge-reward:lordsworn-armour-set",
+      "league": "poe2-standard",
+      "kind": "ACQUISITION",
+      "allowed": false,
+      "source": "leagues"
+    }
+  ],
+  "lookup_examples": [
+    [
+      "박쥐 우상",
+      "ACQUISITION",
+      "SUPPORTED_CONTEXT"
+    ],
+    [
+      "Bat Idol",
+      "POSSESSION",
+      "UNVERIFIED_CONTEXT"
+    ],
+    [
+      "Lordsworn Armour Set",
+      "ACQUISITION",
+      "UNIQUE_CONTEXT"
+    ],
+    [
+      "Enriched Crimson Amulet",
+      "ORIGIN",
+      "SUPPORTED_CONTEXT"
+    ],
+    [
+      "Unreviewed item",
+      "ACQUISITION",
+      "UNVERIFIED_CONTEXT"
+    ]
+  ]
+}

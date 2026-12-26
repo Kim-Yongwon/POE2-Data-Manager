@@ -7,6 +7,7 @@ on:
     paths:
       - '.github/workflows/version-monitor.yml'
       - 'scripts/monitor_upstream_versions.py'
+      - 'scripts/check_league_news.py'
 permissions:
   contents: write
   actions: write
@@ -24,13 +25,19 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 scripts/monitor_upstream_versions.py record
+      - name: Check publisher announcements and item lookup freshness
+        run: |
+          python3 scripts/check_league_news.py
+          python3 scripts/league_context.py --item 'Bat Idol' --output /tmp/league-preflight.json
       - name: Preserve changed upstream metadata
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/upstream-versions.json archive/upstream
+          git add data/upstream-versions.json archive/upstream data/league-news-status.json
           if git diff --cached --quiet; then exit 0; fi
-          git commit -m 'Record upstream version snapshot'
+          git commit -m 'Record upstream source checks'
+          git fetch origin main
+          git rebase origin/main
           git push origin HEAD:main
       - name: Request validation for unrecorded upstream versions
         env:

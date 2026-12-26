@@ -37,3 +37,14 @@ Keep all five as candidates. The same display name is insufficient to merge rows
 The remaining unresolved rows, source purpose and current in-game behavior were not validated. No generated data or code was changed.
 
 Next: establish source version and purpose, then validate any proposed mapping against authoritative evidence before changing generation or data. No regression suite was run for this documentation-only review.
+
+
+## Fire Trap additional-effect follow-up
+
+In the read-only optional catalogue from CDN run #74, the sampled patch URL was https://patch-poe2.poecdn.com/1.0.1.2.2/. This is a CDN build path, not a verified in-game patch name. Row indices below apply only to this snapshot.
+
+BaseItemTypes 5775 is Fire Trap (Metadata/Items/Gems/SkillGemFireTrap). SkillGems 1369 has BaseItemType 5775, GemEffects [1371], and RegisterPrimaryGrantedEffect and RegisterSecondaryGrantedEffect both true. GemEffects 1371 has Id FireTrap, GrantedEffect 719 and AdditionalGrantedEffects [720]. GrantedEffects 719 is FireTrapThrowPlayer, with ActiveSkill 1316 fire_trap_throw; 720 is FireTrapPlayer, with ActiveSkill 1317 fire_trap.
+
+The earlier absence claim was specifically about GemEffects.GrantedEffect in reference_candidates, not the whole gem path. The separate granted_skill_dependency table records GemEffects 1371 / AdditionalGrantedEffects / ordinal 0 -> GrantedEffects 720 FireTrapPlayer as AMBIGUOUS_CANDIDATE. The client-cdn workflow audits this field separately and cautions that integer overlap does not establish foreign-key semantics.
+
+These raw values and candidate audit support an additional-effect path for investigation, not proof of actual acquisition, runtime registration, present-day validity, or identity of ActiveSkills 109 and 1317. Keep all five candidates unmerged. No catalogue or code was changed; this follow-up is documentation only.

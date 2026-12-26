@@ -86,7 +86,18 @@ class CropReader:IDisposable{
 class Capture {
  public bool crop;
  public int dropped,received;
- public double maxRead;
+ public double maxRead,elapsedMs,flushMs;
+ public List<double> arrivals=new List<double>(),copies=new List<double>();
+ int slow;
+ static bool TooSlow(double ms,ref int streak){
+  streak=ms>=75?streak+1:0;
+  return ms>=250||streak>=3;
+ }
+ public static void GuardTest(){
+  int streak=0;
+  foreach(double ms in new double[]{5,120,120,5,80,80})if(TooSlow(ms,ref streak))throw new Exception("false alarm");
+  if(!TooSlow(80,ref streak)||!TooSlow(250,ref streak))throw new Exception("guard failed");
+ }
  public static void CheckCrop(){
   using(var dev=Device((d,c)=>{
    using(var reader=new CropReader(d,c,3840,2160,1280,720))
@@ -98,11 +109,14 @@ class Capture {
   })){}
  }
  readonly System.Collections.Concurrent.BlockingCollection<Tuple<long,IBuffer>> queue=new System.Collections.Concurrent.BlockingCollection<Tuple<long,IBuffer>>(12);
- void Enqueue(long t,CropReader reader,IDirect3DSurface surface){
+ void Enqueue(double wall,long t,CropReader reader,IDirect3DSurface surface){
   received++;
   var read=Stopwatch.StartNew();
   var buf=reader.Read(surface);
-  maxRead=Math.Max(maxRead,read.Elapsed.TotalMilliseconds);
+  double ms=read.Elapsed.TotalMilliseconds;
+  maxRead=Math.Max(maxRead,ms);
+  arrivals.Add(wall);copies.Add(ms);
+  if(TooSlow(ms,ref slow)){note="복사 지연으로 조기 중지";stop=true;}
   if(!queue.TryAdd(Tuple.Create(t,buf)))dropped++;
  }
  void Produce(Direct3D11CaptureFramePool pool,AutoResetEvent signal,CropReader reader,Windows.Graphics.SizeInt32 size,int seconds){
@@ -114,7 +128,7 @@ class Capture {
       var watch=Stopwatch.StartNew();
       for(int i=0;i<seconds*60&&!stop;i++){
        while(watch.Elapsed.Ticks<i*10000000L/60)Thread.Sleep(1);
-       Enqueue(watch.Elapsed.Ticks,synthetic,surface);
+       Enqueue(watch.Elapsed.TotalMilliseconds,watch.Elapsed.Ticks,synthetic,surface);
       }
      }
     })){}
@@ -133,7 +147,8 @@ class Capture {
      if(t>=seconds*10000000L)break;
      if(prev>=0&&t-prev<140000)continue;
      prev=t;last=clock.ElapsedMilliseconds;
-     Enqueue(t,reader,frame.Surface);
+     Enqueue(clock.Elapsed.TotalMilliseconds,t,reader,frame.Surface);
+     if(clock.ElapsedMilliseconds>=seconds*1000+200){note="실시간 제한으로 조기 중지";break;}
     }
    }
   }catch(Exception ex){note=ex.GetType().Name+" "+ex.Message;}
@@ -259,7 +274,9 @@ class Capture {
    Task producer=crop?Task.Factory.StartNew(()=>Produce(pool,signal,reader,size,seconds),CancellationToken.None,TaskCreationOptions.LongRunning,TaskScheduler.Default):null;
    try{Wait(prepared.TranscodeAsync());}
    finally{stop=true;if(producer!=null)producer.Wait();}
+   elapsedMs=clock.Elapsed.TotalMilliseconds;
    Get(stream.FlushAsync());
+   flushMs=clock.Elapsed.TotalMilliseconds-elapsedMs;
    GC.KeepAlive(item);
    }
   }
@@ -371,6 +388,11 @@ static class Analysis {
   for(int i=0;i<Math.Max(pts.Length,input.Length);i++)
    csv.AppendLine(i+","+(i<input.Length?input[i].ToString("F4",CultureInfo.InvariantCulture):"")+","+(i<pts.Length?pts[i].ToString("F4",CultureInfo.InvariantCulture):""));
   File.WriteAllText(dir+".csv",csv.ToString());
+  if(cap.crop){
+   var raw=new StringBuilder("index,arrival_wall_ms,copy_ms").AppendLine();
+   for(int i=0;i<cap.copies.Count;i++)raw.AppendLine(String.Format(CultureInfo.InvariantCulture,"{0},{1:F3},{2:F3}",i,cap.arrivals[i],cap.copies[i]));
+   File.WriteAllText(dir+".capture.csv",raw.ToString());
+  }
   string summary="입력   "+Stats(input,out a)+"\r\nMP4   "+Stats(pts,out b);
   bool ok=a&&b&&input.Length==pts.Length&&pts.Last()-pts.First()>=seconds*1000-350&&cap.note=="";
   if(cap.crop){
@@ -378,7 +400,7 @@ static class Analysis {
    summary+="\r\n캡처 "+cap.received+"장 · 대기열 누락 "+cap.dropped+"장 · 최대 복사 "+cap.maxRead.ToString("F1")+" ms";
   }
   string msg=(ok?"프레임 간격 양호":"정밀 측정 주의")+"  "+cap.note+"\r\n"+summary;
-  File.WriteAllText(dir+".txt",msg+"\r\n"+path+"\r\n"+cap.mode+" · H.264 하드웨어 가속 요청 (실제 인코더 미확인)\r\n프레임 간격 검사만 수행. 중복 화면과 공격 동작은 별도 판독.",Encoding.UTF8);
+  File.WriteAllText(dir+".txt",msg+"\r\n"+path+"\r\n녹화 및 인코딩 "+cap.elapsedMs.ToString("F0")+" ms · 파일 플러시 "+cap.flushMs.ToString("F0")+" ms\r\n"+cap.mode+" · H.264 하드웨어 가속 요청 (실제 인코더 미확인)\r\n프레임 간격 검사만 수행. 중복 화면과 공격 동작은 별도 판독.",Encoding.UTF8);
   return msg;
  }
 }
@@ -435,7 +457,7 @@ class Recorder:Form {
     var game=Find();
     File.AppendAllText(Path.Combine(dir,"probe.log"),"UI OK · game "+(game==IntPtr.Zero?"not visible":game==new IntPtr(-1)?"multiple":"detected")+" · "+folder+"\r\n",Encoding.UTF8);
    }
-   try{global::Capture.CheckCrop();File.AppendAllText(Path.Combine(dir,"probe.log"),"4K crop OK\r\n");}
+   try{global::Capture.GuardTest();global::Capture.CheckCrop();File.AppendAllText(Path.Combine(dir,"probe.log"),"4K crop OK\r\n");}
    catch(Exception ex){File.AppendAllText(Path.Combine(dir,"probe.log"),"crop failed "+ex.GetType()+" "+ex.HResult+" "+ex.Message+"\r\n");Environment.ExitCode=1;}
    Application.Run(new Probe(dir));return;
   }
@@ -453,7 +475,7 @@ class Recorder:Form {
   Controls.Add(c);
  }
  public Recorder(){
-  Text="POE2 Data Manager  /  전투 녹화  v2";Font=new Font("Malgun Gothic",11);
+  Text="POE2 Data Manager  /  전투 녹화  v2.1";Font=new Font("Malgun Gothic",11);
   AutoScaleMode=AutoScaleMode.Dpi;AutoScaleDimensions=new SizeF(96,96);
   ClientSize=new Size(680,437);FormBorderStyle=FormBorderStyle.FixedSingle;MaximizeBox=false;
   StartPosition=FormStartPosition.CenterScreen;BackColor=Color.FromArgb(17,24,33);ForeColor=Color.WhiteSmoke;
@@ -490,7 +512,7 @@ class Recorder:Form {
    current.compat=mode.SelectedIndex==2;
    if(!current.compat)current.compat=await Task.Run(()=>{try{return !GraphicsCaptureSession.IsSupported();}catch(Exception){return true;}});
    if(current.compat){current.crop=false;current.mode="호환 모드";}
-   else if(current.crop)current.mode="중앙 집중 v2";
+   else if(current.crop)current.mode="중앙 집중 v2.1";
    for(int n=3;n>0&&!current.stop;n--){info.Text=current.mode+"  ·  "+n+"초 후 시작";await Task.Delay(1000);}
    if(current.stop){info.Text="녹화 취소";path.Text=folder;return;}
    if(h!=Find()||IsIconic(h))throw new Exception("게임 창이 변경되었습니다. 다시 시작하세요.");

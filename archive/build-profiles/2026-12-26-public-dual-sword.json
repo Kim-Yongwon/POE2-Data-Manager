@@ -1,0 +1,261 @@
+{
+  "status": "EXPORTS_CROSSCHECKED",
+  "observed_on": "2026-12-26",
+  "catalogue_cdn_patch": "1.0.1.2.2",
+  "graph_revision": "1a72b08b75823aae3110523a81f164a99511e7e7",
+  "observed_game_patch": null,
+  "profiles": [
+    {
+      "profile": "DualSConquer",
+      "source_url": "https://poe.ninja/poe2/builds/conquerorsofwraeclast/character/Thobari-3154/DualSConquer",
+      "snapshot": "Latest snapshot",
+      "level": 96,
+      "listed_skill": "Sword Slash",
+      "pob_tree_version": "1_0",
+      "pob_selected_weapon_set": 1,
+      "weapon_sets": [
+        {
+          "set": 1,
+          "bases": [
+            "Sanctuary Sword",
+            "Sanctuary Sword"
+          ],
+          "item_classes": [
+            "One Hand Sword",
+            "One Hand Sword"
+          ],
+          "dual_one_hand_swords": true,
+          "passive_count": 29,
+          "skill_bindings": [
+            {
+              "effect_id": "MeleeSwordSwordPlayer",
+              "name": "Sword Slash",
+              "weapon_sets": [
+                1
+              ],
+              "rage_iii_support": false
+            }
+          ]
+        },
+        {
+          "set": 2,
+          "bases": [
+            "Greatsword",
+            null
+          ],
+          "item_classes": [
+            "Two Hand Sword",
+            null
+          ],
+          "dual_one_hand_swords": false,
+          "passive_count": 29,
+          "skill_bindings": [
+            {
+              "effect_id": "Melee2HSwordPlayer",
+              "name": "Sword Slash",
+              "weapon_sets": [
+                2
+              ],
+              "rage_iii_support": true
+            }
+          ]
+        },
+        {
+          "set": 3,
+          "bases": [
+            "Sanctuary Sword",
+            "Sanctuary Sword"
+          ],
+          "item_classes": [
+            "One Hand Sword",
+            "One Hand Sword"
+          ],
+          "dual_one_hand_swords": true,
+          "passive_count": 28,
+          "skill_bindings": [
+            {
+              "effect_id": "MeleeSwordSwordPlayer",
+              "name": "Sword Slash",
+              "weapon_sets": [
+                3
+              ],
+              "rage_iii_support": false
+            }
+          ]
+        }
+      ],
+      "planner_passive_count": 206,
+      "pob_passive_count": 206,
+      "planner_only_anoint_nodes": [
+        63086
+      ],
+      "pob_only_class_start_nodes": [
+        50986
+      ],
+      "tracked_passives_without_set_marker": [
+        {
+          "passive_id": 25619,
+          "name": "Sand in the Eyes"
+        },
+        {
+          "passive_id": 35743,
+          "name": "Saqawal's Hide"
+        },
+        {
+          "passive_id": 62237,
+          "name": "Saqawal's Talon"
+        }
+      ],
+      "planner_to_pob_offset": 0,
+      "planner_raw_sets": {
+        "1": 29,
+        "2": 29,
+        "3": 28
+      },
+      "planner_indices_outside_documented_range": [
+        3
+      ]
+    },
+    {
+      "profile": "Duellistaa",
+      "source_url": "https://poe.ninja/poe2/builds/conquerorsofwraeclast/character/MazOch-9300/Duellistaa",
+      "snapshot": "Latest snapshot",
+      "level": 96,
+      "listed_skill": "Bloodied Blade",
+      "pob_tree_version": "1_0",
+      "pob_selected_weapon_set": 2,
+      "weapon_sets": [
+        {
+          "set": 1,
+          "bases": [
+            "Sabre",
+            "Messer"
+          ],
+          "item_classes": [
+            "One Hand Sword",
+            "One Hand Sword"
+          ],
+          "dual_one_hand_swords": true,
+          "passive_count": 20,
+          "skill_bindings": [
+            {
+              "effect_id": "ChannelledBloodiedBladePlayer",
+              "name": "Bloodied Blade",
+              "weapon_sets": [
+                1,
+                2,
+                3
+              ],
+              "rage_iii_support": false
+            },
+            {
+              "effect_id": "MeleeSwordSwordPlayer",
+              "name": "Sword Slash",
+              "weapon_sets": [
+                1
+              ],
+              "rage_iii_support": false
+            }
+          ]
+        },
+        {
+          "set": 2,
+          "bases": [
+            "Khanda",
+            null
+          ],
+          "item_classes": [
+            "Two Hand Sword",
+            null
+          ],
+          "dual_one_hand_swords": false,
+          "passive_count": 20,
+          "skill_bindings": [
+            {
+              "effect_id": "ChannelledBloodiedBladePlayer",
+              "name": "Bloodied Blade",
+              "weapon_sets": [
+                1,
+                2,
+                3
+              ],
+              "rage_iii_support": false
+            },
+            {
+              "effect_id": "Melee2HSwordPlayer",
+              "name": "Sword Slash",
+              "weapon_sets": [
+                2
+              ],
+              "rage_iii_support": false
+            }
+          ]
+        },
+        {
+          "set": 3,
+          "bases": [
+            "Sabre",
+            "Vaal Tower Shield"
+          ],
+          "item_classes": [
+            "One Hand Sword",
+            "TowerShield"
+          ],
+          "dual_one_hand_swords": false,
+          "passive_count": 20,
+          "skill_bindings": [
+            {
+              "effect_id": "ChannelledBloodiedBladePlayer",
+              "name": "Bloodied Blade",
+              "weapon_sets": [
+                1,
+                2,
+                3
+              ],
+              "rage_iii_support": false
+            },
+            {
+              "effect_id": "MeleeSwordShieldPlayer",
+              "name": "Sword Slash",
+              "weapon_sets": [
+                3
+              ],
+              "rage_iii_support": false
+            }
+          ]
+        }
+      ],
+      "planner_passive_count": 189,
+      "pob_passive_count": 189,
+      "planner_only_anoint_nodes": [
+        22726
+      ],
+      "pob_only_class_start_nodes": [
+        50986
+      ],
+      "tracked_passives_without_set_marker": [
+        {
+          "passive_id": 25619,
+          "name": "Sand in the Eyes"
+        },
+        {
+          "passive_id": 35743,
+          "name": "Saqawal's Hide"
+        },
+        {
+          "passive_id": 62237,
+          "name": "Saqawal's Talon"
+        }
+      ],
+      "planner_to_pob_offset": 0,
+      "planner_raw_sets": {
+        "1": 20,
+        "2": 20,
+        "3": 20
+      },
+      "planner_indices_outside_documented_range": [
+        3
+      ]
+    }
+  ]
+}

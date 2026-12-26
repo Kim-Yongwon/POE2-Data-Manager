@@ -17,7 +17,7 @@
 | 3 | 업데이트·버전 보존 | 완료 · 버전 감시와 검증 기록 | [감시 4회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51867543231)가 CDN 1.0.1.2.2를 감지해 [CDN 76회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51867568532)를 자동 요청했고 검증 기록을 Git에 보존 |
 | 4 | 전투와 아이템 상성 검증 | 툴팁 검산 완료 · 실전 계측 대기 | [전투 회귀 검사 21회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51868629365) 통과. 패시브 공속 13%와 쌍수 조건 17%, 발동 조건 예제 8건을 확인. 실제 타격·폭파·출혈·격노 중첩은 관측 필요 |
 | 5 | 장비·제작 비교 | 완료 · 표시 수치와 일반 옵션 후보 | 두 무기의 표시 피해 DPS와 혼백 가시등의 일반 옵션 후보 6건을 대조했다. [CDN 77회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51870336834)와 [전투 회귀 22회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51870336838) 통과 |
-| 6 | 패시브·빌드 분석 | 완료 · 경로 계산과 공개 표본 확보 | [CDN 78회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51928391156)에서 실제 할당 76개 기준 경로 8개와 조합 3개를 확인. 두 스냅샷을 저장했고 90–97레벨의 표본을 세 시점에서 다시 확인. 같은 패치 판정은 대기 |
+| 6 | 패시브·빌드 분석 | 경로·공개 표본 검증 완료 · 주간 비교 대기 | [CDN 78회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51928391156)에서 실제 할당 76개 기준 경로 8개와 조합 3개를 확인. 두 스냅샷을 저장했고 90–97레벨의 표본을 세 시점에서 다시 확인. 같은 패치 판정은 대기 |
 | 7 | 다른 빌드로 확장 | 완료 · 원본 참조 범위 | [빌드 참조 검사 1회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51931182803)에서 Git 보존본 두 개 복원과 실제 스킬 참조 7건 확인 |
 | 8 | 조회의 리그·스탠다드 판별 | 완료 · 일반 거래 리그 조회 | [CDN 79회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51929427208)에서 실제 ID 3개와 조회 5건 검증 |
 | 별도 | 브라우저 서비스 | 별도 논의 | 조회 화면의 범위 결정 |
@@ -114,7 +114,7 @@
 - [90–97레벨 표본 입력](../data/evidence/build-cohorts/2026-12-26-master-at-arms-level-90-97.json)은 Conquerors of Wraeclast 일반 거래, 마스터 앳 암즈, Dual Sword, 물리, Rage III에 거인의 피 제외를 적용했다. 세 URL에 레벨 하한 90과 상한 97을 명시했다. Week 1은 197명, Week 2는 155명, 12월 26일 조회 시 최신 표본은 140명이다.
 - 검 베기는 35% → 41% → 48%, Heavy Blade는 44.67% → 38.06% → 40.71%였다. 패시브 툴팁과 12월 26일 캐릭터 캡처의 ID 27290을 대조했고, 사용자가 이미 배정한 노드다. 장비 비율은 프로필 단위로 기록했다.
 - 공개 Time machine에서 스냅샷 이름을 확인했다. 정확한 표본 시각과 적용 패치에 대한 근거는 대기한다. 보고서는 동일 필터의 표시값 차이를 기록하고, 각 표본의 패치 근거가 일치할 때 시점 간 증감률을 확정한다. Week 2와 최신은 별도 시점이며 한 주 간격이라고 가정하지 않는다. 기존 12월 26일 표본과 검증 결과는 그대로 재현된다.
-- [공개 빌드 표본 3회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51933662034)가 커밋 `47a895d`에서 새 표본과 기존 표본을 통과했다. [검증 결과](../archive/build-cohorts/2026-12-26-master-at-arms-level-90-97.json)는 산출물 `17906133108`과 일치한다. 다음 재개 지점은 시점별 패치와 무기 세트를 식별할 수 있는 공개 프로필 근거다.
+- [공개 빌드 표본 3회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51933662034)가 커밋 `47a895d`에서 새 표본과 기존 표본을 통과했다. [검증 결과](../archive/build-cohorts/2026-12-26-master-at-arms-level-90-97.json)는 산출물 `17906133108`과 일치한다. 공개 프로필 두 건의 무기 세트 대조는 아래에 보존했다.
 
 ## 공개 캐릭터의 무기 세트 대조
 
@@ -122,4 +122,4 @@
 - 검 베기 표본은 세트 I·III에 한손검 두 자루, 세트 II에 양손검을 쓴다. 격노 III가 연결된 검 베기 그룹은 세트 II 양손검이다. 피 묻은 칼날 표본은 세트 I에 한손검 두 자루, 세트 II에 양손검, 세트 III에 한손검·방패를 쓴다. 양쪽 모두 공개 표본의 쌍수 필터를 통과한 실제 예다.
 - Build Planner에서 나온 세트 숫자 1·2·3은 이 두 파일의 PoB 세트별 노드와 정확히 대응했다. 공식 형식의 0–2 인덱스는 문서 근거로 유지하며, 공개 내보내기의 번호는 파일별 대조 근거로 기록한다. 전체 노드 목록은 목걸이 주입 노드와 클래스 시작점의 차이를 확인했다. [공식 Build Planner 형식](https://www.pathofexile.com/developer/docs/game#build-planner)
 - 두 표본에서 Saqawal’s Hide와 Saqawal’s Talon은 세트 지정 없이 기록됐다. 사용자 캡처 기준 4점 경로가 이미 계산돼 있다. 프로필 시점의 게임 패치와 실제 성장 중 배정 순서는 확인 자료를 대기한다.
-- 로컬 원본 카탈로그에서 무기 베이스, 패시브 ID와 무기세트 일치, 목걸이 주입 및 시작점 차이를 재현했다. 재개할 때는 동일한 변경 커밋의 보존본 빌드 참조 검사를 확인한다.
+- [보존본 빌드 참조 검사 2회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51961601985)가 커밋 `035fd32`에서 두 프로필의 무기 베이스, 세트별 패시브 ID, 목걸이 주입 및 클래스 시작점 차이를 검증했다. [프로필 검증 결과](../archive/build-profiles/2026-12-26-public-dual-sword.json)는 산출물 `17917028983`과 일치한다. 다음 재개 근거는 스냅샷별 패치 표기와 성장 중 패시브 변경 기록이다.

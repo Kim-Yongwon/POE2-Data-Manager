@@ -17,7 +17,7 @@
 | 3 | 업데이트·버전 보존 | 완료 · 버전 감시와 검증 기록 | [감시 4회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51867543231)가 CDN 1.0.1.2.2를 감지해 [CDN 76회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51867568532)를 자동 요청했고 검증 기록을 Git에 보존 |
 | 4 | 전투와 아이템 상성 검증 | 툴팁 검산 완료 · 실전 계측 대기 | [전투 회귀 검사 21회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51868629365) 통과. 패시브 공속 13%와 쌍수 조건 17%, 발동 조건 예제 8건을 확인. 실제 타격·폭파·출혈·격노 중첩은 관측 필요 |
 | 5 | 장비·제작 비교 | 완료 · 표시 수치와 일반 옵션 후보 | 두 무기의 표시 피해 DPS와 혼백 가시등의 일반 옵션 후보 6건을 대조했다. [CDN 77회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51870336834)와 [전투 회귀 22회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51870336838) 통과 |
-| 6 | 패시브·빌드 분석 | 완료 · 경로 계산과 공개 표본 확보 | [CDN 78회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51928391156)에서 실제 할당 76개 기준 경로 8개와 조합 3개를 확인. poe.ninja의 두 스냅샷 표본을 저장했고 같은 패치·레벨 범위의 비교는 대기 |
+| 6 | 패시브·빌드 분석 | 완료 · 경로 계산과 공개 표본 확보 | [CDN 78회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51928391156)에서 실제 할당 76개 기준 경로 8개와 조합 3개를 확인. 두 스냅샷을 저장했고 90–97레벨의 표본을 세 시점에서 다시 확인. 같은 패치 판정은 대기 |
 | 7 | 다른 빌드로 확장 | 완료 · 원본 참조 범위 | [빌드 참조 검사 1회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51931182803)에서 Git 보존본 두 개 복원과 실제 스킬 참조 7건 확인 |
 | 8 | 조회의 리그·스탠다드 판별 | 완료 · 일반 거래 리그 조회 | [CDN 79회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51929427208)에서 실제 ID 3개와 조회 5건 검증 |
 | 별도 | 브라우저 서비스 | 별도 논의 | 조회 화면의 범위 결정 |
@@ -108,3 +108,10 @@
 - 공개 최신 표본에서 거인의 피를 제외한 보조 표본은 146명이며 표시 레벨은 90–98이다. 이 그룹에서 희귀 한손검은 71%, 검 베기는 45%로 표시됐다. Heavy Blade 채택률은 41.78%이며 12월 26일 사용자 캡처의 일반 노드 ID 27290에 이미 배정돼 있다. 표본 필터, 공개 URL, 일반 노드 툴팁과 캡처 연결은 [표본 파일](../data/evidence/build-cohorts/2026-12-26-master-at-arms-dual-sword.json)에 있다.
 - 다음 주간 비교에는 같은 리그, 패치, 레벨 범위 및 무기 세트 기준을 확인할 수 있는 빌드 자료가 필요하다. 확인한 일반 노드 채택률은 해당 공개 표본에 한정한다. 실제 투자 순서와 나머지 일반 노드를 검증할 때 이 표본과 6포인트 경로 기록을 재사용한다.
 - 인게임 계측은 4단계의 재현 지점에서 이어간다. 브라우저 서비스의 확인 항목은 [조회 기준](league-query-context.md)에 있다.
+
+## 레벨을 맞춘 공개 표본
+
+- [90–97레벨 표본 입력](../data/evidence/build-cohorts/2026-12-26-master-at-arms-level-90-97.json)은 Conquerors of Wraeclast 일반 거래, 마스터 앳 암즈, Dual Sword, 물리, Rage III에 거인의 피 제외를 적용했다. 세 URL에 레벨 하한 90과 상한 97을 명시했다. Week 1은 197명, Week 2는 155명, 12월 26일 조회 시 최신 표본은 140명이다.
+- 검 베기는 35% → 41% → 48%, Heavy Blade는 44.67% → 38.06% → 40.71%였다. 패시브 툴팁과 12월 26일 캐릭터 캡처의 ID 27290을 대조했고, 사용자가 이미 배정한 노드다. 장비 비율은 프로필 단위로 기록했다.
+- 공개 Time machine에서 스냅샷 이름을 확인했다. 정확한 표본 시각과 적용 패치에 대한 근거는 대기한다. 보고서는 동일 필터의 표시값 차이를 기록하고, 각 표본의 패치 근거가 일치할 때 시점 간 증감률을 확정한다. Week 2와 최신은 별도 시점이며 한 주 간격이라고 가정하지 않는다. 기존 12월 26일 표본과 검증 결과는 그대로 재현된다.
+- GitHub에서 새 입력과 기존 입력을 함께 재현하는 검사를 시작한다. 재개할 때는 같은 변경 커밋의 공개 빌드 표본 실행부터 확인한다.

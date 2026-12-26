@@ -1,0 +1,209 @@
+{
+  "schema_version": 2,
+  "observed_on": "2026-12-26",
+  "provider": "poe.ninja",
+  "source_kind": "Public filtered build summary and passive heatmap",
+  "viewer_baseline": {
+    "character_level": 62,
+    "recorded_on": "2026-12-25",
+    "evidence": "data/evidence/in-game/2026-12-25-loadout.json"
+  },
+  "viewer_allocation": {
+    "evidence": "data/evidence/in-game/2026-12-26-passive-snapshot.json",
+    "observed_on": "2026-12-26",
+    "graph_revision": "1a72b08b75823aae3110523a81f164a99511e7e7",
+    "expected_allocated": [
+      {
+        "passive_id": 27290,
+        "name": "Heavy Blade"
+      }
+    ]
+  },
+  "snapshots": [
+    {
+      "label": "Week 1",
+      "url": "https://poe.ninja/poe2/builds/conquerorsofwraeclast?class=Master+at+Arms&weaponmode=Dual+Sword&traits=Physical&allskills=Rage+III&keypassives=!Giant%27s+Blood&timemachine=week-1&min-level=90&max-level=97&heatmap=true",
+      "filters": {
+        "league": "poe2-conquerors-of-wraeclast",
+        "mode": "trade",
+        "ascendancy": "Master at Arms",
+        "weapon": "Dual Sword",
+        "main_skill_trait": "Physical",
+        "included_skill": "Rage III",
+        "excluded_keystone": "Giant's Blood"
+      },
+      "shown_level_range": [
+        90,
+        97
+      ],
+      "sample_size": 197,
+      "snapshot_at": null,
+      "verified_patch_snapshot": null,
+      "metrics": [
+        {
+          "kind": "equipment",
+          "name": "Rare One Handed Sword",
+          "rounded_percent": 56
+        },
+        {
+          "kind": "main_skill",
+          "name": "Eviscerate",
+          "rounded_percent": 63
+        },
+        {
+          "kind": "main_skill",
+          "name": "Sword Slash",
+          "rounded_percent": 35
+        },
+        {
+          "kind": "ascendancy",
+          "name": "Pit Fighter",
+          "rounded_percent": 95
+        },
+        {
+          "kind": "ascendancy",
+          "name": "Karui Artefacts",
+          "rounded_percent": 63
+        },
+        {
+          "kind": "keystone",
+          "name": "Iron Reflexes",
+          "passive_id": 28492,
+          "rounded_percent": 25
+        },
+        {
+          "kind": "notable",
+          "name": "Heavy Blade",
+          "passive_id": 27290,
+          "rounded_percent": 44.67
+        }
+      ]
+    },
+    {
+      "label": "Week 2",
+      "url": "https://poe.ninja/poe2/builds/conquerorsofwraeclast?class=Master+at+Arms&weaponmode=Dual+Sword&traits=Physical&allskills=Rage+III&keypassives=!Giant%27s+Blood&timemachine=week-2&min-level=90&max-level=97&heatmap=true",
+      "filters": {
+        "league": "poe2-conquerors-of-wraeclast",
+        "mode": "trade",
+        "ascendancy": "Master at Arms",
+        "weapon": "Dual Sword",
+        "main_skill_trait": "Physical",
+        "included_skill": "Rage III",
+        "excluded_keystone": "Giant's Blood"
+      },
+      "shown_level_range": [
+        90,
+        97
+      ],
+      "sample_size": 155,
+      "snapshot_at": null,
+      "verified_patch_snapshot": null,
+      "metrics": [
+        {
+          "kind": "equipment",
+          "name": "Rare One Handed Sword",
+          "rounded_percent": 74
+        },
+        {
+          "kind": "main_skill",
+          "name": "Eviscerate",
+          "rounded_percent": 67
+        },
+        {
+          "kind": "main_skill",
+          "name": "Sword Slash",
+          "rounded_percent": 41
+        },
+        {
+          "kind": "ascendancy",
+          "name": "Pit Fighter",
+          "rounded_percent": 92
+        },
+        {
+          "kind": "ascendancy",
+          "name": "Karui Artefacts",
+          "rounded_percent": 77
+        },
+        {
+          "kind": "keystone",
+          "name": "Iron Reflexes",
+          "passive_id": 28492,
+          "rounded_percent": 30
+        },
+        {
+          "kind": "notable",
+          "name": "Heavy Blade",
+          "passive_id": 27290,
+          "rounded_percent": 38.06
+        }
+      ]
+    },
+    {
+      "label": "Latest snapshot",
+      "url": "https://poe.ninja/poe2/builds/conquerorsofwraeclast?class=Master+at+Arms&weaponmode=Dual+Sword&traits=Physical&allskills=Rage+III&keypassives=!Giant%27s+Blood&min-level=90&max-level=97&heatmap=true",
+      "filters": {
+        "league": "poe2-conquerors-of-wraeclast",
+        "mode": "trade",
+        "ascendancy": "Master at Arms",
+        "weapon": "Dual Sword",
+        "main_skill_trait": "Physical",
+        "included_skill": "Rage III",
+        "excluded_keystone": "Giant's Blood"
+      },
+      "shown_level_range": [
+        90,
+        97
+      ],
+      "sample_size": 140,
+      "snapshot_at": null,
+      "verified_patch_snapshot": null,
+      "metrics": [
+        {
+          "kind": "equipment",
+          "name": "Rare One Handed Sword",
+          "rounded_percent": 71
+        },
+        {
+          "kind": "main_skill",
+          "name": "Eviscerate",
+          "rounded_percent": 66
+        },
+        {
+          "kind": "main_skill",
+          "name": "Sword Slash",
+          "rounded_percent": 48
+        },
+        {
+          "kind": "ascendancy",
+          "name": "Pit Fighter",
+          "rounded_percent": 91
+        },
+        {
+          "kind": "ascendancy",
+          "name": "Karui Artefacts",
+          "rounded_percent": 76
+        },
+        {
+          "kind": "keystone",
+          "name": "Iron Reflexes",
+          "passive_id": 28492,
+          "rounded_percent": 31
+        },
+        {
+          "kind": "notable",
+          "name": "Heavy Blade",
+          "passive_id": 27290,
+          "rounded_percent": 40.71
+        }
+      ]
+    }
+  ],
+  "scope_notes": [
+    "Each snapshot uses the same public filters and explicit inclusive level bounds of 90 and 97.",
+    "The chosen normal trade league and Dual Sword label describe the public profile filters. The gear and skills shown can include multiple weapon sets.",
+    "Rare One Handed Sword is a profile-level equipment category. Exact equipped pairs and investment order require profile-level evidence.",
+    "Main skill categories can overlap. Sidebar percentages have whole-percent display precision. Heavy Blade is the two-decimal passive heatmap tooltip.",
+    "The Time machine controls display snapshot labels. The public view supplied no exact snapshot timestamp or patch revision.",
+    "The samples are higher-level references for the recorded character. Displayed rate differences reflect the selected cohorts."
+  ]
+}

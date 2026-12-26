@@ -1,0 +1,317 @@
+{
+  "observed_on": "2026-12-26",
+  "provider": "poe.ninja",
+  "status": "REVIEW_REQUIRED",
+  "comparison_reasons": [
+    "UNVERIFIED_CONTEXT"
+  ],
+  "snapshots": [
+    {
+      "label": "Week 1",
+      "url": "https://poe.ninja/poe2/builds/conquerorsofwraeclast?class=Master+at+Arms&weaponmode=Dual+Sword&traits=Physical&allskills=Rage+III&keypassives=!Giant%27s+Blood&timemachine=week-1&min-level=90&max-level=97&heatmap=true",
+      "filters": {
+        "league": "poe2-conquerors-of-wraeclast",
+        "mode": "trade",
+        "ascendancy": "Master at Arms",
+        "weapon": "Dual Sword",
+        "main_skill_trait": "Physical",
+        "included_skill": "Rage III",
+        "excluded_keystone": "Giant's Blood"
+      },
+      "shown_level_range": [
+        90,
+        97
+      ],
+      "sample_size": 197,
+      "snapshot_at": null,
+      "verified_patch_snapshot": null,
+      "metrics": [
+        {
+          "kind": "equipment",
+          "name": "Rare One Handed Sword",
+          "rounded_percent": 56
+        },
+        {
+          "kind": "main_skill",
+          "name": "Eviscerate",
+          "rounded_percent": 63
+        },
+        {
+          "kind": "main_skill",
+          "name": "Sword Slash",
+          "rounded_percent": 35
+        },
+        {
+          "kind": "ascendancy",
+          "name": "Pit Fighter",
+          "rounded_percent": 95
+        },
+        {
+          "kind": "ascendancy",
+          "name": "Karui Artefacts",
+          "rounded_percent": 63
+        },
+        {
+          "kind": "keystone",
+          "name": "Iron Reflexes",
+          "passive_id": 28492,
+          "rounded_percent": 25
+        },
+        {
+          "kind": "notable",
+          "name": "Heavy Blade",
+          "passive_id": 27290,
+          "rounded_percent": 44.67
+        }
+      ]
+    },
+    {
+      "label": "Week 2",
+      "url": "https://poe.ninja/poe2/builds/conquerorsofwraeclast?class=Master+at+Arms&weaponmode=Dual+Sword&traits=Physical&allskills=Rage+III&keypassives=!Giant%27s+Blood&timemachine=week-2&min-level=90&max-level=97&heatmap=true",
+      "filters": {
+        "league": "poe2-conquerors-of-wraeclast",
+        "mode": "trade",
+        "ascendancy": "Master at Arms",
+        "weapon": "Dual Sword",
+        "main_skill_trait": "Physical",
+        "included_skill": "Rage III",
+        "excluded_keystone": "Giant's Blood"
+      },
+      "shown_level_range": [
+        90,
+        97
+      ],
+      "sample_size": 155,
+      "snapshot_at": null,
+      "verified_patch_snapshot": null,
+      "metrics": [
+        {
+          "kind": "equipment",
+          "name": "Rare One Handed Sword",
+          "rounded_percent": 74
+        },
+        {
+          "kind": "main_skill",
+          "name": "Eviscerate",
+          "rounded_percent": 67
+        },
+        {
+          "kind": "main_skill",
+          "name": "Sword Slash",
+          "rounded_percent": 41
+        },
+        {
+          "kind": "ascendancy",
+          "name": "Pit Fighter",
+          "rounded_percent": 92
+        },
+        {
+          "kind": "ascendancy",
+          "name": "Karui Artefacts",
+          "rounded_percent": 77
+        },
+        {
+          "kind": "keystone",
+          "name": "Iron Reflexes",
+          "passive_id": 28492,
+          "rounded_percent": 30
+        },
+        {
+          "kind": "notable",
+          "name": "Heavy Blade",
+          "passive_id": 27290,
+          "rounded_percent": 38.06
+        }
+      ]
+    },
+    {
+      "label": "Latest snapshot",
+      "url": "https://poe.ninja/poe2/builds/conquerorsofwraeclast?class=Master+at+Arms&weaponmode=Dual+Sword&traits=Physical&allskills=Rage+III&keypassives=!Giant%27s+Blood&min-level=90&max-level=97&heatmap=true",
+      "filters": {
+        "league": "poe2-conquerors-of-wraeclast",
+        "mode": "trade",
+        "ascendancy": "Master at Arms",
+        "weapon": "Dual Sword",
+        "main_skill_trait": "Physical",
+        "included_skill": "Rage III",
+        "excluded_keystone": "Giant's Blood"
+      },
+      "shown_level_range": [
+        90,
+        97
+      ],
+      "sample_size": 140,
+      "snapshot_at": null,
+      "verified_patch_snapshot": null,
+      "metrics": [
+        {
+          "kind": "equipment",
+          "name": "Rare One Handed Sword",
+          "rounded_percent": 71
+        },
+        {
+          "kind": "main_skill",
+          "name": "Eviscerate",
+          "rounded_percent": 66
+        },
+        {
+          "kind": "main_skill",
+          "name": "Sword Slash",
+          "rounded_percent": 48
+        },
+        {
+          "kind": "ascendancy",
+          "name": "Pit Fighter",
+          "rounded_percent": 91
+        },
+        {
+          "kind": "ascendancy",
+          "name": "Karui Artefacts",
+          "rounded_percent": 76
+        },
+        {
+          "kind": "keystone",
+          "name": "Iron Reflexes",
+          "passive_id": 28492,
+          "rounded_percent": 31
+        },
+        {
+          "kind": "notable",
+          "name": "Heavy Blade",
+          "passive_id": 27290,
+          "rounded_percent": 40.71
+        }
+      ]
+    }
+  ],
+  "supplementary_cohorts": [],
+  "change_from_previous": [],
+  "viewer_level": 62,
+  "viewer_recorded_allocations": [
+    {
+      "passive_id": 27290,
+      "name": "Heavy Blade"
+    }
+  ],
+  "higher_level_reference": true,
+  "scope_notes": [
+    "Each snapshot uses the same public filters and explicit inclusive level bounds of 90 and 97.",
+    "The chosen normal trade league and Dual Sword label describe the public profile filters. The gear and skills shown can include multiple weapon sets.",
+    "Rare One Handed Sword is a profile-level equipment category. Exact equipped pairs and investment order require profile-level evidence.",
+    "Main skill categories can overlap. Sidebar percentages have whole-percent display precision. Heavy Blade is the two-decimal passive heatmap tooltip.",
+    "The Time machine controls display snapshot labels. The public view supplied no exact snapshot timestamp or patch revision.",
+    "The samples are higher-level references for the recorded character. Displayed rate differences reflect the selected cohorts."
+  ],
+  "snapshot_comparisons": [
+    {
+      "previous_label": "Week 1",
+      "latest_label": "Week 2",
+      "status": "REVIEW_REQUIRED",
+      "comparison_reasons": [
+        "UNVERIFIED_CONTEXT"
+      ],
+      "displayed_rate_differences": [
+        {
+          "kind": "equipment",
+          "name": "Rare One Handed Sword",
+          "rounded_percent": 74,
+          "change_percentage_points": 18.0
+        },
+        {
+          "kind": "main_skill",
+          "name": "Eviscerate",
+          "rounded_percent": 67,
+          "change_percentage_points": 4.0
+        },
+        {
+          "kind": "main_skill",
+          "name": "Sword Slash",
+          "rounded_percent": 41,
+          "change_percentage_points": 6.0
+        },
+        {
+          "kind": "ascendancy",
+          "name": "Pit Fighter",
+          "rounded_percent": 92,
+          "change_percentage_points": -3.0
+        },
+        {
+          "kind": "ascendancy",
+          "name": "Karui Artefacts",
+          "rounded_percent": 77,
+          "change_percentage_points": 14.0
+        },
+        {
+          "kind": "keystone",
+          "name": "Iron Reflexes",
+          "passive_id": 28492,
+          "rounded_percent": 30,
+          "change_percentage_points": 5.0
+        },
+        {
+          "kind": "notable",
+          "name": "Heavy Blade",
+          "passive_id": 27290,
+          "rounded_percent": 38.06,
+          "change_percentage_points": -6.61
+        }
+      ],
+      "change_from_previous": []
+    },
+    {
+      "previous_label": "Week 2",
+      "latest_label": "Latest snapshot",
+      "status": "REVIEW_REQUIRED",
+      "comparison_reasons": [
+        "UNVERIFIED_CONTEXT"
+      ],
+      "displayed_rate_differences": [
+        {
+          "kind": "equipment",
+          "name": "Rare One Handed Sword",
+          "rounded_percent": 71,
+          "change_percentage_points": -3.0
+        },
+        {
+          "kind": "main_skill",
+          "name": "Eviscerate",
+          "rounded_percent": 66,
+          "change_percentage_points": -1.0
+        },
+        {
+          "kind": "main_skill",
+          "name": "Sword Slash",
+          "rounded_percent": 48,
+          "change_percentage_points": 7.0
+        },
+        {
+          "kind": "ascendancy",
+          "name": "Pit Fighter",
+          "rounded_percent": 91,
+          "change_percentage_points": -1.0
+        },
+        {
+          "kind": "ascendancy",
+          "name": "Karui Artefacts",
+          "rounded_percent": 76,
+          "change_percentage_points": -1.0
+        },
+        {
+          "kind": "keystone",
+          "name": "Iron Reflexes",
+          "passive_id": 28492,
+          "rounded_percent": 31,
+          "change_percentage_points": 1.0
+        },
+        {
+          "kind": "notable",
+          "name": "Heavy Blade",
+          "passive_id": 27290,
+          "rounded_percent": 40.71,
+          "change_percentage_points": 2.65
+        }
+      ],
+      "change_from_previous": []
+    }
+  ]
+}

@@ -1,0 +1,255 @@
+{
+  "schema_version": 1,
+  "observed_date": "2026-12-27",
+  "source": "In-game skill and character panels. Player confirmed the same new belt for all four tabs. No timed combat sample.",
+  "character": {
+    "level": 66,
+    "life": 1658,
+    "mana": 461,
+    "spirit": 133,
+    "strength": 97,
+    "dexterity": 83,
+    "intelligence": 17,
+    "rage": 0,
+    "rage_max": 63,
+    "rage_delay_s": 4,
+    "rage_loss_per_s": 5,
+    "ward": 283,
+    "ward_regen": 14.1,
+    "resistances": {
+      "fire": 19,
+      "cold": 38,
+      "lightning": 75,
+      "lightning_uncapped": 83,
+      "chaos": 0
+    }
+  },
+  "belt": {
+    "name": "진노의 허리띠",
+    "armour": 148,
+    "life": 145,
+    "mana": 107,
+    "cold_resistance": 31,
+    "lightning_resistance": 14,
+    "charm_slots": 2,
+    "charm_charges_pct": 29,
+    "flask_charges_per_second": 0.4
+  },
+  "skill": "검 베기",
+  "weapon_set": "I",
+  "gem_level": 16,
+  "modifier_levels": 3,
+  "effective_level": 19,
+  "hand_order": [
+    "main",
+    "off"
+  ],
+  "crit_pct": [
+    8.75,
+    6.25
+  ],
+  "crit_bonus_pct": [
+    115,
+    115
+  ],
+  "tabs": {
+    "strike": {
+      "average_hit": 1720.59,
+      "dps": 5178.98,
+      "aps": 3.01,
+      "attack_time_s": 0.33,
+      "hands": [
+        {
+          "total": [
+            868,
+            1662
+          ],
+          "physical": [
+            863,
+            1551
+          ],
+          "lightning": [
+            5,
+            111
+          ]
+        },
+        {
+          "total": [
+            1412,
+            2411
+          ],
+          "physical": [
+            1303,
+            2051
+          ],
+          "lightning": [
+            11,
+            201
+          ],
+          "cold": [
+            98,
+            159
+          ]
+        }
+      ]
+    },
+    "shockwave": {
+      "average_hit": 3377.27,
+      "dps": null,
+      "aps": null,
+      "attack_time_s": null,
+      "hands": [
+        {
+          "total": [
+            1705,
+            3262
+          ],
+          "physical": [
+            1695,
+            3044
+          ],
+          "lightning": [
+            10,
+            218
+          ]
+        },
+        {
+          "total": [
+            2771,
+            4732
+          ],
+          "physical": [
+            2558,
+            4025
+          ],
+          "lightning": [
+            21,
+            394
+          ],
+          "cold": [
+            192,
+            313
+          ]
+        }
+      ]
+    },
+    "blood_wave": {
+      "average_hit": 2235.72,
+      "dps": 6729.52,
+      "aps": 3.01,
+      "attack_time_s": 0.33,
+      "hands": [
+        {
+          "total": [
+            1129,
+            2159
+          ],
+          "physical": [
+            1122,
+            2015
+          ],
+          "lightning": [
+            7,
+            144
+          ]
+        },
+        {
+          "total": [
+            1834,
+            3133
+          ],
+          "physical": [
+            1693,
+            2665
+          ],
+          "lightning": [
+            14,
+            261
+          ],
+          "cold": [
+            127,
+            207
+          ]
+        }
+      ],
+      "radius_m": 4.7,
+      "bleed_dps_ranges": [
+        [
+          498.17,
+          894.65
+        ],
+        [
+          751.68,
+          1183.25
+        ]
+      ]
+    },
+    "sand_disc": {
+      "average_hit": 492.65,
+      "dps": 1482.88,
+      "aps": 3.01,
+      "attack_time_s": 0.33,
+      "hands": [
+        {
+          "total": [
+            249,
+            476
+          ],
+          "physical": [
+            247,
+            444
+          ],
+          "lightning": [
+            2,
+            32
+          ]
+        },
+        {
+          "total": [
+            404,
+            690
+          ],
+          "physical": [
+            373,
+            587
+          ],
+          "lightning": [
+            3,
+            57
+          ],
+          "cold": [
+            28,
+            46
+          ]
+        }
+      ],
+      "radius_m": 1.5,
+      "duration_s": 1.4,
+      "hit_interval_s": 0.15,
+      "disc_count": 1
+    }
+  },
+  "rage_reference": {
+    "loadout": "2026-12-25-loadout.json",
+    "passives": "2026-12-26-passive-snapshot.json",
+    "source": "docs/workflow-progress.md, 2026-12-27 Rage review; historical allocations, not a full current loadout",
+    "base_max": 30,
+    "on_hit": {
+      "7341": 3,
+      "56342": 2
+    },
+    "maximum": {
+      "16347": 2,
+      "37276": 8,
+      "52373": 2,
+      "52556": 2
+    },
+    "readings": [
+      10,
+      50
+    ],
+    "critical_confirmed": null,
+    "isolated_hit_confirmed": null
+  },
+  "timing_samples": []
+}

@@ -16,7 +16,8 @@
     "currency": "character/archive/POE2_메디포토_20261220_젬과화폐.md",
     "equipment_history": "character/archive/POE2_메디포토_20261218.md",
     "passive_snapshot": "data/evidence/in-game/2026-12-26-passive-snapshot.json",
-    "loadout_snapshot": "data/evidence/in-game/2026-12-25-loadout.json"
+    "loadout_snapshot": "data/evidence/in-game/2026-12-25-loadout.json",
+    "sword_slash_snapshot": "data/evidence/in-game/2026-12-27-sword-slash.json"
   },
   "passives": {
     "unspent": 6,

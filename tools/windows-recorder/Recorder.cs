@@ -24,16 +24,132 @@ using System.Globalization;
 interface WindowFactory {
  IntPtr CreateForWindow(IntPtr handle,ref Guid iid);
 }
+
+// D3D11 staging texture. Only the central rectangle crosses to system memory.
+class CropReader:IDisposable{
+ [ComImport,Guid("A9B3D012-3DF2-4EE3-B8D1-8695F457D3C1"),InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+ interface Access{IntPtr GetInterface(ref Guid id);}
+ [StructLayout(LayoutKind.Sequential)] struct Desc{public int width,height,mips,array,format,samples,quality,usage,bind,cpu,misc;}
+ [StructLayout(LayoutKind.Sequential)] struct Box{public int x,y,z,right,bottom,back;}
+ [StructLayout(LayoutKind.Sequential)] struct MapData{public IntPtr ptr;public int pitch,depth;}
+ delegate int CreateTexture(IntPtr d,ref Desc desc,IntPtr data,out IntPtr tex);
+ delegate void CopyRegion(IntPtr c,IntPtr dst,int sub,int x,int y,int z,IntPtr src,int index,ref Box box);
+ delegate int MapTexture(IntPtr c,IntPtr tex,int index,int type,int flags,out MapData data);
+ delegate void UnmapTexture(IntPtr c,IntPtr tex,int index);
+ static T Method<T>(IntPtr p,int n){return (T)(object)Marshal.GetDelegateForFunctionPointer(Marshal.ReadIntPtr(Marshal.ReadIntPtr(p),IntPtr.Size*n),typeof(T));}
+ IntPtr tex,ctx;Box box;CopyRegion copy;MapTexture map;UnmapTexture unmap;
+ byte[] bytes;int stride,rows;
+ public CropReader(IntPtr device,IntPtr context,int width,int height,int w,int h){
+  ctx=context;stride=w*4;rows=h;bytes=new byte[stride*h];
+  int x=(width-w)/2,y=(height-h)/2;
+  box=new Box{x=x,y=y,right=x+w,bottom=y+h,back=1};
+  copy=Method<CopyRegion>(ctx,46);map=Method<MapTexture>(ctx,14);unmap=Method<UnmapTexture>(ctx,15);
+  var desc=new Desc{width=w,height=h,mips=1,array=1,format=87,samples=1,usage=3,cpu=0x20000};
+  Marshal.ThrowExceptionForHR(Method<CreateTexture>(device,5)(device,ref desc,IntPtr.Zero,out tex));
+  Marshal.AddRef(ctx);
+ }
+ public IBuffer Read(IDirect3DSurface surface){
+  var id=new Guid("6f15aaf2-d208-4e89-9ab4-489535d34f9c");
+  var src=((Access)surface).GetInterface(ref id);
+  try{return ReadTexture(src);}finally{Marshal.Release(src);}
+ }
+ IBuffer ReadTexture(IntPtr src){
+  copy(ctx,tex,0,0,0,0,src,0,ref box);
+  MapData data;Marshal.ThrowExceptionForHR(map(ctx,tex,0,1,0,out data));
+  try{
+   if(data.pitch<stride)throw new InvalidDataException("GPU stride");
+   if(data.pitch==stride)Marshal.Copy(data.ptr,bytes,0,bytes.Length);
+   else for(int y=0;y<rows;y++)Marshal.Copy(IntPtr.Add(data.ptr,y*data.pitch),bytes,y*stride,stride);
+  }finally{unmap(ctx,tex,0);}
+  using(var writer=new DataWriter()){writer.WriteBytes(bytes);return writer.DetachBuffer();}
+ }
+ public void Dispose(){if(tex!=IntPtr.Zero){Marshal.Release(tex);Marshal.Release(ctx);tex=IntPtr.Zero;}}
+ [DllImport("d3d11.dll")] static extern int CreateDirect3D11SurfaceFromDXGISurface(IntPtr dxgi,out IntPtr surface);
+ [StructLayout(LayoutKind.Sequential)] struct Initial{public IntPtr data;public int pitch,slice;}
+ public static IDirect3DSurface Pattern(IntPtr dev,int w,int h){
+  var desc=new Desc{width=w,height=h,mips=1,array=1,format=87,samples=1,bind=8};
+  var data=new byte[w*h*4];data[((h-720)/2*w+(w-1280)/2)*4]=123;
+  var pin=GCHandle.Alloc(data,GCHandleType.Pinned);
+  var mem=Marshal.AllocHGlobal(Marshal.SizeOf(typeof(Initial)));
+  IntPtr src=IntPtr.Zero,dx=IntPtr.Zero,surf=IntPtr.Zero;
+  try{
+   Marshal.StructureToPtr(new Initial{data=pin.AddrOfPinnedObject(),pitch=w*4},mem,false);
+   Marshal.ThrowExceptionForHR(Method<CreateTexture>(dev,5)(dev,ref desc,mem,out src));
+   var id=new Guid("cafcb56c-6ac3-4889-bf47-9e23bbd260ec");
+   Marshal.ThrowExceptionForHR(Marshal.QueryInterface(src,ref id,out dx));
+   Marshal.ThrowExceptionForHR(CreateDirect3D11SurfaceFromDXGISurface(dx,out surf));
+   return (IDirect3DSurface)Marshal.GetObjectForIUnknown(surf);
+  }finally{pin.Free();Marshal.FreeHGlobal(mem);foreach(var p in new[]{src,dx,surf})if(p!=IntPtr.Zero)Marshal.Release(p);}
+ }
+}
+
 class Capture {
+ public bool crop;
+ public int dropped,received;
+ public double maxRead;
+ public static void CheckCrop(){
+  using(var dev=Device((d,c)=>{
+   using(var reader=new CropReader(d,c,3840,2160,1280,720))
+   using(var surface=CropReader.Pattern(d,3840,2160)){
+    for(int i=0;i<30;i++)using(var r=DataReader.FromBuffer(reader.Read(surface))){
+     if(r.UnconsumedBufferLength!=1280*720*4||r.ReadByte()!=123)throw new InvalidDataException("crop test");
+    }
+   }
+  })){}
+ }
+ readonly System.Collections.Concurrent.BlockingCollection<Tuple<long,IBuffer>> queue=new System.Collections.Concurrent.BlockingCollection<Tuple<long,IBuffer>>(12);
+ void Enqueue(long t,CropReader reader,IDirect3DSurface surface){
+  received++;
+  var read=Stopwatch.StartNew();
+  var buf=reader.Read(surface);
+  maxRead=Math.Max(maxRead,read.Elapsed.TotalMilliseconds);
+  if(!queue.TryAdd(Tuple.Create(t,buf)))dropped++;
+ }
+ void Produce(Direct3D11CaptureFramePool pool,AutoResetEvent signal,CropReader reader,Windows.Graphics.SizeInt32 size,int seconds){
+  try{
+   if(pool==null){
+    using(var dev=Device((d,c)=>{
+     using(var synthetic=new CropReader(d,c,3840,2160,1280,720))
+     using(var surface=CropReader.Pattern(d,3840,2160)){
+      var watch=Stopwatch.StartNew();
+      for(int i=0;i<seconds*60&&!stop;i++){
+       while(watch.Elapsed.Ticks<i*10000000L/60)Thread.Sleep(1);
+       Enqueue(watch.Elapsed.Ticks,synthetic,surface);
+      }
+     }
+    })){}
+    return;
+   }
+   var clock=Stopwatch.StartNew();long first=-1,prev=-1,last=0;
+   while(!stop){
+    if(clock.ElapsedMilliseconds-last>2800){note="입력 중단 또는 최소화";break;}
+    if(clock.ElapsedMilliseconds>seconds*1000+1500){note="입력 시간 초과";break;}
+    using(var frame=pool.TryGetNextFrame()){
+     if(frame==null){signal.WaitOne(20);continue;}
+     if(frame.ContentSize.Width!=size.Width||frame.ContentSize.Height!=size.Height){note="창 크기 변경";break;}
+     long stamp=frame.SystemRelativeTime.Ticks;
+     if(first<0)first=stamp;
+     long t=stamp-first;
+     if(t>=seconds*10000000L)break;
+     if(prev>=0&&t-prev<140000)continue;
+     prev=t;last=clock.ElapsedMilliseconds;
+     Enqueue(t,reader,frame.Surface);
+    }
+   }
+  }catch(Exception ex){note=ex.GetType().Name+" "+ex.Message;}
+  finally{queue.CompleteAdding();}
+ }
+
  [DllImport("d3d11.dll")] static extern int D3D11CreateDevice(IntPtr adapter,int type,IntPtr sw,uint flags,IntPtr levels,uint count,uint version,out IntPtr dev,out int feature,out IntPtr context);
  [DllImport("d3d11.dll")] static extern int CreateDirect3D11DeviceFromDXGIDevice(IntPtr dxgi,out IntPtr device);
- static IDirect3DDevice Device(){
+ static IDirect3DDevice Device(Action<IntPtr,IntPtr> configure){
   IntPtr d,c,x=IntPtr.Zero,y=IntPtr.Zero; int f;
   Marshal.ThrowExceptionForHR(D3D11CreateDevice(IntPtr.Zero,1,IntPtr.Zero,32,IntPtr.Zero,0,7,out d,out f,out c));
   try{
    Guid id=new Guid("54ec77fa-1377-44e6-8c32-88fd5f44c84c");
    Marshal.ThrowExceptionForHR(Marshal.QueryInterface(d,ref id,out x));
    Marshal.ThrowExceptionForHR(CreateDirect3D11DeviceFromDXGIDevice(x,out y));
+   if(configure!=null)configure(d,c);
    return (IDirect3DDevice)Marshal.GetObjectForIUnknown(y);
   }finally{foreach(var p in new[]{d,c,x,y})if(p!=IntPtr.Zero)Marshal.Release(p);}
  }
@@ -70,10 +186,12 @@ class Capture {
   if(size.Width<64||size.Height<64)throw new Exception("창을 복원하고 다시 시도하세요.");
   double scale=Math.Min(1,Math.Min(1920.0/size.Width,1080.0/size.Height));
   uint w=(uint)(size.Width*scale/2)*2,h=(uint)(size.Height*scale/2)*2;
+  if(crop){w=Math.Min(1280u,w);h=Math.Min(720u,h);}
+  CropReader reader=null;
   var profile=MediaEncodingProfile.CreateMp4(VideoEncodingQuality.HD1080p);
   profile.Audio=null;profile.Video.Width=w;profile.Video.Height=h;
   profile.Video.FrameRate.Numerator=60;profile.Video.FrameRate.Denominator=1;profile.Video.Bitrate=16000000;
-  var input=VideoEncodingProperties.CreateUncompressed(MediaEncodingSubtypes.Bgra8,(uint)size.Width,(uint)size.Height);
+  var input=VideoEncodingProperties.CreateUncompressed(MediaEncodingSubtypes.Bgra8,crop?w:(uint)size.Width,crop?h:(uint)size.Height);
   input.FrameRate.Numerator=60;input.FrameRate.Denominator=1;
   var src=new MediaStreamSource(new VideoStreamDescriptor(input));
   src.BufferTime=TimeSpan.Zero;
@@ -81,8 +199,9 @@ class Capture {
   var folder=Get(StorageFolder.GetFolderFromPathAsync(Path.GetDirectoryName(path)));
   var file=Get(folder.CreateFileAsync(Path.GetFileName(path),CreationCollisionOption.FailIfExists));
   using(var stream=Get(file.OpenAsync(FileAccessMode.ReadWrite)))
-  using(var device=item==null?null:Device())
-  using(var pool=item==null?null:Direct3D11CaptureFramePool.CreateFreeThreaded(device,DirectXPixelFormat.B8G8R8A8UIntNormalized,6,size))
+  using(var device=item==null?null:Device(crop?(Action<IntPtr,IntPtr>)((d,c)=>reader=new CropReader(d,c,size.Width,size.Height,(int)w,(int)h)):null))
+  using(reader)
+  using(var pool=item==null?null:Direct3D11CaptureFramePool.CreateFreeThreaded(device,DirectXPixelFormat.B8G8R8A8UIntNormalized,crop?3:6,size))
   using(var session=item==null?null:pool.CreateCaptureSession(item)){
    var signal=new AutoResetEvent(false);
    if(item!=null)pool.FrameArrived+=(s,a)=>signal.Set();
@@ -91,6 +210,12 @@ class Capture {
    var pattern=test?new byte[1920*1080*4]:null;
    src.SampleRequested+=(s,a)=>{
     try{
+     if(crop){
+      Tuple<long,IBuffer> entry;
+      if(!queue.TryTake(out entry,4000)){if(!queue.IsCompleted){stop=true;note="캡처 대기 초과";}a.Request.Sample=null;return;}
+      a.Request.Sample=MediaStreamSample.CreateFromBuffer(entry.Item2,TimeSpan.FromTicks(entry.Item1));
+      pts.Add(entry.Item1);count=pts.Count;return;
+     }
      while(!stop&&clock.ElapsedMilliseconds<seconds*1000){
       if(clock.ElapsedMilliseconds-last>2800){note="입력 중단 또는 최소화";break;}
       if(compat){
@@ -131,7 +256,9 @@ class Capture {
    if(!prepared.CanTranscode)throw new Exception("H.264 준비 실패 "+prepared.FailureReason);
    status(w+" × "+h+" · "+seconds+"초");
    clock.Start();if(item!=null)session.StartCapture();
-   Wait(prepared.TranscodeAsync());
+   Task producer=crop?Task.Factory.StartNew(()=>Produce(pool,signal,reader,size,seconds),CancellationToken.None,TaskCreationOptions.LongRunning,TaskScheduler.Default):null;
+   try{Wait(prepared.TranscodeAsync());}
+   finally{stop=true;if(producer!=null)producer.Wait();}
    Get(stream.FlushAsync());
    GC.KeepAlive(item);
    }
@@ -246,6 +373,10 @@ static class Analysis {
   File.WriteAllText(dir+".csv",csv.ToString());
   string summary="입력   "+Stats(input,out a)+"\r\nMP4   "+Stats(pts,out b);
   bool ok=a&&b&&input.Length==pts.Length&&pts.Last()-pts.First()>=seconds*1000-350&&cap.note=="";
+  if(cap.crop){
+   ok=ok&&cap.dropped==0;
+   summary+="\r\n캡처 "+cap.received+"장 · 대기열 누락 "+cap.dropped+"장 · 최대 복사 "+cap.maxRead.ToString("F1")+" ms";
+  }
   string msg=(ok?"프레임 간격 양호":"정밀 측정 주의")+"  "+cap.note+"\r\n"+summary;
   File.WriteAllText(dir+".txt",msg+"\r\n"+path+"\r\n"+cap.mode+" · H.264 하드웨어 가속 요청 (실제 인코더 미확인)\r\n프레임 간격 검사만 수행. 중복 화면과 공격 동작은 별도 판독.",Encoding.UTF8);
   return msg;
@@ -259,12 +390,12 @@ class Probe:Form{
  protected override async void OnShown(EventArgs e){
   base.OnShown(e);var timer=new System.Windows.Forms.Timer{Interval=16};timer.Tick+=(s,a)=>Invalidate();timer.Start();
   var hwnd=Handle;
-  foreach(string mode in new[]{"encoder","window","compat"}){
-   var cap=new Capture{mode=mode,compat=mode=="compat",status=s=>{}};
+  foreach(string mode in new[]{"crop","encoder","window","compat"}){
+   var cap=new Capture{mode=mode,crop=mode=="crop",compat=mode=="compat",status=s=>{}};
    string path=Path.Combine(folder,mode+DateTime.Now.Ticks+".mp4");
    string msg;
    try{
-    await Task.Run(()=>cap.Record(mode=="encoder"?IntPtr.Zero:hwnd,path,5));msg=Analysis.Report(path,cap,5);
+    await Task.Run(()=>cap.Record(mode=="encoder"||mode=="crop"?IntPtr.Zero:hwnd,path,5));msg=Analysis.Report(path,cap,5);
    }catch(Exception ex){msg=ex.Message+" "+cap.note;Environment.ExitCode=1;}
    File.AppendAllText(Path.Combine(folder,"probe.log"),mode+" "+msg+"\r\n",Encoding.UTF8);
   }
@@ -304,6 +435,8 @@ class Recorder:Form {
     var game=Find();
     File.AppendAllText(Path.Combine(dir,"probe.log"),"UI OK · game "+(game==IntPtr.Zero?"not visible":game==new IntPtr(-1)?"multiple":"detected")+" · "+folder+"\r\n",Encoding.UTF8);
    }
+   try{global::Capture.CheckCrop();File.AppendAllText(Path.Combine(dir,"probe.log"),"4K crop OK\r\n");}
+   catch(Exception ex){File.AppendAllText(Path.Combine(dir,"probe.log"),"crop failed "+ex.GetType()+" "+ex.HResult+" "+ex.Message+"\r\n");Environment.ExitCode=1;}
    Application.Run(new Probe(dir));return;
   }
   Application.Run(new Recorder());
@@ -320,18 +453,18 @@ class Recorder:Form {
   Controls.Add(c);
  }
  public Recorder(){
-  Text="POE2 Data Manager  /  전투 녹화";Font=new Font("Malgun Gothic",11);
+  Text="POE2 Data Manager  /  전투 녹화  v2";Font=new Font("Malgun Gothic",11);
   AutoScaleMode=AutoScaleMode.Dpi;AutoScaleDimensions=new SizeF(96,96);
   ClientSize=new Size(680,437);FormBorderStyle=FormBorderStyle.FixedSingle;MaximizeBox=false;
   StartPosition=FormStartPosition.CenterScreen;BackColor=Color.FromArgb(17,24,33);ForeColor=Color.WhiteSmoke;
   var title=new Label();Add(title,26,22,610,44,"검 베기   /   태세 전환 측정");title.Font=new Font(Font.FontFamily,17,FontStyle.Bold);title.ForeColor=gold;
   Add(new Label(),27,72,630,34,"게임 창만 녹화합니다. 시작 후 3초 안에 게임으로 돌아가세요.");
   Add(duration,28,117,118,36,"");duration.Items.AddRange(new object[]{"5초 테스트","20초","40초"});duration.SelectedIndex=0;
-  Add(mode,158,117,250,36,"");mode.Items.AddRange(new object[]{"자동  ·  최대 1080p","호환  ·  최대 720p"});mode.SelectedIndex=0;
+  Add(mode,158,117,250,36,"");mode.Items.AddRange(new object[]{"중앙 집중  ·  최대 720p","자동  ·  최대 1080p","호환  ·  최대 720p"});mode.SelectedIndex=0;
   Add(go,423,110,129,44,"녹화 시작");go.BackColor=gold;go.ForeColor=BackColor;
   Add(end,563,110,88,44,"중지");end.Enabled=false;
   Add(info,26,178,630,40,"준비 완료   ·   영상과 프레임 측정값을 자동 저장합니다.");info.ForeColor=Color.PaleTurquoise;
-  Add(stats,26,218,630,92,"목표 60 fps   /   MP4   /   소리 제외\r\n처음에는 5초 테스트로 영상과 프레임 간격을 확인하세요.");
+  Add(stats,26,218,630,112,"목표 60 fps   /   MP4   /   소리 제외\r\n중앙 집중은 게임 창 중앙만 녹화합니다. 전체 창은 자동을 선택하세요.");
   Add(path,26,333,466,82,folder);path.AutoEllipsis=true;
   Add(open,508,336,143,45,"저장 폴더 열기");
   open.Click+=(s,a)=>{try{Directory.CreateDirectory(folder);Process.Start("explorer.exe","\""+folder+"\"");}catch(Exception ex){info.Text=ex.Message;}};
@@ -353,9 +486,11 @@ class Recorder:Form {
    if(h==IntPtr.Zero)throw new Exception("게임 창을 찾지 못했습니다. 게임을 실행한 뒤 창 모드에서 시도하세요.");
    if(h==new IntPtr(-1))throw new Exception("게임 창이 여러 개입니다. 하나만 열어 주세요.");
    if(IsIconic(h))throw new Exception("최소화한 게임 창을 복원하세요.");
-   current.compat=mode.SelectedIndex==1;
+   current.crop=mode.SelectedIndex==0;
+   current.compat=mode.SelectedIndex==2;
    if(!current.compat)current.compat=await Task.Run(()=>{try{return !GraphicsCaptureSession.IsSupported();}catch(Exception){return true;}});
-   if(current.compat)current.mode="호환 모드";
+   if(current.compat){current.crop=false;current.mode="호환 모드";}
+   else if(current.crop)current.mode="중앙 집중 v2";
    for(int n=3;n>0&&!current.stop;n--){info.Text=current.mode+"  ·  "+n+"초 후 시작";await Task.Delay(1000);}
    if(current.stop){info.Text="녹화 취소";path.Text=folder;return;}
    if(h!=Find()||IsIconic(h))throw new Exception("게임 창이 변경되었습니다. 다시 시작하세요.");

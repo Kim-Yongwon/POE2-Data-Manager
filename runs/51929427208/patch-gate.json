@@ -1,0 +1,12 @@
+{
+  "patch": "1.0.1.2.2",
+  "sample": {
+    "bytes": 65536,
+    "content_range": "bytes 0-65535/142913843",
+    "sha256": "c9d6f8ea2566c91b954af7fa934c08606dd2087c1af4c764409c9279ce000655",
+    "status": 206
+  },
+  "scope": "transport and byte integrity only; not decoded game data",
+  "stage": "sample-integrity",
+  "status": "passed"
+}

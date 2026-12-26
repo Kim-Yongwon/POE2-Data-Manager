@@ -1,0 +1,68 @@
+{
+  "artifacts": {
+    "equipment": {
+      "id": 17904898162,
+      "name": "optional-gem-equipment-catalog",
+      "sha256": "a9ca437c69fcd10dc732d0f9e2fdfab9703d9eae424ccbde3f9b3177e9091f41"
+    },
+    "passives": {
+      "id": 17904767819,
+      "name": "evidence-gate-audit",
+      "sha256": "b44c02278b51ace6631889e180454c5470733b064abab5ace3a4672a40c4c923"
+    },
+    "patch-gate": {
+      "id": 17904304318,
+      "name": "patch-sample-gate",
+      "sha256": "04372ceffe7e8df7bbd424c10b40480880097dc0bfd7f00c6b6b120319cd74d3"
+    },
+    "validation": {
+      "id": 17905146465,
+      "name": "unified-validation-report",
+      "sha256": "f01168912abfd6134f5eb9d3ec31bf60ac40737c39aadf7c06d03a76df4ed4c4"
+    }
+  },
+  "commit": "d53c068b8bfba6093e389dd4caec9710e5f6b636",
+  "databases": {
+    "equipment": {
+      "bytes": 329908224,
+      "checked_rows": {
+        "count": 226296,
+        "table": "source_rows"
+      },
+      "compressed_bytes": 23173683,
+      "compressed_sha256": "dee528cc9d169301df2ed8e6ad08d285bf94efa706ff736514f8df6faa452efb",
+      "file": "optional-catalog.sqlite.zst",
+      "sha256": "9e9441af1b0a9d9f3fa2006c1ce246966756b335db138c96977acca681a3a756"
+    },
+    "passives": {
+      "bytes": 49197056,
+      "checked_rows": {
+        "count": 10953,
+        "table": "passives"
+      },
+      "compressed_bytes": 4354886,
+      "compressed_sha256": "07224b908549a543c420f5b539121a83a5e2b31c92065284e70a0cd06bf3da13",
+      "file": "classified-passives.sqlite.zst",
+      "sha256": "71e7937cd9bf2d95a9a0b6e7d0b909aa3b08e59f3abb725d784a9c67c088246e"
+    }
+  },
+  "run_id": "51929427208",
+  "schema_version": 1,
+  "sources": {
+    "CDN": {
+      "cdn": "https://patch-poe2.poecdn.com/1.0.1.2.2/",
+      "patch": "1.0.1.2.2"
+    },
+    "GGG": {
+      "date": "2026-12-23T21:32:56Z",
+      "repository": "grindinggear/poe2-skilltree-export",
+      "sha": "1a72b08b75823aae3110523a81f164a99511e7e7"
+    },
+    "PoB": {
+      "date": "2026-12-24T13:48:53Z",
+      "repository": "PathOfBuildingCommunity/PathOfBuilding-PoE2",
+      "sha": "cce19dded62c037ef570ebbcb7080dc18adb83cb"
+    }
+  },
+  "version_key": "89b9bb7ea3dab303af0cd3f8f3ca84ee74e147bda7ad70ac7334f9b4c8d88a38"
+}

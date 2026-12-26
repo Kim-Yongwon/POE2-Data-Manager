@@ -1,0 +1,587 @@
+{
+  "status": "STRUCTURAL_CANDIDATES",
+  "observed_date": "2026-12-26",
+  "ggg_revision": "1a72b08b75823aae3110523a81f164a99511e7e7",
+  "class_name": "Duelist",
+  "class_start_id": 50986,
+  "general_points": 6,
+  "indexed_existing_nodes": 75,
+  "existing_leaf_sockets": [
+    36044
+  ],
+  "targets": [
+    {
+      "passive_id": 61309,
+      "skill_override_id": null,
+      "name": "Redblade Discipline",
+      "kind": "ORDINARY",
+      "stats": [
+        "+8% to [Resistances|Fire Resistance]",
+        "20% increased [StunThreshold|Stun Threshold]",
+        "+30% of [Armour] also applies to [Fire|Fire Damage]"
+      ],
+      "goal": "화염 저항과 방어도 적용",
+      "additional_points": 2,
+      "within_budget": true,
+      "branches_from": 24963,
+      "steps": [
+        {
+          "passive_id": 42169,
+          "skill_override_id": null,
+          "name": "Deflection",
+          "kind": "ORDINARY",
+          "stats": [
+            "Gain [Deflect|Deflection Rating] equal to 8% of [Evasion|Evasion Rating]"
+          ]
+        },
+        {
+          "passive_id": 61309,
+          "skill_override_id": null,
+          "name": "Redblade Discipline",
+          "kind": "ORDINARY",
+          "stats": [
+            "+8% to [Resistances|Fire Resistance]",
+            "20% increased [StunThreshold|Stun Threshold]",
+            "+30% of [Armour] also applies to [Fire|Fire Damage]"
+          ]
+        }
+      ]
+    },
+    {
+      "passive_id": 50239,
+      "skill_override_id": null,
+      "name": "Mutewind Agility",
+      "kind": "ORDINARY",
+      "stats": [
+        "3% increased Movement Speed",
+        "+8% to [Resistances|Cold Resistance]",
+        "+30% of [Armour] also applies to [Cold|Cold Damage]"
+      ],
+      "goal": "냉기 저항과 이동",
+      "additional_points": 3,
+      "within_budget": true,
+      "branches_from": 32555,
+      "steps": [
+        {
+          "passive_id": 43431,
+          "skill_override_id": null,
+          "name": "Deflection",
+          "kind": "ORDINARY",
+          "stats": [
+            "Gain [Deflect|Deflection Rating] equal to 8% of [Evasion|Evasion Rating]"
+          ]
+        },
+        {
+          "passive_id": 20779,
+          "skill_override_id": null,
+          "name": "Deflection",
+          "kind": "ORDINARY",
+          "stats": [
+            "Gain [Deflect|Deflection Rating] equal to 8% of [Evasion|Evasion Rating]"
+          ]
+        },
+        {
+          "passive_id": 50239,
+          "skill_override_id": null,
+          "name": "Mutewind Agility",
+          "kind": "ORDINARY",
+          "stats": [
+            "3% increased Movement Speed",
+            "+8% to [Resistances|Cold Resistance]",
+            "+30% of [Armour] also applies to [Cold|Cold Damage]"
+          ]
+        }
+      ]
+    },
+    {
+      "passive_id": 35743,
+      "skill_override_id": null,
+      "name": "Saqawal's Hide",
+      "kind": "ORDINARY",
+      "stats": [
+        "+5% to [Resistances|Lightning Resistance]",
+        "25% increased [Armour] and [Evasion] Rating"
+      ],
+      "goal": "번개 저항과 방어도·회피",
+      "additional_points": 3,
+      "within_budget": true,
+      "branches_from": 58109,
+      "steps": [
+        {
+          "passive_id": 59281,
+          "skill_override_id": null,
+          "name": "Armour and Evasion",
+          "kind": "ORDINARY",
+          "stats": [
+            "12% increased [Armour] and [Evasion] Rating"
+          ]
+        },
+        {
+          "passive_id": 1221,
+          "skill_override_id": null,
+          "name": "Armour and Evasion",
+          "kind": "ORDINARY",
+          "stats": [
+            "12% increased [Armour] and [Evasion] Rating"
+          ]
+        },
+        {
+          "passive_id": 35743,
+          "skill_override_id": null,
+          "name": "Saqawal's Hide",
+          "kind": "ORDINARY",
+          "stats": [
+            "+5% to [Resistances|Lightning Resistance]",
+            "25% increased [Armour] and [Evasion] Rating"
+          ]
+        }
+      ]
+    },
+    {
+      "passive_id": 62237,
+      "skill_override_id": null,
+      "name": "Saqawal's Talon",
+      "kind": "ORDINARY",
+      "stats": [
+        "+5% to [Resistances|Cold Resistance]",
+        "25% increased [Armour] and [Evasion] Rating"
+      ],
+      "goal": "냉기 저항과 방어도·회피",
+      "additional_points": 3,
+      "within_budget": true,
+      "branches_from": 58109,
+      "steps": [
+        {
+          "passive_id": 59281,
+          "skill_override_id": null,
+          "name": "Armour and Evasion",
+          "kind": "ORDINARY",
+          "stats": [
+            "12% increased [Armour] and [Evasion] Rating"
+          ]
+        },
+        {
+          "passive_id": 1221,
+          "skill_override_id": null,
+          "name": "Armour and Evasion",
+          "kind": "ORDINARY",
+          "stats": [
+            "12% increased [Armour] and [Evasion] Rating"
+          ]
+        },
+        {
+          "passive_id": 62237,
+          "skill_override_id": null,
+          "name": "Saqawal's Talon",
+          "kind": "ORDINARY",
+          "stats": [
+            "+5% to [Resistances|Cold Resistance]",
+            "25% increased [Armour] and [Evasion] Rating"
+          ]
+        }
+      ]
+    },
+    {
+      "passive_id": 43383,
+      "skill_override_id": 61700,
+      "name": "Exposed Wounds",
+      "kind": "ORDINARY",
+      "stats": [
+        "[Hit|Hits] [ArmourBreak|Break] 30% increased [Armour|Armour] on targets with [Ailments]",
+        "15% increased chance to inflict [Ailments]"
+      ],
+      "goal": "상태 이상인 대상의 방어구 파괴",
+      "additional_points": 3,
+      "within_budget": true,
+      "branches_from": 56910,
+      "steps": [
+        {
+          "passive_id": 29328,
+          "skill_override_id": 3834,
+          "name": "Ailment Chance",
+          "kind": "ORDINARY",
+          "stats": [
+            "10% increased chance to inflict [Ailments]"
+          ]
+        },
+        {
+          "passive_id": 43201,
+          "skill_override_id": 33916,
+          "name": "Ailment Chance",
+          "kind": "ORDINARY",
+          "stats": [
+            "10% increased chance to inflict [Ailments]"
+          ]
+        },
+        {
+          "passive_id": 43383,
+          "skill_override_id": 61700,
+          "name": "Exposed Wounds",
+          "kind": "ORDINARY",
+          "stats": [
+            "[Hit|Hits] [ArmourBreak|Break] 30% increased [Armour|Armour] on targets with [Ailments]",
+            "15% increased chance to inflict [Ailments]"
+          ]
+        }
+      ]
+    },
+    {
+      "passive_id": 3608,
+      "skill_override_id": null,
+      "name": "Battle Dance",
+      "kind": "ORDINARY",
+      "stats": [
+        "35% increased [Attack] Damage while moving",
+        "5% increased Movement Speed Penalty from using Skills while moving"
+      ],
+      "goal": "이동 중 공격 피해",
+      "additional_points": 3,
+      "within_budget": true,
+      "branches_from": 8493,
+      "steps": [
+        {
+          "passive_id": 27240,
+          "skill_override_id": null,
+          "name": "Reduced Movement Penalty",
+          "kind": "ORDINARY",
+          "stats": [
+            "3% reduced Movement Speed Penalty from using Skills while moving"
+          ]
+        },
+        {
+          "passive_id": 58827,
+          "skill_override_id": null,
+          "name": "Reduced Movement Penalty",
+          "kind": "ORDINARY",
+          "stats": [
+            "3% reduced Movement Speed Penalty from using Skills while moving"
+          ]
+        },
+        {
+          "passive_id": 3608,
+          "skill_override_id": null,
+          "name": "Battle Dance",
+          "kind": "ORDINARY",
+          "stats": [
+            "35% increased [Attack] Damage while moving",
+            "5% increased Movement Speed Penalty from using Skills while moving"
+          ]
+        }
+      ]
+    },
+    {
+      "passive_id": 25619,
+      "skill_override_id": null,
+      "name": "Sand in the Eyes",
+      "kind": "ORDINARY",
+      "stats": [
+        "9% increased [Attack] Speed",
+        "[Blind] you inflict with [Hit|Hits] against Enemies is also applied to You"
+      ],
+      "goal": "공격 속도와 실명 조건",
+      "additional_points": 5,
+      "within_budget": true,
+      "branches_from": 2847,
+      "steps": [
+        {
+          "passive_id": 55802,
+          "skill_override_id": null,
+          "name": "Attribute",
+          "kind": "ATTRIBUTE_CHOICE",
+          "stats": [
+            "+5 to any [Attributes|Attribute]"
+          ]
+        },
+        {
+          "passive_id": 23702,
+          "skill_override_id": null,
+          "name": "Attack Speed",
+          "kind": "ORDINARY",
+          "stats": [
+            "3% increased [Attack] Speed"
+          ]
+        },
+        {
+          "passive_id": 63445,
+          "skill_override_id": null,
+          "name": "Attack Speed",
+          "kind": "ORDINARY",
+          "stats": [
+            "3% increased [Attack] Speed"
+          ]
+        },
+        {
+          "passive_id": 43562,
+          "skill_override_id": null,
+          "name": "Attack Speed",
+          "kind": "ORDINARY",
+          "stats": [
+            "3% increased [Attack] Speed"
+          ]
+        },
+        {
+          "passive_id": 25619,
+          "skill_override_id": null,
+          "name": "Sand in the Eyes",
+          "kind": "ORDINARY",
+          "stats": [
+            "9% increased [Attack] Speed",
+            "[Blind] you inflict with [Hit|Hits] against Enemies is also applied to You"
+          ]
+        }
+      ]
+    },
+    {
+      "passive_id": 35792,
+      "skill_override_id": null,
+      "name": "Blood of Rage",
+      "kind": "ORDINARY",
+      "stats": [
+        "Gain 8 [Rage] when you use a Life [Flask]"
+      ],
+      "goal": "생명력 플라스크 사용 시 격노",
+      "additional_points": 5,
+      "within_budget": true,
+      "branches_from": 21762,
+      "steps": [
+        {
+          "passive_id": 51561,
+          "skill_override_id": null,
+          "name": "Attribute",
+          "kind": "ATTRIBUTE_CHOICE",
+          "stats": [
+            "+5 to any [Attributes|Attribute]"
+          ]
+        },
+        {
+          "passive_id": 62498,
+          "skill_override_id": null,
+          "name": "Attribute",
+          "kind": "ATTRIBUTE_CHOICE",
+          "stats": [
+            "+5 to any [Attributes|Attribute]"
+          ]
+        },
+        {
+          "passive_id": 12255,
+          "skill_override_id": null,
+          "name": "Life Flask Recovery",
+          "kind": "ORDINARY",
+          "stats": [
+            "20% increased Life Recovery from [Flask|Flasks]"
+          ]
+        },
+        {
+          "passive_id": 27740,
+          "skill_override_id": null,
+          "name": "Rage on Hit",
+          "kind": "ORDINARY",
+          "stats": [
+            "Gain 1 [Rage|Rage] on [Melee] [Hit]"
+          ]
+        },
+        {
+          "passive_id": 35792,
+          "skill_override_id": null,
+          "name": "Blood of Rage",
+          "kind": "ORDINARY",
+          "stats": [
+            "Gain 8 [Rage] when you use a Life [Flask]"
+          ]
+        }
+      ]
+    }
+  ],
+  "paired_candidates": [
+    {
+      "goal": "냉기·번개 방어 경로 공유",
+      "target_ids": [
+        35743,
+        62237
+      ],
+      "separate_route_points": 6,
+      "combined_candidate_points": 4,
+      "within_budget": true,
+      "steps": [
+        {
+          "passive_id": 59281,
+          "skill_override_id": null,
+          "name": "Armour and Evasion",
+          "kind": "ORDINARY",
+          "stats": [
+            "12% increased [Armour] and [Evasion] Rating"
+          ]
+        },
+        {
+          "passive_id": 1221,
+          "skill_override_id": null,
+          "name": "Armour and Evasion",
+          "kind": "ORDINARY",
+          "stats": [
+            "12% increased [Armour] and [Evasion] Rating"
+          ]
+        },
+        {
+          "passive_id": 35743,
+          "skill_override_id": null,
+          "name": "Saqawal's Hide",
+          "kind": "ORDINARY",
+          "stats": [
+            "+5% to [Resistances|Lightning Resistance]",
+            "25% increased [Armour] and [Evasion] Rating"
+          ]
+        },
+        {
+          "passive_id": 62237,
+          "skill_override_id": null,
+          "name": "Saqawal's Talon",
+          "kind": "ORDINARY",
+          "stats": [
+            "+5% to [Resistances|Cold Resistance]",
+            "25% increased [Armour] and [Evasion] Rating"
+          ]
+        }
+      ]
+    },
+    {
+      "goal": "화염·냉기 방어도 적용",
+      "target_ids": [
+        61309,
+        50239
+      ],
+      "separate_route_points": 5,
+      "combined_candidate_points": 5,
+      "within_budget": true,
+      "steps": [
+        {
+          "passive_id": 42169,
+          "skill_override_id": null,
+          "name": "Deflection",
+          "kind": "ORDINARY",
+          "stats": [
+            "Gain [Deflect|Deflection Rating] equal to 8% of [Evasion|Evasion Rating]"
+          ]
+        },
+        {
+          "passive_id": 61309,
+          "skill_override_id": null,
+          "name": "Redblade Discipline",
+          "kind": "ORDINARY",
+          "stats": [
+            "+8% to [Resistances|Fire Resistance]",
+            "20% increased [StunThreshold|Stun Threshold]",
+            "+30% of [Armour] also applies to [Fire|Fire Damage]"
+          ]
+        },
+        {
+          "passive_id": 43431,
+          "skill_override_id": null,
+          "name": "Deflection",
+          "kind": "ORDINARY",
+          "stats": [
+            "Gain [Deflect|Deflection Rating] equal to 8% of [Evasion|Evasion Rating]"
+          ]
+        },
+        {
+          "passive_id": 20779,
+          "skill_override_id": null,
+          "name": "Deflection",
+          "kind": "ORDINARY",
+          "stats": [
+            "Gain [Deflect|Deflection Rating] equal to 8% of [Evasion|Evasion Rating]"
+          ]
+        },
+        {
+          "passive_id": 50239,
+          "skill_override_id": null,
+          "name": "Mutewind Agility",
+          "kind": "ORDINARY",
+          "stats": [
+            "3% increased Movement Speed",
+            "+8% to [Resistances|Cold Resistance]",
+            "+30% of [Armour] also applies to [Cold|Cold Damage]"
+          ]
+        }
+      ]
+    },
+    {
+      "goal": "격노 획득과 화염 방어",
+      "target_ids": [
+        35792,
+        61309
+      ],
+      "separate_route_points": 7,
+      "combined_candidate_points": 7,
+      "within_budget": false,
+      "steps": [
+        {
+          "passive_id": 42169,
+          "skill_override_id": null,
+          "name": "Deflection",
+          "kind": "ORDINARY",
+          "stats": [
+            "Gain [Deflect|Deflection Rating] equal to 8% of [Evasion|Evasion Rating]"
+          ]
+        },
+        {
+          "passive_id": 61309,
+          "skill_override_id": null,
+          "name": "Redblade Discipline",
+          "kind": "ORDINARY",
+          "stats": [
+            "+8% to [Resistances|Fire Resistance]",
+            "20% increased [StunThreshold|Stun Threshold]",
+            "+30% of [Armour] also applies to [Fire|Fire Damage]"
+          ]
+        },
+        {
+          "passive_id": 51561,
+          "skill_override_id": null,
+          "name": "Attribute",
+          "kind": "ATTRIBUTE_CHOICE",
+          "stats": [
+            "+5 to any [Attributes|Attribute]"
+          ]
+        },
+        {
+          "passive_id": 62498,
+          "skill_override_id": null,
+          "name": "Attribute",
+          "kind": "ATTRIBUTE_CHOICE",
+          "stats": [
+            "+5 to any [Attributes|Attribute]"
+          ]
+        },
+        {
+          "passive_id": 12255,
+          "skill_override_id": null,
+          "name": "Life Flask Recovery",
+          "kind": "ORDINARY",
+          "stats": [
+            "20% increased Life Recovery from [Flask|Flasks]"
+          ]
+        },
+        {
+          "passive_id": 27740,
+          "skill_override_id": null,
+          "name": "Rage on Hit",
+          "kind": "ORDINARY",
+          "stats": [
+            "Gain 1 [Rage|Rage] on [Melee] [Hit]"
+          ]
+        },
+        {
+          "passive_id": 35792,
+          "skill_override_id": null,
+          "name": "Blood of Rage",
+          "kind": "ORDINARY",
+          "stats": [
+            "Gain 8 [Rage] when you use a Life [Flask]"
+          ]
+        }
+      ]
+    }
+  ],
+  "scope": "One point for each new indexed ordinary or attribute-choice node. Each pair compares the two target orders. Attribute selections need build-specific confirmation.",
+  "certified": false
+}

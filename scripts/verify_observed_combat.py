@@ -4,6 +4,7 @@ from decimal import Decimal as D, ROUND_HALF_UP
 from pathlib import Path
 
 from pob_speed_candidate import alternating_rate, speed
+from verify_character_snapshot import mapped_attack_speed
 
 HISTORICAL_INCREASED_SOURCES = {"start_small": 9, "dual_wield_small": 9, "dual_wield_notable": 8, "brine_notable": 4}
 
@@ -65,11 +66,12 @@ def audit_speed_sources(data):
             "coefficient_relative_difference_percent":str((inferred_coefficient/theoretical_coefficient-1)*100),
             "independent_prediction_certified":False}
 
-def passive_speed_review(data):
+def passive_speed_review(data, mapped_snapshot=None):
     skill = data["sword_slash"]["skill_base"]
     assert skill["alternating_weapons"], "The candidate comparison requires alternating weapons"
     gem_percent = (skill["attack_speed_multiplier"] - 1) * 100
-    historical_increased = sum(HISTORICAL_INCREASED_SOURCES.values())
+    sources = mapped_attack_speed(mapped_snapshot) if mapped_snapshot else HISTORICAL_INCREASED_SOURCES
+    baseline_increased = sum(sources.values())
     weapon_rates = [w["aps"] for w in data["weapons"]]
     lower_rates, upper_rates = zip(*(displayed_interval(rate) for rate in weapon_rates))
     test = data["tests"][0]
@@ -80,7 +82,7 @@ def passive_speed_review(data):
 
     comparisons = []
     for state, extra in (("without", 0), ("with", data["support_modifier_value"])):
-        increased = historical_increased + extra
+        increased = baseline_increased + extra
         predicted = combined_rate(weapon_rates, increased)
         low = combined_rate(lower_rates, increased)
         high = combined_rate(upper_rates, increased)
@@ -97,20 +99,22 @@ def passive_speed_review(data):
             "intervals_overlap": max(low, observed_low) <= min(high, observed_high),
         })
     return {
-        "status": "PARTIAL_HISTORICAL_ALLOCATION",
+        "status": "CAPTURE_MAPPED_INPUT_CANDIDATE" if mapped_snapshot else "PARTIAL_HISTORICAL_ALLOCATION",
         "model": "POB_WEAPON_ATTACK_SPEED_CANDIDATE",
-        "source": "POE2_메디포토_패시브.md 2026-12-23",
-        "sources_percent": HISTORICAL_INCREASED_SOURCES,
+        "source": "2026-12-26-passive-snapshot.json" if mapped_snapshot else "POE2_메디포토_패시브.md 2026-12-23",
+        "sources_percent": sources,
+        "tooltip_date": data["date"],
+        "allocation_date": mapped_snapshot["observed_date"] if mapped_snapshot else "2026-12-23",
         "excluded_conditional_percent": [8, 20],
-        "latest_change": "독을 바른 무기 allocated; effect and intervening nodes not verified",
+        "scope": "dual wield; comparison assumes the captured allocation also applied in the tooltip test",
         "comparisons": comparisons,
         "certified": False,
     }
 
-def joint_speed_review(data):
+def joint_speed_review(data, sources=HISTORICAL_INCREASED_SOURCES):
     """Test one shared coefficient against the displayed APS in both states."""
     test = data["tests"][0]
-    inc = D(sum(HISTORICAL_INCREASED_SOURCES.values())) / 100
+    inc = D(sum(sources.values())) / 100
     support = D(data["support_modifier_value"]) / 100
     intervals = {}
     for state, extra in (("without", D(0)), ("with", support)):
@@ -126,6 +130,7 @@ def joint_speed_review(data):
     hi = min(weapon_max, *(bounds[1] for bounds in intervals.values()))
     return {
         "status": "COMPATIBLE" if lo <= hi else "INCOMPATIBLE",
+        "assumed_increased": str(inc),
         "assumed_historical_increased": str(inc),
         "coefficient_intervals": {state: [str(lo), str(hi)] for state, (lo, hi) in intervals.items()},
         "weapon_coefficient_interval": [str(weapon_min), str(weapon_max)],
@@ -184,8 +189,12 @@ def check():
     report={"tests":results,"alternating_hit_expected":str(expected),"equipment_totals_match":True,"scope":"tooltip consistency and observed component sums only; no independently predicted attack speed or full DPS"}
     report["speed_hypothesis"]=check_speed_hypothesis(data)
     report["speed_source_audit"]=audit_speed_sources(data)
-    report["passive_speed_review"]=passive_speed_review(data)
-    report["joint_speed_review"]=joint_speed_review(data)
+    passive_record = Path("data/evidence/in-game/2026-12-26-passive-snapshot.json")
+    snapshot = json.loads(passive_record.read_text()) if passive_record.is_file() else None
+    if snapshot and snapshot.get("allocation_mapping_status") != "CAPTURE_MAPPED":
+        snapshot = None
+    report["passive_speed_review"] = passive_speed_review(data, snapshot)
+    report["joint_speed_review"] = joint_speed_review(data, report["passive_speed_review"]["sources_percent"])
     report["support_scope"]=check_support_scope(data)
     print(json.dumps(report,ensure_ascii=False))
     return report

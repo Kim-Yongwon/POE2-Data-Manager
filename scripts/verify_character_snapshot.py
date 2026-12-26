@@ -2,6 +2,7 @@
 from collections import defaultdict
 import json
 from pathlib import Path
+import re
 import sqlite3
 
 from verify_passive_snapshot import verify
@@ -15,9 +16,14 @@ def read_json(path):
     return json.loads((ROOT / path).read_text())
 
 
+def passive_graph_folder(snapshot):
+    graph = snapshot["graph"]
+    return ROOT / "archive/passives" / graph["source_commit"] / graph["database_sha256"]
+
+
 def verify_allocations(snapshot):
     graph = snapshot["graph"]
-    folder = ROOT / "archive/passives" / graph["source_commit"] / graph["database_sha256"]
+    folder = passive_graph_folder(snapshot)
     verify(folder)
     manifest = json.loads((folder / "manifest.json").read_text())
     assert manifest["source"]["sha"] == graph["source_commit"]
@@ -56,6 +62,31 @@ def verify_allocations(snapshot):
             pending.extend(neighbors[node] - reached)
     assert reached == selected, sorted(selected - reached)
     return {"mapped_regular_nodes": len(allocated), "attribute_choices": len(attributes)}
+
+
+def mapped_attack_speed(snapshot):
+    """Read the recorded unconditional and dual-wield modifiers from the pinned graph."""
+    sources = snapshot["mapping"]["attack_speed_tooltips"]
+    weapon_condition = r" while \[DualWield\|Dual Wielding\]"
+    base = r"(\d+)% increased \[Attack\] Speed"
+    groups = {
+        "allocated_unconditional": (sources["increased_attack_speed_nodes"], re.compile(base)),
+        "allocated_dual_wield": (sources["increased_while_dual_wielding_nodes"], re.compile(base + weapon_condition)),
+    }
+    selected = [node for nodes, _ in groups.values() for node in nodes]
+    assert len(selected) == len(set(selected)) and set(selected) <= set(snapshot["allocated_node_ids"])
+    database = passive_graph_folder(snapshot) / "passives.sqlite"
+    totals = {}
+    with sqlite3.connect(database.as_uri() + "?mode=ro", uri=True) as db:
+        for name, (nodes, pattern) in groups.items():
+            values = []
+            for node in nodes:
+                raw, = db.execute("SELECT raw FROM nodes WHERE id = ?", (str(node),)).fetchone()
+                effects = [match for stat in json.loads(raw)["stats"] if (match := pattern.fullmatch(stat))]
+                assert len(effects) == 1, (name, node)
+                values.append(int(effects[0][1]))
+            totals[name] = sum(values)
+    return totals
 
 
 def verify_loadout(loadout):

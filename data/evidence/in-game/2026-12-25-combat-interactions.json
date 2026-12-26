@@ -1,0 +1,180 @@
+{
+  "schema_version": 1,
+  "loadout": "data/evidence/in-game/2026-12-25-loadout.json",
+  "passive_snapshot": "data/evidence/in-game/2026-12-26-passive-snapshot.json",
+  "effects": [
+    {
+      "id": "bloodied_blade_parried_hit",
+      "requires": [
+        "bloodied_blade_hit",
+        "target_parried"
+      ],
+      "outcome": "흘려보내기 디버프를 소모하고 폭파로 출혈 유발",
+      "source": "image(20261225-143520).webp",
+      "evidence": "TOOLTIP"
+    },
+    {
+      "id": "bloodied_blade_frenzy_spent",
+      "requires": [
+        "bloodied_blade_hit",
+        "frenzy_charge_spent_for_skill"
+      ],
+      "outcome": "피 묻은 칼날이 명중한 적에게 폭파 발생",
+      "source": "image(20261225-143520).webp",
+      "evidence": "TOOLTIP"
+    },
+    {
+      "id": "boar_enemy_hit",
+      "requires": [
+        "boar_equipped",
+        "enemy_hit"
+      ],
+      "outcome": {
+        "rage": 5
+      },
+      "source": "image(20261225-143230).webp",
+      "evidence": "TOOLTIP"
+    },
+    {
+      "id": "boar_enemy_critical_hit",
+      "requires": [
+        "boar_equipped",
+        "enemy_critical_hit"
+      ],
+      "outcome": {
+        "rage": 30
+      },
+      "source": "image(20261225-143230).webp",
+      "evidence": "TOOLTIP"
+    },
+    {
+      "id": "elysium_ready_skill",
+      "requires": [
+        "elysium_equipped",
+        "ready_stance",
+        "skill_used"
+      ],
+      "outcome": "스킬 사용 후 모래투성이 획득",
+      "source": "image(20261225-143144).webp",
+      "evidence": "TOOLTIP"
+    },
+    {
+      "id": "daresso_ready_sword_skill",
+      "requires": [
+        "spirit_of_daresso_allocated",
+        "ready_stance",
+        "sword_skill_used"
+      ],
+      "outcome": {
+        "echo_chance_percent": 20
+      },
+      "passive_node_id": 46565,
+      "evidence": "PINNED_GRAPH_STAT"
+    }
+  ],
+  "synthetic_checks": [
+    {
+      "name": "ordinary_bloodied_hit",
+      "state": {
+        "bloodied_blade_hit": true,
+        "target_parried": false,
+        "frenzy_charge_spent_for_skill": false
+      },
+      "expected": {
+        "bloodied_blade_parried_hit": "CONDITIONS_NOT_MET",
+        "bloodied_blade_frenzy_spent": "CONDITIONS_NOT_MET"
+      }
+    },
+    {
+      "name": "parried_target",
+      "state": {
+        "bloodied_blade_hit": true,
+        "target_parried": true,
+        "frenzy_charge_spent_for_skill": false
+      },
+      "expected": {
+        "bloodied_blade_parried_hit": "CONDITIONS_MET",
+        "bloodied_blade_frenzy_spent": "CONDITIONS_NOT_MET"
+      }
+    },
+    {
+      "name": "frenzy_spent",
+      "state": {
+        "bloodied_blade_hit": true,
+        "target_parried": false,
+        "frenzy_charge_spent_for_skill": true
+      },
+      "expected": {
+        "bloodied_blade_parried_hit": "CONDITIONS_NOT_MET",
+        "bloodied_blade_frenzy_spent": "CONDITIONS_MET"
+      }
+    },
+    {
+      "name": "unknown_enemy_state",
+      "state": {
+        "bloodied_blade_hit": true
+      },
+      "expected": {
+        "bloodied_blade_parried_hit": "UNKNOWN",
+        "bloodied_blade_frenzy_spent": "UNKNOWN"
+      }
+    },
+    {
+      "name": "enemy_hit",
+      "state": {
+        "boar_equipped": true,
+        "enemy_hit": true,
+        "enemy_critical_hit": false
+      },
+      "expected": {
+        "boar_enemy_hit": "CONDITIONS_MET",
+        "boar_enemy_critical_hit": "CONDITIONS_NOT_MET"
+      }
+    },
+    {
+      "name": "enemy_critical_hit",
+      "state": {
+        "boar_equipped": true,
+        "enemy_hit": true,
+        "enemy_critical_hit": true
+      },
+      "expected": {
+        "boar_enemy_hit": "CONDITIONS_MET",
+        "boar_enemy_critical_hit": "CONDITIONS_MET"
+      }
+    },
+    {
+      "name": "eligible_in_ready_stance",
+      "state": {
+        "elysium_equipped": true,
+        "ready_stance": true,
+        "skill_used": true,
+        "spirit_of_daresso_allocated": true,
+        "sword_skill_used": true
+      },
+      "expected": {
+        "elysium_ready_skill": "CONDITIONS_MET",
+        "daresso_ready_sword_skill": "CONDITIONS_MET"
+      }
+    },
+    {
+      "name": "other_stance",
+      "state": {
+        "elysium_equipped": true,
+        "ready_stance": false,
+        "skill_used": true,
+        "spirit_of_daresso_allocated": true,
+        "sword_skill_used": true
+      },
+      "expected": {
+        "elysium_ready_skill": "CONDITIONS_NOT_MET",
+        "daresso_ready_sword_skill": "CONDITIONS_NOT_MET"
+      }
+    }
+  ],
+  "measurement_needed": [
+    "실전 타격 간격과 태세 전환 직후의 공격 속도",
+    "흘려보내기 디버프 소모, 피 묻은 칼날 폭파 횟수와 출혈 피해",
+    "같은 적의 치명타 피격에서 두 격노 획득 조건의 적용·중첩과 최대치 제한"
+  ]
+}

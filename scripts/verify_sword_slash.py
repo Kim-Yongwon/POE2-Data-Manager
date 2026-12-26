@@ -66,7 +66,7 @@ def rage_review(case):
     candidate = normal + body["rage_when_critically_hit_by_enemy"]
     require(0 <= before <= cap and 0 <= after <= cap, "invalid rage reading")
     isolated = ref["critical_confirmed"] is True and ref["isolated_hit_confirmed"] is True
-    return {"normal_candidate": normal, "cap": cap, "delta": after - before,
+    return {"observation_status": ref["observation_status"], "normal_candidate": normal, "cap": cap, "delta": after - before,
             "stacking_candidate": candidate, "consistent": min(cap, before+candidate) == after,
             "independent_uncapped_critical": isolated and before + candidate < cap and after < cap}
 

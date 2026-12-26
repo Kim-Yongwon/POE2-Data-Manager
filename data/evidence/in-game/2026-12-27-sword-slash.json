@@ -248,6 +248,8 @@
       10,
       50
     ],
+    "observation_status": "completed",
+    "observation_source": "Player report, 2026-12-27 00:40 KST, one enemy, next reported hit",
     "critical_confirmed": null,
     "isolated_hit_confirmed": null
   },

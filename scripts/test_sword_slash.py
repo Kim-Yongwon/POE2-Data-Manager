@@ -14,6 +14,13 @@ class SlashTests(unittest.TestCase):
         self.assertEqual(result["rage"]["normal_candidate"], 10)
         self.assertEqual(result["rage"]["stacking_candidate"], 40)
 
+    def test_single_enemy_observation_complete(self):
+        rage = check()["rage"]
+        self.assertEqual(rage["observation_status"], "completed")
+        self.assertEqual((rage["delta"], rage["cap"]), (40, 63))
+        self.assertTrue(rage["consistent"])
+        self.assertFalse(rage["independent_uncapped_critical"])
+
     def test_reject_corrupt_data(self):
         for key, value in (("average_hit", D("2235.80")), ("dps", D("6730")), ("aps", D("3.02"))):
             case = read(CASE)

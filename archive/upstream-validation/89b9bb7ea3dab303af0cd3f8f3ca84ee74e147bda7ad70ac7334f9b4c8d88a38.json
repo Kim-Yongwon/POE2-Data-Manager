@@ -1,0 +1,80 @@
+{
+  "audit_sha256": {
+    "character-state-audit.json": "430ee32e240fdcf3fa3a49e970c5a154a51bb806722ce0725f717692261cfd9a",
+    "class-reference-audit.json": "500c047e7a9f3eb334e579de9bf3c6c9cb1b706c44f77416820b54e3830d2d09",
+    "class-stat-audit.json": "9accf68e8dc57039b85dd7278f62fc89c7343770b6cd574d1601e1f64239e0c1",
+    "crafting-audit.json": "dfeeab5afc8a9349310b802f0a1e1051c227842193313776dba3f768d6b83ff6",
+    "crafting-bridge-audit.json": "cbe1a33ed9e6b27c8d5d0c27c537b5106e0fd5f30ea9a71f453d74c0248250f4",
+    "crafting-family-audit.json": "f3e382587e05f60ce7a77533c1528cdf6d9ce48a054af98a3c675448e18323c2",
+    "crafting-reference-audit.json": "634ce1b2c00e9acf9398d7d34aa504a40e4ca3e1da0bf937674eaf6482aaee59",
+    "display-calculation-audit.json": "de94c7681d0f71299f83ca72da9e0e44534807c278eacb574f804cff491e0d36",
+    "effect-clause-audit.json": "985c2e812a1e08b60794d9940ea65d384649fd18dcdbc5bf6f26fe47f16ee978",
+    "effect-interpretation-audit.json": "5ca832bf212689adf99485724c6b98568e78e17a1e88e3fcc9c63a2b6f057a74",
+    "effect-review-audit.json": "b1a690e6efe1a2645c471bbf698d4b72805850aa1f7b5f9d0ff0f4a28286664d",
+    "evidence-gate-audit.json": "616994a67341ef4801456d5f6b69d5b9d6b39d00adfcfb89a11f6d85ded47d3d",
+    "gem-schema-audit.json": "275f0ba93198e6151f1dcdcd839144ad7ee5ad8c55adfec3aa65785e2155a656",
+    "gem-table-audit.json": "e97d0ab0073b21bf028df68bde3d866f160b0cf97b2dc80197a76703637151e5",
+    "granted-skill-dependency-audit.json": "2655d91a1c33f6908c5ff059e38ac1eaaa6572640b5fe18898b591044306e15a",
+    "growth-reference-audit.json": "48c03e83098e90d90630fd8669fb847d4b666b145115d3c17f1430d075f20d4e",
+    "incremental-route-audit.json": "24ea8116b8871ee89e572109ae06b056e7c00c222e5fcff46f3234184eef689d",
+    "index-audit.json": "cedc7351cfca3f22e0449f3365526de8dfe70b69c82a2e088c7b9a3e02c88799",
+    "interaction-reference-audit.json": "ef20690a6837d9437426ae9e392f63751a326ed29cddc10876bd39d938b48feb",
+    "modifier-arithmetic-audit.json": "2c91e4786633a6b5163e4ce69f7e1e997594d1004df8d453d69294a7e4ef5e2a",
+    "multi-target-audit.json": "49c02fe4f297fd9bb0ced235ea2af206250d9280a36be187906264aff48c92c6",
+    "optional-catalog-audit.json": "c200038da91c3700a90056ca78cfde771b082d29d09a303b69af51b84b9baaff",
+    "optional-table-audit.json": "e1af8c9a5c91730a88fd8814f00feb691cdec8dcc9cddc5f9a9ee1cd23c59ce6",
+    "quality-reference-audit.json": "658054602b6c48475e5ec7931e9d01a4f7ece615c74937dcb924ebbcf4103502",
+    "reference-audit.json": "751adb301a24765651d747293aaede70cab1d206a88e262df13c279d020791fa",
+    "reverse-active-effect-audit.json": "04522b5843d1296ab1f95541573861c7e6fb2868770c7b427f30a635f85d9df3",
+    "semantic-audit.json": "67cc0e550acb80567725638ca9102ca50f2e6d5edb570d78045c0a248149e905",
+    "semantic-inventory-audit.json": "4ed395c12f29615c18810e01b72988d532e3625187667a046a80fb845e109119",
+    "set-connectivity-audit.json": "9ea0d051533c85704e50c234c79811c302af0ce887f6236b7c7ed85cd2d134d9",
+    "shared-budget-audit.json": "86c7138a25f5012e5286f3b6b2cf9cb19b38e9e11a188346ccc35c0af9187718",
+    "skill-level-audit.json": "37e0010b9b0674c338bc3c9b12d3d3c50901266f3b89720dd633db63ee9ab86d",
+    "skill-reference-coverage-audit.json": "a0da7edc7f8a2310e39c75c01ef21b8e6e2a2f32799b0cec1833f7521337035f",
+    "skill-requirement-audit.json": "9742c0b6781c977024112f833412145fd26036e7d621a3de02a3020a6f223586",
+    "skill-stat-semantic-audit.json": "7e977cbc0d1ace804baf4810e6487dff302c7155b85ced905f59632af9865033",
+    "skill-stat-value-audit.json": "7a080bca68977eef118c56e46880147acf2772e1ccbad08fa27d290834bbfa7d",
+    "stat-link-audit.json": "6dfe261555d20c6892d38bac45f3d64ac294430b01300cddb22d15f330db3f30",
+    "stat-scope-audit.json": "40eca5b00e9c08bcc6c53eae88e86d9709a595e80db781b7f3593601c8e55e43",
+    "stat-value-alignment-audit.json": "daa72ffabd651ce538367b8396a8f3783ed9bff15a748e93b4345f9765652c9c",
+    "support-lookup-audit.json": "b6a29824cb16678a75a5c7397621a188c1114670f335ae429ad2b4bae843186d",
+    "system-rule-audit.json": "8662b2a58e30ade2cd85db5135d672def4fc83fbce439def77761e52b5eb0991",
+    "universal-stat-schema-audit.json": "996fa051e6a5836c197e6632e807ca8f996eb1517c6d4c0211c87dd4430f67f4",
+    "weapon-entitlement-audit.json": "ecffbc4c6c39f2e0644b092c6660415e567871994302dd21497d939585b16465"
+  },
+  "catalogue_artifact": {
+    "expires_at": "2027-03-25T23:58:19Z",
+    "id": 17879169780
+  },
+  "commit": "063001016cf321d515c155d294eb556062107b6d",
+  "database": {
+    "foreign_key_errors": 0,
+    "integrity": "ok",
+    "passives": 10953
+  },
+  "patch_sample": {
+    "bytes": 65536,
+    "content_range": "bytes 0-65535/142913843",
+    "sha256": "c9d6f8ea2566c91b954af7fa934c08606dd2087c1af4c764409c9279ce000655",
+    "status": 206
+  },
+  "run_id": "51867568532",
+  "sources": {
+    "CDN": {
+      "cdn": "https://patch-poe2.poecdn.com/1.0.1.2.2/",
+      "patch": "1.0.1.2.2"
+    },
+    "GGG": {
+      "date": "2026-12-23T21:32:56Z",
+      "repository": "grindinggear/poe2-skilltree-export",
+      "sha": "1a72b08b75823aae3110523a81f164a99511e7e7"
+    },
+    "PoB": {
+      "date": "2026-12-24T13:48:53Z",
+      "repository": "PathOfBuildingCommunity/PathOfBuilding-PoE2",
+      "sha": "cce19dded62c037ef570ebbcb7080dc18adb83cb"
+    }
+  },
+  "version_key": "89b9bb7ea3dab303af0cd3f8f3ca84ee74e147bda7ad70ac7334f9b4c8d88a38"
+}

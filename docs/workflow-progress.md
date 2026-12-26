@@ -90,7 +90,7 @@
 - 최신 공개 비율은 거인의 피 86%, Eviscerate 90%, Sword Slash 30%다. 페이지에 표시된 반올림 비율을 보존한다. 같은 화면에서 희귀 양손검을 쓰는 프로필도 86%로 표시됐다. 공개 히트맵은 Heavy Blade 45.01%와 Iron Reflexes 43.06%를 표시했다. 제공 화면의 레벨 범위와 패치 근거가 맞을 때 주간 증감률을 계산한다.
 - [poe.ninja API 문서](https://poe.ninja/docs/api)는 외부 사용을 경제 조회 API에 제공한다. 빌드 분석은 공개 화면에서 확인한 수치를 보존하며, 캐릭터 단위 투자 경로와 집계 자동화는 사용할 수 있는 데이터 제공 범위를 확인한 뒤 이어간다.
 
-- [공개 빌드 표본 1회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51930396029)가 레벨 범위 차이와 패치 미확인 상태를 보고했다. 원본 관측과 비교 결과를 다시 수집할 필요 없이 공개 표본 기록과 산출물 `17905028714`에서 확인할 수 있다.
+- [공개 빌드 표본 1회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51930396029)가 레벨 범위 차이와 패치 미확인 상태를 보고했다. [공개 빌드 표본 2회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51931767529)가 146명 보조 표본과 사용자 캡처의 Heavy Blade 배정을 함께 검사했다. [최종 비교 결과](../archive/build-cohorts/2026-12-26-master-at-arms-dual-sword.json)는 GitHub 산출물 `17905861121`과 일치한다.
 
 ## 전체 카탈로그 보존
 

@@ -1,0 +1,173 @@
+{
+  "observed_on": "2026-12-26",
+  "provider": "poe.ninja",
+  "status": "REVIEW_REQUIRED",
+  "comparison_reasons": [
+    "LEVEL_RANGES_DIFFER",
+    "UNVERIFIED_CONTEXT"
+  ],
+  "snapshots": [
+    {
+      "label": "Week 1",
+      "url": "https://poe.ninja/poe2/builds/conquerorsofwraeclast?class=Master+at+Arms&weaponmode=Dual+Sword&traits=Physical&allskills=Rage+III&heatmap=true&timemachine=week-1",
+      "filters": {
+        "league": "poe2-conquerors-of-wraeclast",
+        "mode": "trade",
+        "ascendancy": "Master at Arms",
+        "weapon": "Dual Sword",
+        "main_skill_trait": "Physical",
+        "included_skill": "Rage III"
+      },
+      "shown_level_range": [
+        85,
+        97
+      ],
+      "sample_size": 900,
+      "verified_patch_snapshot": null,
+      "metrics": [
+        {
+          "kind": "keystone",
+          "name": "Giant's Blood",
+          "rounded_percent": 66
+        },
+        {
+          "kind": "main_skill",
+          "name": "Eviscerate",
+          "rounded_percent": 77
+        },
+        {
+          "kind": "main_skill",
+          "name": "Sword Slash",
+          "rounded_percent": 33
+        }
+      ]
+    },
+    {
+      "label": "Latest snapshot",
+      "url": "https://poe.ninja/poe2/builds/conquerorsofwraeclast?class=Master+at+Arms&weaponmode=Dual+Sword&traits=Physical&allskills=Rage+III&heatmap=true",
+      "filters": {
+        "league": "poe2-conquerors-of-wraeclast",
+        "mode": "trade",
+        "ascendancy": "Master at Arms",
+        "weapon": "Dual Sword",
+        "main_skill_trait": "Physical",
+        "included_skill": "Rage III"
+      },
+      "shown_level_range": [
+        90,
+        99
+      ],
+      "sample_size": 1073,
+      "verified_patch_snapshot": null,
+      "metrics": [
+        {
+          "kind": "keystone",
+          "name": "Giant's Blood",
+          "rounded_percent": 86
+        },
+        {
+          "kind": "main_skill",
+          "name": "Eviscerate",
+          "rounded_percent": 90
+        },
+        {
+          "kind": "main_skill",
+          "name": "Sword Slash",
+          "rounded_percent": 30
+        },
+        {
+          "kind": "equipment",
+          "name": "Rare Two Handed Sword",
+          "rounded_percent": 86
+        },
+        {
+          "kind": "notable",
+          "name": "Heavy Blade",
+          "passive_id": 27290,
+          "rounded_percent": 45.01
+        },
+        {
+          "kind": "keystone_tooltip",
+          "name": "Iron Reflexes",
+          "passive_id": 28492,
+          "rounded_percent": 43.06
+        }
+      ]
+    }
+  ],
+  "supplementary_cohorts": [
+    {
+      "label": "Latest snapshot without Giant's Blood",
+      "url": "https://poe.ninja/poe2/builds/conquerorsofwraeclast?class=Master+at+Arms&weaponmode=Dual+Sword&traits=Physical&allskills=Rage+III&keypassives=!Giant%27s+Blood&heatmap=true",
+      "filters": {
+        "league": "poe2-conquerors-of-wraeclast",
+        "mode": "trade",
+        "ascendancy": "Master at Arms",
+        "weapon": "Dual Sword",
+        "main_skill_trait": "Physical",
+        "included_skill": "Rage III",
+        "excluded_keystone": "Giant's Blood"
+      },
+      "shown_level_range": [
+        90,
+        98
+      ],
+      "sample_size": 146,
+      "verified_patch_snapshot": null,
+      "metrics": [
+        {
+          "kind": "equipment",
+          "name": "Rare One Handed Sword",
+          "rounded_percent": 71
+        },
+        {
+          "kind": "main_skill",
+          "name": "Eviscerate",
+          "rounded_percent": 66
+        },
+        {
+          "kind": "main_skill",
+          "name": "Sword Slash",
+          "rounded_percent": 45
+        },
+        {
+          "kind": "ascendancy",
+          "name": "Pit Fighter",
+          "rounded_percent": 92
+        },
+        {
+          "kind": "ascendancy",
+          "name": "Karui Artefacts",
+          "rounded_percent": 76
+        },
+        {
+          "kind": "notable",
+          "name": "Heavy Blade",
+          "passive_id": 27290,
+          "rounded_percent": 41.78
+        },
+        {
+          "kind": "keystone_tooltip",
+          "name": "Iron Reflexes",
+          "passive_id": 28492,
+          "rounded_percent": 29.45
+        }
+      ]
+    }
+  ],
+  "change_from_previous": [],
+  "viewer_level": 62,
+  "viewer_recorded_allocations": [
+    {
+      "passive_id": 27290,
+      "name": "Heavy Blade"
+    }
+  ],
+  "higher_level_reference": true,
+  "scope_notes": [
+    "Main skills can overlap. Percentages retain the provider's display precision.",
+    "The provider's Dual Sword label includes profiles with two-handed swords. Gear and passives shown in the same profile can belong to different sets.",
+    "The supplementary cohort excludes Giant's Blood. Its equipment category shares are profile-level observations.",
+    "Individual passive tooltips preserve the observed rate. Repeated passive names need a confirmed tree node before use in a route."
+  ]
+}

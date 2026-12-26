@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "class_name": "Duelist",
+  "passive_snapshot": "data/evidence/in-game/2026-12-26-passive-snapshot.json",
+  "targets": [
+    {
+      "passive_id": 61309,
+      "goal": "화염 저항과 방어도 적용"
+    },
+    {
+      "passive_id": 50239,
+      "goal": "냉기 저항과 이동"
+    },
+    {
+      "passive_id": 35743,
+      "goal": "번개 저항과 방어도·회피"
+    },
+    {
+      "passive_id": 62237,
+      "goal": "냉기 저항과 방어도·회피"
+    },
+    {
+      "passive_id": 43383,
+      "goal": "상태 이상인 대상의 방어구 파괴"
+    },
+    {
+      "passive_id": 3608,
+      "goal": "이동 중 공격 피해"
+    },
+    {
+      "passive_id": 25619,
+      "goal": "공격 속도와 실명 조건"
+    },
+    {
+      "passive_id": 35792,
+      "goal": "생명력 플라스크 사용 시 격노"
+    }
+  ],
+  "pairs": [
+    {
+      "goal": "냉기·번개 방어 경로 공유",
+      "target_ids": [
+        35743,
+        62237
+      ]
+    },
+    {
+      "goal": "화염·냉기 방어도 적용",
+      "target_ids": [
+        61309,
+        50239
+      ]
+    },
+    {
+      "goal": "격노 획득과 화염 방어",
+      "target_ids": [
+        35792,
+        61309
+      ]
+    }
+  ],
+  "scope": "Structural planning cases from a captured six-point general budget. The target selection supports current one-handed sword and rage planning."
+}

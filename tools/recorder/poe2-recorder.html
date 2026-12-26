@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; worker-src blob:; media-src blob:; style-src 'unsafe-inline'; connect-src 'none'">
+<title>검 베기 · 전투 녹화</title>
+<style>
+*{box-sizing:border-box}body{background:#10161c;color:#f6f3eb;font:16px/1.6 "Malgun Gothic",sans-serif;margin:0}main{max-width:920px;margin:auto;padding:4vh 5%}small{letter-spacing:.13em;color:#edc483}h1{margin:6px 0}p{color:#bdcbd6;margin:8px 0 18px}section{background:#1a242e;border:1px solid #34414e;padding:20px;border-radius:12px}button,select,a{font:inherit;border:0;border-radius:7px;background:#344455;color:white;padding:10px 15px;cursor:pointer;text-decoration:none}#start,a{background:#edc483;color:#1a2027;font-weight:bold}button:disabled,select:disabled{opacity:.45;cursor:default}div{display:flex;gap:10px;flex-wrap:wrap;align-items:center}video{width:100%;display:block;background:#090e13;max-height:48vh;border-radius:6px}video[hidden]{display:none}#state{color:#90e6cb;margin:14px 0 0}#stats{font-size:14px;white-space:pre-line}#review{margin-top:12px} [hidden]{display:none}#stop:enabled{background:#aa4141}
+</style>
+<main><small>POE2 DATA MANAGER　 /　 검 베기</small>
+<h1>태세 전환 녹화</h1>
+<p>창 선택 화면에서 <b>창 → Path of Exile 2</b>를 골라 줘. 공유 즉시 녹화가 시작돼. 게임으로 돌아가 검 베기를 반복하다가 중간에 한 번 태세를 바꿔 줘.</p>
+<section>
+<div><select id="duration" aria-label="녹화 시간"><option value="5">5초 테스트</option><option value="20" selected>20초 녹화</option><option value="40">40초 녹화</option></select>
+<button id="start">창 선택 후 녹화</button><button id="stop" disabled>중지</button></div>
+<p id="state" role="status">대기 중 · 최대 1080p / 60fps 요청 · 소리 제외</p>
+<p id="stats"></p>
+<video id="player" controls muted playsinline hidden></video>
+<div id="review" hidden><a id="save">WebM 저장</a><button id="slow">0.25배속</button><button id="normal">1배속</button></div>
+</section>
+<p>선택한 창 하나만 녹화해. 창 제목은 직접 확인해 줘. 영상은 이 페이지의 메모리에만 남고 외부로 전송되지 않아. 새로 녹화하거나 창을 닫기 전에 저장해 줘.</p>
+<p>처음에는 5초 테스트로 캐릭터와 태세 표시가 보이는지 확인해 줘. 검은 화면이면 게임을 창 모드로 전환하고 최소화하지 않은 채 다시 시도해 줘.</p>
+</main>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const start=el('start'), stop=el('stop'), duration=el('duration'), state=el('state'), player=el('player');
+const show=msg=>state.textContent=msg;
+el('slow').onclick=()=>player.playbackRate=.25;
+el('normal').onclick=()=>player.playbackRate=1;
+let active=null;
+window.addEventListener('pagehide',()=>active?.());
+start.onclick=async()=>{
+ if(active || start.disabled)return;
+ if(player.src && !confirm('기존 미리보기를 지우고 새로 녹화할까? 저장한 파일은 유지돼.'))return;
+ let stream,rec,timer,worker,reader,failed=false,ending=false;
+ const chunks=[],times=[];
+ const seconds=Number(duration.value);
+ function finish(){
+   if(ending)return;
+   ending=true;clearTimeout(timer);worker?.terminate();
+   reader?.cancel().catch(()=>{});
+   if(rec && rec.state!=='inactive')rec.stop();
+   stream?.getTracks().forEach(t=>t.stop());
+   stop.disabled=true;active=null;
+ }
+ function unlock(){start.disabled=duration.disabled=false}
+ start.disabled=duration.disabled=true;
+ show('창 목록에서 게임 창을 골라 줘.');
+ try{
+   const type=['video/webm;codecs=vp8','video/webm;codecs=vp9','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
+   if(!type || !navigator.mediaDevices?.getDisplayMedia)throw Error('Chrome 또는 Edge에서 파일을 직접 열어 줘.');
+   stream=await navigator.mediaDevices.getDisplayMedia({video:{displaySurface:'window',frameRate:{ideal:60,max:60},width:{max:1920},height:{max:1080}},audio:false,monitorTypeSurfaces:'exclude',surfaceSwitching:'exclude',selfBrowserSurface:'exclude'});
+   const track=stream.getVideoTracks()[0], settings=track.getSettings();
+   if(settings.displaySurface!=='window')throw Error('창 한 개만 선택할 수 있어. 공유를 종료했어.');
+   rec=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:12000000});
+   rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+   rec.onerror=()=>{failed=true;finish()};
+   rec.onstop=()=>{
+     finish();unlock();
+     if(!chunks.length){show('영상 데이터가 없어. 창이 열려 있는지 확인해 줘.');return}
+     const blob=new Blob(chunks,{type:'video/webm'});
+     if(player.src)URL.revokeObjectURL(player.src);
+     player.src=el('save').href=URL.createObjectURL(blob);
+     el('save').download='POE2-'+new Date().toISOString().replace(/[:.]/g,'-')+'.webm';
+     player.hidden=el('review').hidden=false;
+     let msg=settings.width+' × '+settings.height+' · '+(blob.size<1e6?Math.ceil(blob.size/1000)+' KB':(blob.size/1e6).toFixed(1)+' MB');
+     if(times.length>1 && times.at(-1)>times[0]){
+       const rate=(times.length-1)*1e6/(times.at(-1)-times[0]);
+       const gap=Math.max(...times.slice(1).map((v,i)=>v-times[i]))/1000;
+       msg+=' · 입력 평균 '+rate.toFixed(1)+' fps · 최대 간격 '+gap.toFixed(1)+' ms';
+       msg+='\n입력 기준 추정치야. 정밀 분석에는 저장 영상의 프레임별 시각을 사용해.';
+     }else msg+=' · 입력 프레임 속도 측정 불가';
+     el('stats').textContent=msg;
+     show(failed?'녹화 오류 · 남은 영상 확인 필요':'녹화 종료 · 미리보기 확인 후 저장해 줘.');
+   };
+   track.onended=finish;
+   if(window.MediaStreamTrackProcessor){
+     try{
+       reader=new MediaStreamTrackProcessor({track}).readable.getReader();
+       (async()=>{while(!ending){const {value,done}=await reader.read();if(done)break;times.push(value.timestamp);value.close()}})().catch(()=>{times.length=0});
+     }catch{}
+   }
+   const url=URL.createObjectURL(new Blob(['onmessage=e=>setTimeout(()=>postMessage(1),e.data)'],{type:'text/javascript'}));
+   try{worker=new Worker(url)}finally{URL.revokeObjectURL(url)}
+   worker.onmessage=finish;
+   rec.start(1000);worker.postMessage(seconds*1000);
+   timer=setTimeout(finish,seconds*1000);
+   active=stop.onclick=finish;stop.disabled=false;
+   show('● 녹화 중 · '+seconds+'초 뒤 자동 종료');
+ }catch(e){
+   finish();unlock();
+   show(e.name==='NotAllowedError'?'공유가 취소되었거나 허용되지 않았어.':e.message);
+ }
+};
+</script></html>

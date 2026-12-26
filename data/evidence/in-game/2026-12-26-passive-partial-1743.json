@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-26",
+  "source": "user screenshots",
+  "files": [
+    "image(20261226-174317).webp",
+    "image(20261226-174337).webp"
+  ],
+  "scope": "partial overlapping passive tree views",
+  "status": "pending_graph_matching",
+  "observations": [
+    "Illuminated allocated paths and red and green notable clusters visible",
+    "Second image overlaps first at green notable cluster and horizontal attribute path"
+  ],
+  "limitations": [
+    "Node names and IDs not shown",
+    "Full allocation and remaining points not visible",
+    "Original binary images not uploaded to GitHub"
+  ],
+  "supersedes": null
+}

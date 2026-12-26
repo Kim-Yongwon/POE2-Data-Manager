@@ -1,9 +1,17 @@
 {
   "schema_version": 1,
-  "checked_at": "2026-12-26T09:44:26.765836+00:00",
-  "source_url": "https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=2694490&count=30&maxlength=1&feeds=steam_community_announcements",
-  "status": "UNAVAILABLE",
-  "error_type": "ValueError",
-  "client_patch_at_check": "1.0.1.2.2",
-  "error_reason": "No publisher announcements"
+  "status": "CHECKED",
+  "source_url": "https://steamcommunity.com/games/2694490/rss/",
+  "checked_at": "2026-12-26T09:48:39.074105+00:00",
+  "last_success_at": "2026-12-26T09:48:39.074105+00:00",
+  "oldest_published_at": "2026-12-11T22:48:00+00:00",
+  "announcements": [
+    {
+      "id": "https://steamcommunity.com/games/2694490/announcements/detail/295712334915045370",
+      "published_at": "2026-12-24T21:10:55+00:00",
+      "title": "Happy Holidays! Get a Free Conquerors of Wraeclast Mystery Box ",
+      "url": "https://steamcommunity.com/games/2694490/announcements/detail/295712334915045370"
+    }
+  ],
+  "client_patch_at_check": "1.0.1.2.2"
 }

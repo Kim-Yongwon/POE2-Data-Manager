@@ -1,0 +1,2036 @@
+{
+  "schema_version": 1,
+  "observed_on": "2026-12-26",
+  "catalogue_cdn_patch": "1.0.1.2.2",
+  "graph_revision": "1a72b08b75823aae3110523a81f164a99511e7e7",
+  "source_cohort": "data/evidence/build-cohorts/2026-12-26-master-at-arms-level-90-97.json",
+  "planner_format": "https://www.pathofexile.com/developer/docs/game#build-planner",
+  "observed_game_patch": null,
+  "tracked_passive_ids": [
+    25619,
+    35743,
+    62237
+  ],
+  "profiles": [
+    {
+      "profile": "DualSConquer",
+      "source_url": "https://poe.ninja/poe2/builds/conquerorsofwraeclast/character/Thobari-3154/DualSConquer",
+      "source_snapshot": "Latest snapshot",
+      "source_last_fetched": "2 hours ago",
+      "listed_skill": "Sword Slash",
+      "level": 96,
+      "build_planner_sha256": "a8b27bf0b25a6009444553cb3562b445aeb148422f7874c310ce752a883cd267",
+      "pob_code_sha256": "a9f3472462092dee65606adfc727093b523e9ffddc89ce7ee876ec88c0c5615a",
+      "build_planner_passives": [
+        {
+          "id": "AscendancyDuelist1Start"
+        },
+        {
+          "id": "AscendancyDuelist1Style1Choice1Small2"
+        },
+        {
+          "id": "AscendancyDuelist1Style1Choice1Small3"
+        },
+        {
+          "id": "AscendancyDuelist1Style1Choice2Small1"
+        },
+        {
+          "id": "AscendancyDuelist1Style1Choice2Small2"
+        },
+        {
+          "id": "AscendancyDuelist1Style3Choice1Notable1"
+        },
+        {
+          "id": "AscendancyDuelist1Style3Choice2Notable3"
+        },
+        {
+          "id": "AscendancyDuelist1StyleSelection1"
+        },
+        {
+          "id": "AscendancyDuelist1StyleSelection3"
+        },
+        {
+          "id": "AscendancyDuelist1ThreeWeaponSetsNode_"
+        },
+        {
+          "id": "QuestFlagRewardPassiveAct4Totem"
+        },
+        {
+          "id": "QuestFlagRewardPassiveCroneDropUsed"
+        },
+        {
+          "id": "QuestFlagRewardPassiveGemcrustSkullUsed"
+        },
+        {
+          "id": "QuestFlagRewardPassiveJusticeScaleActive"
+        },
+        {
+          "id": "QuestFlagRewardPassiveKinarhaShrineActivated"
+        },
+        {
+          "id": "QuestFlagRewardPassiveManorGargoyleUsed"
+        },
+        {
+          "id": "QuestFlagRewardPassiveMedallion"
+        },
+        {
+          "id": "QuestFlagRewardPassiveNavaliCorpseActivated"
+        },
+        {
+          "id": "QuestFlagRewardPassiveSnakeLadyPotion_"
+        },
+        {
+          "id": "QuestFlagRewardPassiveSoulCoreConsumableUsed"
+        },
+        {
+          "id": "QuestFlagRewardPassiveSpiritDraught1Used"
+        },
+        {
+          "id": "QuestFlagRewardPassiveSpiritDraught2Used"
+        },
+        {
+          "id": "QuestFlagRewardPassiveTattoo1_"
+        },
+        {
+          "id": "QuestFlagRewardPassiveTattoo2"
+        },
+        {
+          "id": "QuestFlagRewardPassiveTattoo3"
+        },
+        {
+          "id": "QuestFlagRewardPassiveWaterWheelVial-TitansHeadUsed"
+        },
+        {
+          "id": "armour37"
+        },
+        {
+          "id": "armour46"
+        },
+        {
+          "id": "armour47"
+        },
+        {
+          "id": "armour48"
+        },
+        {
+          "id": "armour49"
+        },
+        {
+          "id": "armour_and_evasion21"
+        },
+        {
+          "id": "armour_and_evasion23"
+        },
+        {
+          "id": "armour_and_evasion24"
+        },
+        {
+          "id": "armour_and_evasion29"
+        },
+        {
+          "id": "armour_and_evasion30_"
+        },
+        {
+          "id": "armour_and_evasion32"
+        },
+        {
+          "id": "armour_and_evasion34"
+        },
+        {
+          "id": "armour_break28"
+        },
+        {
+          "id": "armour_break29"
+        },
+        {
+          "id": "armour_break37"
+        },
+        {
+          "id": "attack_speed14"
+        },
+        {
+          "id": "attack_speed2_"
+        },
+        {
+          "id": "attack_speed35"
+        },
+        {
+          "id": "attack_speed42"
+        },
+        {
+          "id": "attack_speed43"
+        },
+        {
+          "id": "attack_speed45"
+        },
+        {
+          "id": "attributes17_"
+        },
+        {
+          "id": "attributes18"
+        },
+        {
+          "id": "attributes42"
+        },
+        {
+          "id": "attributes45"
+        },
+        {
+          "id": "attributes6"
+        },
+        {
+          "id": "attributes7"
+        },
+        {
+          "id": "attributes71"
+        },
+        {
+          "id": "attributes72"
+        },
+        {
+          "id": "attributes85"
+        },
+        {
+          "id": "bleed10"
+        },
+        {
+          "id": "bleed14"
+        },
+        {
+          "id": "bleed19_"
+        },
+        {
+          "id": "bleed21_"
+        },
+        {
+          "id": "bleed22_"
+        },
+        {
+          "id": "bleed25"
+        },
+        {
+          "id": "bleed26"
+        },
+        {
+          "id": "bleed4"
+        },
+        {
+          "id": "bleed5"
+        },
+        {
+          "id": "bleed52"
+        },
+        {
+          "id": "bleed6"
+        },
+        {
+          "id": "dexterity30_"
+        },
+        {
+          "id": "dexterity69"
+        },
+        {
+          "id": "dexterity77"
+        },
+        {
+          "id": "dexterity79"
+        },
+        {
+          "id": "duelist_mercenary_notable2"
+        },
+        {
+          "id": "evasion38_"
+        },
+        {
+          "id": "jewel_slot1971"
+        },
+        {
+          "id": "jewel_slot1974"
+        },
+        {
+          "id": "jewel_slot1980"
+        },
+        {
+          "id": "jewel_slot1986"
+        },
+        {
+          "id": "life_leech14"
+        },
+        {
+          "id": "life_leech15"
+        },
+        {
+          "id": "life_leech19"
+        },
+        {
+          "id": "life_leech20"
+        },
+        {
+          "id": "life_leech22"
+        },
+        {
+          "id": "life_leech25"
+        },
+        {
+          "id": "life_leech26"
+        },
+        {
+          "id": "life_leech27"
+        },
+        {
+          "id": "life_leech3"
+        },
+        {
+          "id": "life_leech5_"
+        },
+        {
+          "id": "melee57"
+        },
+        {
+          "id": "melee58"
+        },
+        {
+          "id": "melee59_"
+        },
+        {
+          "id": "melee63"
+        },
+        {
+          "id": "melee65"
+        },
+        {
+          "id": "projectiles18"
+        },
+        {
+          "id": "projectiles21_"
+        },
+        {
+          "id": "projectiles28_"
+        },
+        {
+          "id": "projectiles4__"
+        },
+        {
+          "id": "projectiles6__"
+        },
+        {
+          "id": "projectiles7"
+        },
+        {
+          "id": "strength36"
+        },
+        {
+          "id": "strength37"
+        },
+        {
+          "id": "strength38"
+        },
+        {
+          "id": "strength39_"
+        },
+        {
+          "id": "strength40_"
+        },
+        {
+          "id": "strength50"
+        },
+        {
+          "id": "strength69"
+        },
+        {
+          "id": "strength70"
+        },
+        {
+          "id": "strength71"
+        },
+        {
+          "id": "strength76"
+        },
+        {
+          "id": "strength79"
+        },
+        {
+          "id": "strength80"
+        },
+        {
+          "id": "strength81"
+        },
+        {
+          "id": "strength82"
+        },
+        {
+          "id": "strength83"
+        },
+        {
+          "id": "strength84"
+        },
+        {
+          "id": "strength85"
+        },
+        {
+          "id": "sword1"
+        },
+        {
+          "id": "sword11_"
+        },
+        {
+          "id": "sword18"
+        },
+        {
+          "id": "sword7_"
+        },
+        {
+          "id": "sword8"
+        },
+        {
+          "id": "AscendancyDuelist1Style3Choice2Notable2",
+          "weapon_set": 1
+        },
+        {
+          "id": "area_attacks10",
+          "weapon_set": 1
+        },
+        {
+          "id": "area_attacks11",
+          "weapon_set": 1
+        },
+        {
+          "id": "area_attacks14",
+          "weapon_set": 1
+        },
+        {
+          "id": "area_attacks15",
+          "weapon_set": 1
+        },
+        {
+          "id": "area_attacks17",
+          "weapon_set": 1
+        },
+        {
+          "id": "area_attacks19",
+          "weapon_set": 1
+        },
+        {
+          "id": "area_attacks30",
+          "weapon_set": 1
+        },
+        {
+          "id": "duelist112",
+          "weapon_set": 1
+        },
+        {
+          "id": "duelist15",
+          "weapon_set": 1
+        },
+        {
+          "id": "duelist16",
+          "weapon_set": 1
+        },
+        {
+          "id": "duelist18",
+          "weapon_set": 1
+        },
+        {
+          "id": "duelist19",
+          "weapon_set": 1
+        },
+        {
+          "id": "duelist25",
+          "weapon_set": 1
+        },
+        {
+          "id": "duelist32",
+          "weapon_set": 1
+        },
+        {
+          "id": "duelist34",
+          "weapon_set": 1
+        },
+        {
+          "id": "duelist35",
+          "weapon_set": 1
+        },
+        {
+          "id": "duelist51",
+          "weapon_set": 1
+        },
+        {
+          "id": "duelist75",
+          "weapon_set": 1
+        },
+        {
+          "id": "duelist78",
+          "weapon_set": 1
+        },
+        {
+          "id": "duelist82___",
+          "weapon_set": 1
+        },
+        {
+          "id": "melee28",
+          "weapon_set": 1
+        },
+        {
+          "id": "melee39",
+          "weapon_set": 1
+        },
+        {
+          "id": "melee40",
+          "weapon_set": 1
+        },
+        {
+          "id": "melee41",
+          "weapon_set": 1
+        },
+        {
+          "id": "melee43",
+          "weapon_set": 1
+        },
+        {
+          "id": "slow_mitigation3",
+          "weapon_set": 1
+        },
+        {
+          "id": "slow_mitigation5",
+          "weapon_set": 1
+        },
+        {
+          "id": "slow_mitigation8",
+          "weapon_set": 1
+        },
+        {
+          "id": "AscendancyDuelist1Style3Choice3Notable3",
+          "weapon_set": 2
+        },
+        {
+          "id": "accuracy14",
+          "weapon_set": 2
+        },
+        {
+          "id": "accuracy17",
+          "weapon_set": 2
+        },
+        {
+          "id": "accuracy6",
+          "weapon_set": 2
+        },
+        {
+          "id": "attack_speed28",
+          "weapon_set": 2
+        },
+        {
+          "id": "bleed11__",
+          "weapon_set": 2
+        },
+        {
+          "id": "bleed16",
+          "weapon_set": 2
+        },
+        {
+          "id": "bleed18",
+          "weapon_set": 2
+        },
+        {
+          "id": "bleed23",
+          "weapon_set": 2
+        },
+        {
+          "id": "boosted_skills14",
+          "weapon_set": 2
+        },
+        {
+          "id": "boosted_skills15",
+          "weapon_set": 2
+        },
+        {
+          "id": "boosted_skills3",
+          "weapon_set": 2
+        },
+        {
+          "id": "boosted_skills4",
+          "weapon_set": 2
+        },
+        {
+          "id": "duelist111",
+          "weapon_set": 2
+        },
+        {
+          "id": "duelist39",
+          "weapon_set": 2
+        },
+        {
+          "id": "duelist41",
+          "weapon_set": 2
+        },
+        {
+          "id": "duelist97",
+          "weapon_set": 2
+        },
+        {
+          "id": "duelist98",
+          "weapon_set": 2
+        },
+        {
+          "id": "life_leech16",
+          "weapon_set": 2
+        },
+        {
+          "id": "life_leech28_",
+          "weapon_set": 2
+        },
+        {
+          "id": "melee23_",
+          "weapon_set": 2
+        },
+        {
+          "id": "melee24_",
+          "weapon_set": 2
+        },
+        {
+          "id": "melee37_",
+          "weapon_set": 2
+        },
+        {
+          "id": "two_handed17",
+          "weapon_set": 2
+        },
+        {
+          "id": "two_handed18",
+          "weapon_set": 2
+        },
+        {
+          "id": "two_handed20",
+          "weapon_set": 2
+        },
+        {
+          "id": "two_handed5_",
+          "weapon_set": 2
+        },
+        {
+          "id": "two_handed6",
+          "weapon_set": 2
+        },
+        {
+          "id": "two_handed7",
+          "weapon_set": 2
+        },
+        {
+          "id": "armour_and_evasion46",
+          "weapon_set": 3
+        },
+        {
+          "id": "armour_and_evasion47",
+          "weapon_set": 3
+        },
+        {
+          "id": "armour_and_evasion51",
+          "weapon_set": 3
+        },
+        {
+          "id": "armour_and_evasion56_",
+          "weapon_set": 3
+        },
+        {
+          "id": "attributes19",
+          "weapon_set": 3
+        },
+        {
+          "id": "attributes20-",
+          "weapon_set": 3
+        },
+        {
+          "id": "attributes37",
+          "weapon_set": 3
+        },
+        {
+          "id": "attributes9",
+          "weapon_set": 3
+        },
+        {
+          "id": "buckler11",
+          "weapon_set": 3
+        },
+        {
+          "id": "buckler12",
+          "weapon_set": 3
+        },
+        {
+          "id": "buckler7",
+          "weapon_set": 3
+        },
+        {
+          "id": "buckler9",
+          "weapon_set": 3
+        },
+        {
+          "id": "cooldowns1",
+          "weapon_set": 3
+        },
+        {
+          "id": "cooldowns2",
+          "weapon_set": 3
+        },
+        {
+          "id": "cooldowns20",
+          "weapon_set": 3
+        },
+        {
+          "id": "deflect17",
+          "weapon_set": 3
+        },
+        {
+          "id": "deflect20",
+          "weapon_set": 3
+        },
+        {
+          "id": "deflect21",
+          "weapon_set": 3
+        },
+        {
+          "id": "deflect22",
+          "weapon_set": 3
+        },
+        {
+          "id": "dexterity55",
+          "weapon_set": 3
+        },
+        {
+          "id": "dexterity64",
+          "weapon_set": 3
+        },
+        {
+          "id": "dexterity65_",
+          "weapon_set": 3
+        },
+        {
+          "id": "dexterity66",
+          "weapon_set": 3
+        },
+        {
+          "id": "dexterity70",
+          "weapon_set": 3
+        },
+        {
+          "id": "dexterity80",
+          "weapon_set": 3
+        },
+        {
+          "id": "dexterity81",
+          "weapon_set": 3
+        },
+        {
+          "id": "dexterity82_",
+          "weapon_set": 3
+        },
+        {
+          "id": "strength87",
+          "weapon_set": 3
+        }
+      ],
+      "pob": {
+        "tree_version": "1_0",
+        "ascendancy": "Duelist1",
+        "class_index": 3,
+        "selected_weapon_set": 1,
+        "nodes": [
+          97,
+          151,
+          1221,
+          1276,
+          1718,
+          2119,
+          2491,
+          2847,
+          2864,
+          3446,
+          3516,
+          3608,
+          3999,
+          4331,
+          4577,
+          7094,
+          7390,
+          7628,
+          7716,
+          7855,
+          8092,
+          8493,
+          8827,
+          9164,
+          9583,
+          9654,
+          9737,
+          10772,
+          11037,
+          11753,
+          11786,
+          13081,
+          13437,
+          14091,
+          14254,
+          14340,
+          14354,
+          14511,
+          14572,
+          14997,
+          15182,
+          15435,
+          16234,
+          16484,
+          16691,
+          17112,
+          17150,
+          17386,
+          17686,
+          18157,
+          18221,
+          18308,
+          18923,
+          19796,
+          20397,
+          20414,
+          20952,
+          21468,
+          21507,
+          21716,
+          21721,
+          21762,
+          22820,
+          22927,
+          23227,
+          23537,
+          23643,
+          23702,
+          23888,
+          23993,
+          24287,
+          24736,
+          24753,
+          24786,
+          24813,
+          24922,
+          25513,
+          25619,
+          26786,
+          27082,
+          27144,
+          28175,
+          28304,
+          28370,
+          29246,
+          29447,
+          29788,
+          30657,
+          30726,
+          30762,
+          31903,
+          32561,
+          32564,
+          33080,
+          33216,
+          33400,
+          34015,
+          34201,
+          34463,
+          34566,
+          34570,
+          34747,
+          35015,
+          35043,
+          35225,
+          35265,
+          35623,
+          35743,
+          36522,
+          37258,
+          37361,
+          37519,
+          37963,
+          38463,
+          38663,
+          38737,
+          38971,
+          39564,
+          40043,
+          40121,
+          40318,
+          40321,
+          41210,
+          41512,
+          41646,
+          41770,
+          42250,
+          42981,
+          43254,
+          43370,
+          43562,
+          43575,
+          43578,
+          44419,
+          44424,
+          44605,
+          45394,
+          45808,
+          45824,
+          46060,
+          46213,
+          46444,
+          46565,
+          47316,
+          47709,
+          47856,
+          48343,
+          48670,
+          48811,
+          49123,
+          49308,
+          49618,
+          49657,
+          50042,
+          50986,
+          51299,
+          51422,
+          51446,
+          51561,
+          51825,
+          52125,
+          52308,
+          52660,
+          53505,
+          53647,
+          53719,
+          54099,
+          54138,
+          54282,
+          54818,
+          54990,
+          54999,
+          55066,
+          55131,
+          55190,
+          55231,
+          55483,
+          55625,
+          55802,
+          56608,
+          57008,
+          57039,
+          57619,
+          58109,
+          58718,
+          59028,
+          59281,
+          59480,
+          59740,
+          59915,
+          60598,
+          61441,
+          61559,
+          61657,
+          61963,
+          62237,
+          62386,
+          62498,
+          62640,
+          63445,
+          63526,
+          63814,
+          64471,
+          64768,
+          64900,
+          65322
+        ],
+        "weapon_set_nodes": {
+          "1": [
+            3516,
+            3999,
+            4577,
+            7094,
+            9737,
+            16234,
+            20397,
+            21507,
+            23227,
+            23537,
+            24813,
+            32564,
+            35225,
+            36522,
+            37519,
+            38663,
+            38737,
+            38971,
+            39564,
+            40318,
+            43370,
+            46444,
+            48811,
+            49618,
+            51422,
+            52308,
+            55131,
+            55483,
+            59480
+          ],
+          "2": [
+            151,
+            3608,
+            9164,
+            9583,
+            13437,
+            14997,
+            15435,
+            17686,
+            18221,
+            18308,
+            19796,
+            21721,
+            23643,
+            24753,
+            25513,
+            32561,
+            34747,
+            40121,
+            40321,
+            41512,
+            43575,
+            44424,
+            47316,
+            47856,
+            51825,
+            55066,
+            57619,
+            60598,
+            62640
+          ],
+          "3": [
+            11037,
+            14340,
+            14572,
+            16484,
+            18923,
+            20414,
+            20952,
+            22927,
+            24287,
+            24736,
+            24786,
+            24922,
+            26786,
+            29246,
+            30657,
+            33080,
+            33400,
+            34015,
+            34201,
+            35043,
+            35623,
+            38463,
+            41770,
+            42250,
+            43254,
+            45808,
+            57039,
+            61657
+          ]
+        },
+        "anointed_passive": "Strike Fast",
+        "weapon_bases": {
+          "1": [
+            "Sanctuary Sword",
+            "Sanctuary Sword"
+          ],
+          "2": [
+            "Greatsword",
+            null
+          ],
+          "3": [
+            "Sanctuary Sword",
+            "Sanctuary Sword"
+          ]
+        },
+        "skill_bindings": [
+          {
+            "effect_id": "Melee2HSwordPlayer",
+            "name": "Sword Slash",
+            "weapon_sets": [
+              2
+            ],
+            "rage_iii_support": true
+          },
+          {
+            "effect_id": "MeleeSwordSwordPlayer",
+            "name": "Sword Slash",
+            "weapon_sets": [
+              1
+            ],
+            "rage_iii_support": false
+          },
+          {
+            "effect_id": "MeleeSwordSwordPlayer",
+            "name": "Sword Slash",
+            "weapon_sets": [
+              3
+            ],
+            "rage_iii_support": false
+          }
+        ]
+      }
+    },
+    {
+      "profile": "Duellistaa",
+      "source_url": "https://poe.ninja/poe2/builds/conquerorsofwraeclast/character/MazOch-9300/Duellistaa",
+      "source_snapshot": "Latest snapshot",
+      "source_last_fetched": "2 hours ago",
+      "listed_skill": "Bloodied Blade",
+      "level": 96,
+      "build_planner_sha256": "d2f8704962335f2f8c5da91f175f5cfcd32843a13b0d19e54b899a9f4086a29b",
+      "pob_code_sha256": "179887acb1f3105d3ca98cdc46a133cf473f48009ef1c8ae192d77cafa8f6c75",
+      "build_planner_passives": [
+        {
+          "id": "AscendancyDuelist1Start"
+        },
+        {
+          "id": "AscendancyDuelist1Style1Choice1Small2"
+        },
+        {
+          "id": "AscendancyDuelist1Style1Choice1Small3"
+        },
+        {
+          "id": "AscendancyDuelist1Style1Choice2Small1"
+        },
+        {
+          "id": "AscendancyDuelist1Style1Choice2Small2"
+        },
+        {
+          "id": "AscendancyDuelist1Style3Choice2Notable3"
+        },
+        {
+          "id": "AscendancyDuelist1Style3Choice3Notable1"
+        },
+        {
+          "id": "AscendancyDuelist1StyleSelection1"
+        },
+        {
+          "id": "AscendancyDuelist1StyleSelection3"
+        },
+        {
+          "id": "AscendancyDuelist1ThreeWeaponSetsNode_"
+        },
+        {
+          "id": "DeliriumAnoint_StormsRebuke_"
+        },
+        {
+          "id": "QuestFlagRewardPassiveAct4Totem"
+        },
+        {
+          "id": "QuestFlagRewardPassiveCroneDropUsed"
+        },
+        {
+          "id": "QuestFlagRewardPassiveGemcrustSkullUsed"
+        },
+        {
+          "id": "QuestFlagRewardPassiveJusticeScaleActive"
+        },
+        {
+          "id": "QuestFlagRewardPassiveKinarhaShrineActivated"
+        },
+        {
+          "id": "QuestFlagRewardPassiveManorGargoyleUsed"
+        },
+        {
+          "id": "QuestFlagRewardPassiveMedallion"
+        },
+        {
+          "id": "QuestFlagRewardPassiveNavaliCorpseActivated"
+        },
+        {
+          "id": "QuestFlagRewardPassiveSnakeLadyPotion_"
+        },
+        {
+          "id": "QuestFlagRewardPassiveSoulCoreConsumableUsed"
+        },
+        {
+          "id": "QuestFlagRewardPassiveSpiritDraught1Used"
+        },
+        {
+          "id": "QuestFlagRewardPassiveSpiritDraught2Used"
+        },
+        {
+          "id": "QuestFlagRewardPassiveTattoo1_"
+        },
+        {
+          "id": "QuestFlagRewardPassiveTattoo2"
+        },
+        {
+          "id": "QuestFlagRewardPassiveTattoo3"
+        },
+        {
+          "id": "QuestFlagRewardPassiveWaterWheelVial-TitansHeadUsed"
+        },
+        {
+          "id": "armour46"
+        },
+        {
+          "id": "armour47"
+        },
+        {
+          "id": "armour48"
+        },
+        {
+          "id": "armour49"
+        },
+        {
+          "id": "armour_and_evasion11"
+        },
+        {
+          "id": "armour_and_evasion14__"
+        },
+        {
+          "id": "armour_and_evasion17"
+        },
+        {
+          "id": "armour_and_evasion29"
+        },
+        {
+          "id": "armour_and_evasion30_"
+        },
+        {
+          "id": "armour_and_evasion32"
+        },
+        {
+          "id": "armour_and_evasion34"
+        },
+        {
+          "id": "armour_and_evasion40"
+        },
+        {
+          "id": "armour_and_evasion5"
+        },
+        {
+          "id": "armour_and_evasion6"
+        },
+        {
+          "id": "armour_and_evasion7"
+        },
+        {
+          "id": "attack21"
+        },
+        {
+          "id": "attack31"
+        },
+        {
+          "id": "attack32_"
+        },
+        {
+          "id": "attack33_"
+        },
+        {
+          "id": "attack34"
+        },
+        {
+          "id": "attack38_"
+        },
+        {
+          "id": "attack_speed14"
+        },
+        {
+          "id": "attack_speed28"
+        },
+        {
+          "id": "attack_speed29"
+        },
+        {
+          "id": "attack_speed2_"
+        },
+        {
+          "id": "attack_speed33"
+        },
+        {
+          "id": "attack_speed35"
+        },
+        {
+          "id": "attack_speed4"
+        },
+        {
+          "id": "attack_speed42"
+        },
+        {
+          "id": "attack_speed43"
+        },
+        {
+          "id": "attack_speed45"
+        },
+        {
+          "id": "attributes17_"
+        },
+        {
+          "id": "attributes18"
+        },
+        {
+          "id": "attributes30_"
+        },
+        {
+          "id": "attributes42"
+        },
+        {
+          "id": "attributes44"
+        },
+        {
+          "id": "attributes46"
+        },
+        {
+          "id": "attributes6"
+        },
+        {
+          "id": "attributes7"
+        },
+        {
+          "id": "attributes85"
+        },
+        {
+          "id": "attributes8_"
+        },
+        {
+          "id": "boosted_skills14"
+        },
+        {
+          "id": "boosted_skills15"
+        },
+        {
+          "id": "boosted_skills3"
+        },
+        {
+          "id": "boosted_skills4"
+        },
+        {
+          "id": "boss_slaying10"
+        },
+        {
+          "id": "boss_slaying2_"
+        },
+        {
+          "id": "boss_slaying4"
+        },
+        {
+          "id": "boss_slaying7"
+        },
+        {
+          "id": "dexterity13"
+        },
+        {
+          "id": "dexterity30_"
+        },
+        {
+          "id": "dexterity69"
+        },
+        {
+          "id": "dexterity73"
+        },
+        {
+          "id": "dexterity77"
+        },
+        {
+          "id": "dexterity79"
+        },
+        {
+          "id": "duelist21_"
+        },
+        {
+          "id": "duelist22"
+        },
+        {
+          "id": "duelist27"
+        },
+        {
+          "id": "duelist28"
+        },
+        {
+          "id": "duelist29"
+        },
+        {
+          "id": "duelist30"
+        },
+        {
+          "id": "duelist33"
+        },
+        {
+          "id": "duelist36"
+        },
+        {
+          "id": "duelist56"
+        },
+        {
+          "id": "duelist57"
+        },
+        {
+          "id": "duelist58"
+        },
+        {
+          "id": "duelist59"
+        },
+        {
+          "id": "duelist64"
+        },
+        {
+          "id": "duelist65"
+        },
+        {
+          "id": "duelist_mercenary_notable2"
+        },
+        {
+          "id": "jewel_slot1974"
+        },
+        {
+          "id": "jewel_slot1982"
+        },
+        {
+          "id": "projectiles18"
+        },
+        {
+          "id": "projectiles21_"
+        },
+        {
+          "id": "projectiles28_"
+        },
+        {
+          "id": "projectiles4__"
+        },
+        {
+          "id": "projectiles6__"
+        },
+        {
+          "id": "projectiles7"
+        },
+        {
+          "id": "rage1"
+        },
+        {
+          "id": "rage2"
+        },
+        {
+          "id": "rage3"
+        },
+        {
+          "id": "rage4"
+        },
+        {
+          "id": "rage5"
+        },
+        {
+          "id": "rage6"
+        },
+        {
+          "id": "strength37"
+        },
+        {
+          "id": "strength71"
+        },
+        {
+          "id": "strength76"
+        },
+        {
+          "id": "strength79"
+        },
+        {
+          "id": "strength81"
+        },
+        {
+          "id": "strength82"
+        },
+        {
+          "id": "strength83"
+        },
+        {
+          "id": "strength84"
+        },
+        {
+          "id": "strength85"
+        },
+        {
+          "id": "sword1"
+        },
+        {
+          "id": "sword11_"
+        },
+        {
+          "id": "sword13"
+        },
+        {
+          "id": "sword14"
+        },
+        {
+          "id": "sword18"
+        },
+        {
+          "id": "sword4"
+        },
+        {
+          "id": "sword5"
+        },
+        {
+          "id": "sword7_"
+        },
+        {
+          "id": "sword8"
+        },
+        {
+          "id": "AscendancyDuelist1Style3Choice3Notable3",
+          "weapon_set": 1
+        },
+        {
+          "id": "armour_break17",
+          "weapon_set": 1
+        },
+        {
+          "id": "armour_break18",
+          "weapon_set": 1
+        },
+        {
+          "id": "attack_speed38",
+          "weapon_set": 1
+        },
+        {
+          "id": "attack_speed41",
+          "weapon_set": 1
+        },
+        {
+          "id": "attack_speed44",
+          "weapon_set": 1
+        },
+        {
+          "id": "boss_slaying3",
+          "weapon_set": 1
+        },
+        {
+          "id": "boss_slaying6",
+          "weapon_set": 1
+        },
+        {
+          "id": "boss_slaying9_",
+          "weapon_set": 1
+        },
+        {
+          "id": "dual_wielding3",
+          "weapon_set": 1
+        },
+        {
+          "id": "dual_wielding4",
+          "weapon_set": 1
+        },
+        {
+          "id": "dual_wielding5",
+          "weapon_set": 1
+        },
+        {
+          "id": "dual_wielding6_",
+          "weapon_set": 1
+        },
+        {
+          "id": "dual_wielding7",
+          "weapon_set": 1
+        },
+        {
+          "id": "dual_wielding8",
+          "weapon_set": 1
+        },
+        {
+          "id": "dual_wielding9",
+          "weapon_set": 1
+        },
+        {
+          "id": "one_handed21",
+          "weapon_set": 1
+        },
+        {
+          "id": "one_handed22",
+          "weapon_set": 1
+        },
+        {
+          "id": "one_handed23",
+          "weapon_set": 1
+        },
+        {
+          "id": "one_handed26",
+          "weapon_set": 1
+        },
+        {
+          "id": "AscendancyDuelist1Style3Choice2Notable2",
+          "weapon_set": 2
+        },
+        {
+          "id": "attributes47",
+          "weapon_set": 2
+        },
+        {
+          "id": "attributes60",
+          "weapon_set": 2
+        },
+        {
+          "id": "dexterity71",
+          "weapon_set": 2
+        },
+        {
+          "id": "elemental_attacks1",
+          "weapon_set": 2
+        },
+        {
+          "id": "elemental_attacks10",
+          "weapon_set": 2
+        },
+        {
+          "id": "elemental_attacks11",
+          "weapon_set": 2
+        },
+        {
+          "id": "elemental_attacks2",
+          "weapon_set": 2
+        },
+        {
+          "id": "elemental_attacks4",
+          "weapon_set": 2
+        },
+        {
+          "id": "elemental_attacks5",
+          "weapon_set": 2
+        },
+        {
+          "id": "elemental_attacks7",
+          "weapon_set": 2
+        },
+        {
+          "id": "elemental_attacks9",
+          "weapon_set": 2
+        },
+        {
+          "id": "strength36",
+          "weapon_set": 2
+        },
+        {
+          "id": "two_handed14",
+          "weapon_set": 2
+        },
+        {
+          "id": "two_handed17",
+          "weapon_set": 2
+        },
+        {
+          "id": "two_handed18",
+          "weapon_set": 2
+        },
+        {
+          "id": "two_handed20",
+          "weapon_set": 2
+        },
+        {
+          "id": "two_handed5_",
+          "weapon_set": 2
+        },
+        {
+          "id": "two_handed6",
+          "weapon_set": 2
+        },
+        {
+          "id": "two_handed7",
+          "weapon_set": 2
+        },
+        {
+          "id": "AscendancyDuelist1Style1Choice1Notable2",
+          "weapon_set": 3
+        },
+        {
+          "id": "attack23_",
+          "weapon_set": 3
+        },
+        {
+          "id": "banners10",
+          "weapon_set": 3
+        },
+        {
+          "id": "banners14",
+          "weapon_set": 3
+        },
+        {
+          "id": "banners16",
+          "weapon_set": 3
+        },
+        {
+          "id": "banners2",
+          "weapon_set": 3
+        },
+        {
+          "id": "banners3",
+          "weapon_set": 3
+        },
+        {
+          "id": "banners8",
+          "weapon_set": 3
+        },
+        {
+          "id": "duelist53",
+          "weapon_set": 3
+        },
+        {
+          "id": "duelist71",
+          "weapon_set": 3
+        },
+        {
+          "id": "duelist72",
+          "weapon_set": 3
+        },
+        {
+          "id": "duelist73",
+          "weapon_set": 3
+        },
+        {
+          "id": "glory13",
+          "weapon_set": 3
+        },
+        {
+          "id": "strength70",
+          "weapon_set": 3
+        },
+        {
+          "id": "warcries29",
+          "weapon_set": 3
+        },
+        {
+          "id": "warcries32",
+          "weapon_set": 3
+        },
+        {
+          "id": "warcries33",
+          "weapon_set": 3
+        },
+        {
+          "id": "warcries34",
+          "weapon_set": 3
+        },
+        {
+          "id": "warcries35",
+          "weapon_set": 3
+        },
+        {
+          "id": "warcries37",
+          "weapon_set": 3
+        }
+      ],
+      "pob": {
+        "tree_version": "1_0",
+        "ascendancy": "Duelist1",
+        "class_index": 3,
+        "selected_weapon_set": 2,
+        "nodes": [
+          97,
+          244,
+          1019,
+          1169,
+          1221,
+          1276,
+          2394,
+          2397,
+          2491,
+          2843,
+          2847,
+          2993,
+          3131,
+          3446,
+          3660,
+          3985,
+          4377,
+          4661,
+          4846,
+          5524,
+          6523,
+          6623,
+          7341,
+          7716,
+          7855,
+          8092,
+          8171,
+          8493,
+          8697,
+          9020,
+          9164,
+          9217,
+          9654,
+          9675,
+          9736,
+          9750,
+          10835,
+          10998,
+          11786,
+          12465,
+          13081,
+          13437,
+          14254,
+          14354,
+          14865,
+          14997,
+          15855,
+          16111,
+          16194,
+          16347,
+          16538,
+          17118,
+          17386,
+          17999,
+          18157,
+          19223,
+          19245,
+          20091,
+          20842,
+          21274,
+          21438,
+          21755,
+          21762,
+          22820,
+          23702,
+          24880,
+          25513,
+          25619,
+          27108,
+          27144,
+          28175,
+          28304,
+          28370,
+          29447,
+          30040,
+          30726,
+          30762,
+          31189,
+          31903,
+          32561,
+          32805,
+          32979,
+          33882,
+          33974,
+          34463,
+          34566,
+          34570,
+          35265,
+          35743,
+          36044,
+          36341,
+          37258,
+          37276,
+          37612,
+          37767,
+          37963,
+          38501,
+          38564,
+          38814,
+          38895,
+          39298,
+          40121,
+          40321,
+          40396,
+          41171,
+          41210,
+          42026,
+          42354,
+          43423,
+          43562,
+          43578,
+          43857,
+          44330,
+          44424,
+          44605,
+          45037,
+          45394,
+          45488,
+          45824,
+          46213,
+          46444,
+          46565,
+          47363,
+          47856,
+          47893,
+          48026,
+          48343,
+          48635,
+          49123,
+          49308,
+          49444,
+          49657,
+          49874,
+          50040,
+          50042,
+          50273,
+          50986,
+          51336,
+          51561,
+          51825,
+          51847,
+          52125,
+          52354,
+          52373,
+          52556,
+          52660,
+          53237,
+          53600,
+          54099,
+          54138,
+          54282,
+          55625,
+          55802,
+          56342,
+          56608,
+          56818,
+          56978,
+          57008,
+          57196,
+          57376,
+          57774,
+          58109,
+          58814,
+          59028,
+          59263,
+          59281,
+          59915,
+          60598,
+          61281,
+          61308,
+          61318,
+          61441,
+          61559,
+          61963,
+          62237,
+          62386,
+          62498,
+          62510,
+          62640,
+          63445,
+          63526,
+          63731,
+          63813,
+          63979,
+          64140,
+          64471,
+          64665,
+          64768,
+          65439
+        ],
+        "weapon_set_nodes": {
+          "1": [
+            2394,
+            3131,
+            3660,
+            4377,
+            9217,
+            12465,
+            13437,
+            16538,
+            30040,
+            36341,
+            41171,
+            42354,
+            44330,
+            45488,
+            47893,
+            50273,
+            52354,
+            57196,
+            57774,
+            61281
+          ],
+          "2": [
+            3985,
+            8697,
+            9164,
+            14997,
+            17118,
+            25513,
+            28370,
+            32561,
+            38814,
+            38895,
+            39298,
+            43423,
+            46444,
+            47363,
+            47856,
+            51336,
+            51825,
+            56818,
+            62510,
+            64140
+          ],
+          "3": [
+            1169,
+            3446,
+            4661,
+            4846,
+            6623,
+            8171,
+            9750,
+            10835,
+            14865,
+            17999,
+            19223,
+            20842,
+            32805,
+            42026,
+            48026,
+            50040,
+            61308,
+            63813,
+            63979,
+            65439
+          ]
+        },
+        "anointed_passive": "Storm's Rebuke",
+        "weapon_bases": {
+          "1": [
+            "Sabre",
+            "Messer"
+          ],
+          "2": [
+            "Khanda",
+            null
+          ],
+          "3": [
+            "Sabre",
+            "Vaal Tower Shield"
+          ]
+        },
+        "skill_bindings": [
+          {
+            "effect_id": "ChannelledBloodiedBladePlayer",
+            "name": "Bloodied Blade",
+            "weapon_sets": [
+              1,
+              2,
+              3
+            ],
+            "rage_iii_support": false
+          },
+          {
+            "effect_id": "MeleeSwordSwordPlayer",
+            "name": "Sword Slash",
+            "weapon_sets": [
+              1
+            ],
+            "rage_iii_support": false
+          },
+          {
+            "effect_id": "Melee2HSwordPlayer",
+            "name": "Sword Slash",
+            "weapon_sets": [
+              2
+            ],
+            "rage_iii_support": false
+          },
+          {
+            "effect_id": "MeleeSwordShieldPlayer",
+            "name": "Sword Slash",
+            "weapon_sets": [
+              3
+            ],
+            "rage_iii_support": false
+          }
+        ]
+      }
+    }
+  ]
+}

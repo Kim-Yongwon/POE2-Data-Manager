@@ -9,6 +9,8 @@ on:
     paths:
       - '.github/workflows/build-scope.yml'
       - 'scripts/audit_build_scope.py'
+      - 'scripts/audit_build_profiles.py'
+      - 'data/evidence/build-profiles/*.json'
       - 'data/evidence/build-scope/*.json'
   workflow_dispatch:
 permissions:
@@ -54,6 +56,11 @@ jobs:
             exit 0
           fi
           python3 scripts/audit_build_scope.py /tmp/archives/optional-catalog.sqlite /tmp/archives/manifest.json "$fixture" --output /tmp/build-scope/report.json
+      - name: Cross-check public build exports against the archived catalogue
+        run: |
+          for fixture in data/evidence/build-profiles/*.json; do
+            python3 scripts/audit_build_profiles.py /tmp/archives/optional-catalog.sqlite /tmp/archives/classified-passives.sqlite /tmp/archives/manifest.json "$fixture" --output "/tmp/build-scope/profiles-${fixture##*/}"
+          done
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: archived-build-scope

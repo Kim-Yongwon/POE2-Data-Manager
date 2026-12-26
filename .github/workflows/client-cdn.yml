@@ -15,6 +15,8 @@ on:
     paths:
       - '.github/workflows/client-cdn.yml'
       - 'scripts/crafting_catalog.py'
+      - 'scripts/audit_equipment_crafting.py'
+      - 'data/evidence/in-game/2026-12-25-cutlass-crafting.json'
       - 'scripts/audit_skill_references.py'
       - 'scripts/discover_client_patch.py'
       - 'scripts/record_version_validation.py'
@@ -1604,6 +1606,8 @@ jobs:
         run: |
           python3 scripts/crafting_catalog.py /tmp/decode-probe/optional-catalog.sqlite > /tmp/decode-probe/crafting-bridge-audit.json
           cat /tmp/decode-probe/crafting-bridge-audit.json
+      - name: Audit observed equipment and ordinary Cutlass affixes
+        run: python3 scripts/audit_equipment_crafting.py --catalogue /tmp/decode-probe/optional-catalog.sqlite --patch-file /tmp/patch-sample/gate.json --output /tmp/decode-probe/equipment-crafting-audit.json
       - name: Audit crafting reference schema
         run: |
           python3 - <<'PY'
@@ -2039,6 +2043,7 @@ jobs:
             /tmp/decode-probe/support-lookup-audit.json
             /tmp/decode-probe/crafting-audit.json
             /tmp/decode-probe/crafting-bridge-audit.json
+            /tmp/decode-probe/equipment-crafting-audit.json
             /tmp/decode-probe/crafting-reference-audit.json
             /tmp/decode-probe/skill-level-audit.json
             /tmp/decode-probe/crafting-family-audit.json

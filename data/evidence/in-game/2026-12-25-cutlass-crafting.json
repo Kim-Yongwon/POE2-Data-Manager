@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "observed_date": "2026-12-25",
+  "loadout_file": "data/evidence/in-game/2026-12-25-loadout.json",
+  "slot": "off_hand",
+  "catalogue_patch": "1.0.1.2.2",
+  "base_id": "Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/FourOneHandSword9",
+  "displayed_requirement_level": 45,
+  "observed_item_level": null,
+  "observed_open_slots": null,
+  "tooltip_source": {
+    "file_name": "image(20261225-143209).webp",
+    "sha256": "8bb142cd2055e001f66a890abe253c8f69d1066dad14a04243f64509f4b2ce55"
+  },
+  "pob_reference": {
+    "commit": "cce19dded62c037ef570ebbcb7080dc18adb83cb",
+    "base_path": "src/Data/Bases/sword.lua",
+    "modifier_path": "src/Data/ModItem.lua",
+    "base_tags": [
+      "default",
+      "karui_basetype",
+      "one_hand_weapon",
+      "onehand",
+      "sword",
+      "weapon"
+    ],
+    "base_physical_damage": [
+      33,
+      49
+    ],
+    "base_aps": 1.5
+  },
+  "observed_physical_damage_increased_percent": 123,
+  "observed_socket_physical_damage_increased_percent": 16,
+  "affix_cases": [
+    {
+      "name": "물리 피해 증가",
+      "values": {
+        "local_physical_damage_+%": 123
+      },
+      "ordinary_match": "LocalIncreasedPhysicalDamagePercent5",
+      "prefix_or_suffix": "prefix",
+      "minimum_item_level": 46,
+      "first_weight": [
+        "weapon",
+        1
+      ]
+    },
+    {
+      "name": "냉기 피해 추가",
+      "values": {
+        "local_minimum_added_cold_damage": 19,
+        "local_maximum_added_cold_damage": 31
+      },
+      "ordinary_match": "LocalAddedColdDamage5",
+      "prefix_or_suffix": "prefix",
+      "minimum_item_level": 46,
+      "first_weight": [
+        "sword",
+        1
+      ],
+      "excluded_by_base_tags": "LocalAddedColdDamageTwoHand4"
+    },
+    {
+      "name": "번개 피해 추가",
+      "values": {
+        "local_minimum_added_lightning_damage": 1,
+        "local_maximum_added_lightning_damage": 17
+      },
+      "ordinary_match": "LocalAddedLightningDamage2",
+      "prefix_or_suffix": "prefix",
+      "minimum_item_level": 8,
+      "first_weight": [
+        "sword",
+        1
+      ],
+      "excluded_by_base_tags": "LocalAddedLightningDamageTwoHand2"
+    },
+    {
+      "name": "공격 속도 증가",
+      "values": {
+        "local_attack_speed_+%": 10
+      },
+      "ordinary_match": "LocalIncreasedAttackSpeed2",
+      "prefix_or_suffix": "suffix",
+      "minimum_item_level": 11,
+      "first_weight": [
+        "weapon",
+        1
+      ]
+    },
+    {
+      "name": "모든 근접 스킬 레벨",
+      "values": {
+        "melee_skill_gem_level_+": 2
+      },
+      "ordinary_match": "GlobalMeleeSkillGemLevelWeapon3",
+      "prefix_or_suffix": "suffix",
+      "minimum_item_level": 36,
+      "first_weight": [
+        "one_hand_weapon",
+        1
+      ]
+    },
+    {
+      "name": "민첩",
+      "values": {
+        "additional_dexterity": 15
+      },
+      "ordinary_match": "Dexterity3",
+      "prefix_or_suffix": "suffix",
+      "minimum_item_level": 22,
+      "first_weight": [
+        "sword",
+        1
+      ]
+    }
+  ],
+  "scope": "Ordinary-affix hypotheses for observed tooltip values. The requirement level and the lower bound implied by these hypotheses do not identify the exact item level or a complete eligible crafting pool."
+}

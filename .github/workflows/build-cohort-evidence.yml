@@ -1,0 +1,30 @@
+name: Public build cohort evidence
+on:
+  push:
+    paths:
+      - '.github/workflows/build-cohort-evidence.yml'
+      - 'scripts/build_cohort_history.py'
+      - 'scripts/league_context.py'
+      - 'data/evidence/build-cohorts/*.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Check recorded cohort and snapshot comparability
+        run: |
+          mkdir -p /tmp/build-cohort
+          for capture in data/evidence/build-cohorts/*.json; do
+            python3 scripts/build_cohort_history.py "$capture" --output "/tmp/build-cohort/${capture##*/}"
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: public-build-cohort
+          path: /tmp/build-cohort
+          retention-days: 90
+          if-no-files-found: error

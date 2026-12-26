@@ -17,7 +17,7 @@
 
 ## 업데이트 확인
 
-[버전 감시](../.github/workflows/version-monitor.yml)가 CDN·GGG·PoB를 확인한 뒤 [Steamworks 뉴스 API](https://partner.steamgames.com/doc/webapi/ISteamNews)의 POE2 배급사 공지를 확인한다. 마지막 확인·성공 시각과 가져온 공지 제목을 `data/league-news-status.json`에 기록한다. CDN 패치, 새 시즌·패치 공지, 연결 실패 또는 오래된 확인 시각이 조회에 영향을 주면 재검토 상태를 반환한다. 변경 내용을 검토하고 새 근거를 추가하면 기존 조회 시점을 유지할 수 있다.
+[버전 감시](../.github/workflows/version-monitor.yml)가 CDN·GGG·PoB를 확인한 뒤 [Steamworks 뉴스 API](https://partner.steamgames.com/doc/webapi/ISteamNews)의 POE2 배급사 공지를 확인한다. API에서 배급사 공지를 읽을 수 없으면 Steam 앱의 공지 RSS를 확인한다. 마지막 확인·성공 시각과 가져온 공지 제목을 `data/league-news-status.json`에 기록한다. CDN 패치, 새 시즌·패치 공지, 연결 실패 또는 오래된 확인 시각이 조회에 영향을 주면 재검토 상태를 반환한다. 변경 내용을 검토하고 새 근거를 추가하면 기존 조회 시점을 유지할 수 있다.
 
 공식 리그 목록 API는 `service:leagues` 권한이 필요하다. 공개 배급사 공지는 출시와 패치 변경을 확인하는 데 쓴다. 현재 모드 목록과 이동 완료 여부를 확정할 때는 해당 공지 또는 공식 리그 응답을 따로 연결한다. [GGG 개발자 문서](https://www.pathofexile.com/developer/docs/reference#leagues)
 

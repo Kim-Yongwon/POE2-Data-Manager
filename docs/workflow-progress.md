@@ -17,9 +17,9 @@
 | 3 | 업데이트·버전 보존 | 완료 · 버전 감시와 검증 기록 | [감시 4회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51867543231)가 CDN 1.0.1.2.2를 감지해 [CDN 76회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51867568532)를 자동 요청했고 검증 기록을 Git에 보존 |
 | 4 | 전투와 아이템 상성 검증 | 툴팁 검산 완료 · 실전 계측 대기 | [전투 회귀 검사 21회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51868629365) 통과. 패시브 공속 13%와 쌍수 조건 17%, 발동 조건 예제 8건을 확인. 실제 타격·폭파·출혈·격노 중첩은 관측 필요 |
 | 5 | 장비·제작 비교 | 완료 · 표시 수치와 일반 옵션 후보 | 두 무기의 표시 피해 DPS와 혼백 가시등의 일반 옵션 후보 6건을 대조했다. [CDN 77회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51870336834)와 [전투 회귀 22회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51870336838) 통과 |
-| 6 | 패시브·빌드 분석 | 경로 계산 완료 · 빌드 표본 대기 | [CDN 78회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51928391156)에서 실제 할당 76개 기준 경로 8개와 조합 3개를 확인. 같은 패치·리그의 빌드 표본과 시계열 비교는 대기 |
+| 6 | 패시브·빌드 분석 | 경로 계산 완료 · 공개 표본 확보 | [CDN 78회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51928391156)에서 실제 할당 76개 기준 경로 8개와 조합 3개를 확인. poe.ninja의 두 스냅샷 표본을 저장했고 같은 패치·레벨 범위의 비교는 대기 |
 | 7 | 다른 빌드로 확장 | 대기 | 무기와 직업을 넓히고 주문·소환·지속 피해·방어·자원 적용 범위를 확인 |
-| 8 | 조회의 리그·스탠다드 판별 | 로컬 통과 · GitHub 확인 대기 | 공식 1.0.1 획득 근거와 게임 아이템 ID 3개를 연결하고 출처·획득·보유를 확인 |
+| 8 | 조회의 리그·스탠다드 판별 | 아이템 조회 검증 완료 · 공지 확인 연결 점검 | [CDN 79회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51929427208)에서 실제 ID 3개와 조회 5건 검증 |
 | 별도 | 브라우저 서비스 | 별도 논의 | 조회 화면의 범위 결정 |
 
 ## 캐릭터 기준값 검증
@@ -60,7 +60,7 @@
 
 ## 실전 계측 없이 진행할 작업
 
-5단계 장비·제작 비교와 6단계 패시브 경로 비용은 완료했다. 조회의 리그 기준, 같은 리그의 poe.ninja 빌드 표본, 카탈로그 장기 보존과 다른 빌드의 데이터 연결이 남아 있다.
+5단계 장비·제작 비교와 6단계 패시브 경로 비용은 완료했다. 조회의 리그 기준, poe.ninja 공개 표본의 비교 가능성, 카탈로그 장기 보존과 다른 빌드의 데이터 연결을 차례로 점검한다.
 
 장비 비교는 관측한 옵션과 표시 수치를 기준으로 한다. 제작 후보의 적용 여부는 실제 아이템 레벨, 접두·접미 자리와 이미 붙은 옵션군을 확인해 판단한다. 각 변경의 검증 결과와 다음 재개 위치를 같은 파일에 기록한다.
 
@@ -76,10 +76,16 @@
 - [일반 포인트 경로 입력](../data/evidence/in-game/2026-12-26-passive-route-targets.json)은 12월 26일 듀얼리스트 할당과 일반 포인트 6개를 사용한다. 할당 76개 중 경로에 연결된 노드 75개를 사용하고, 연결이 하나인 기존 주얼 소켓은 유지한 상태로 계산한다.
 - 공식 클래스별 표기 교체 매핑 223개를 추가했다. 듀얼리스트의 Exposed Wounds 경로에 실제로 연결된 세 노드는 이 클래스의 표시와 효과를 사용한다. 스냅샷의 GGG 원본 커밋과 실행 카탈로그의 커밋이 달라지면 경로 재검토 상태를 남긴다.
 - 로컬 카탈로그에서 단일 목표 8개, 두 목표 조합 3개를 확인했다. Redblade Discipline은 2점, Blood of Rage는 5점이다. Saqawal’s Hide와 Saqawal’s Talon은 공통 노드 두 개를 쓰는 4점 경로가 나왔다. 경로는 보관 그래프에서 계산한 일반 포인트 후보이며 전직·무기 세트 포인트에는 적용하지 않는다.
-- [CDN 78회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51928391156)가 커밋 `ddc7c99`에서 시작점 6개의 기존 회귀 검사와 캐릭터 경로 검사를 통과했다. [경로 산출물](../archive/passive-routes/2026-12-26-1a72b08.json)은 GitHub 산출물 `17904636138`과 로컬 결과가 같은 것을 확인해 Git에 보존했다. 다음 재개 지점은 8단계 리그·스탠다드 공식 근거와 조회 전 확인이다.
+- [CDN 78회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51928391156)가 커밋 `ddc7c99`에서 시작점 6개의 기존 회귀 검사와 캐릭터 경로 검사를 통과했다. [경로 산출물](../archive/passive-routes/2026-12-26-1a72b08.json)은 GitHub 산출물 `17904636138`과 로컬 결과가 같은 것을 확인해 Git에 보존했다. 이어지는 8단계에서 공식 리그 근거와 조회 전 확인을 연결했다.
 
 ## 조회의 리그·스탠다드 판별
 
 - [1.0.1 조회 근거](../data/league-context/poe2-1.0.1.json)의 공식 패치 자료를 기준으로 게임 카탈로그 아이템 ID 3개와 일반 거래 리그 두 곳을 연결했다. 박쥐 우상은 Conquerors of Wraeclast 획득 근거를 확인했고, 보유 가능 리그는 증거를 대기한다. 도전과제 보상 Lordsworn은 획득 리그를 확정한다.
 - 로컬에서 실제 카탈로그의 아이템 ID 3건과 조회 결과 5건을 검사했다. 현재 조회는 CDN 변경과 배급사 공지 확인 상태를 먼저 읽는다. [조회 기준](league-query-context.md)에 표시 패치, 모드, 관측 시각과 보유 근거 기준을 기록했다.
-- 재개 지점은 CDN 산출물의 `league-context-audit.json`과 버전 감시의 `LEAGUE_NEWS` 결과 확인이다.
+- [CDN 79회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51929427208)의 통합 산출물 `17905146465`에서 [리그 조회 결과](../archive/league-context/poe2-1.0.1-51929427208.json)가 로컬 결과와 같았다. [버전 감시 6회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51929427156)와 [7회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51929955725)는 CDN이 그대로인 상태에서 공지 확인 실패를 저장하고 현재 조회를 재검토로 표시했다. 다음 실행은 Steam의 앱 공지 피드까지 확인한다.
+
+## 공개 빌드 표본
+
+- [poe.ninja 표본 기록](../data/evidence/build-cohorts/2026-12-26-master-at-arms-dual-sword.json)은 Conquerors of Wraeclast에서 마스터 앳 암즈, Dual Sword, 주 스킬 Physical 태그, Rage III를 적용했다. 최신 표본은 1,073명에 표시 레벨 90–99, Week 1은 900명에 표시 레벨 85–97이다.
+- 최신 공개 비율은 거인의 피 86%, Eviscerate 90%, Sword Slash 30%다. 페이지에 표시된 반올림 비율을 보존한다. 일반 패시브 채택률과 투자 순서를 확인하려면 추가 근거가 필요하다. 제공 화면에서 확인 가능한 레벨 범위와 패치 근거가 맞을 때 증감률을 계산한다.
+- [poe.ninja API 문서](https://poe.ninja/docs/api)는 외부 사용을 경제 조회 API에 제공한다. 빌드 분석은 공개 화면에서 확인한 수치를 보존하며, 캐릭터 단위 투자 경로와 집계 자동화는 사용할 수 있는 데이터 제공 범위를 확인한 뒤 이어간다.

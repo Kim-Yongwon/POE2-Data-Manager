@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "observed_on": "2026-12-26",
+  "provider": "poe.ninja",
+  "source_kind": "Public filtered build summary",
+  "viewer_baseline": {
+    "character_level": 62,
+    "recorded_on": "2026-12-25",
+    "evidence": "data/evidence/in-game/2026-12-25-loadout.json"
+  },
+  "snapshots": [
+    {
+      "label": "Week 1",
+      "url": "https://poe.ninja/poe2/builds/conquerorsofwraeclast?class=Master+at+Arms&weaponmode=Dual+Sword&traits=Physical&allskills=Rage+III&heatmap=true&timemachine=week-1",
+      "filters": {
+        "league": "poe2-conquerors-of-wraeclast",
+        "mode": "trade",
+        "ascendancy": "Master at Arms",
+        "weapon": "Dual Sword",
+        "main_skill_trait": "Physical",
+        "included_skill": "Rage III"
+      },
+      "shown_level_range": [
+        85,
+        97
+      ],
+      "sample_size": 900,
+      "verified_patch_snapshot": null,
+      "metrics": [
+        {
+          "kind": "keystone",
+          "name": "Giant's Blood",
+          "rounded_percent": 66
+        },
+        {
+          "kind": "main_skill",
+          "name": "Eviscerate",
+          "rounded_percent": 77
+        },
+        {
+          "kind": "main_skill",
+          "name": "Sword Slash",
+          "rounded_percent": 33
+        }
+      ]
+    },
+    {
+      "label": "Latest snapshot",
+      "url": "https://poe.ninja/poe2/builds/conquerorsofwraeclast?class=Master+at+Arms&weaponmode=Dual+Sword&traits=Physical&allskills=Rage+III&heatmap=true",
+      "filters": {
+        "league": "poe2-conquerors-of-wraeclast",
+        "mode": "trade",
+        "ascendancy": "Master at Arms",
+        "weapon": "Dual Sword",
+        "main_skill_trait": "Physical",
+        "included_skill": "Rage III"
+      },
+      "shown_level_range": [
+        90,
+        99
+      ],
+      "sample_size": 1073,
+      "verified_patch_snapshot": null,
+      "metrics": [
+        {
+          "kind": "keystone",
+          "name": "Giant's Blood",
+          "rounded_percent": 86
+        },
+        {
+          "kind": "main_skill",
+          "name": "Eviscerate",
+          "rounded_percent": 90
+        },
+        {
+          "kind": "main_skill",
+          "name": "Sword Slash",
+          "rounded_percent": 30
+        }
+      ]
+    }
+  ],
+  "scope_notes": [
+    "Percentages are rounded figures shown by the public filters. A character can appear under multiple main skills.",
+    "The provider's Dual Sword configuration and Rage III filter define the cohort. Per-set allocation and combat triggers require profile-level observations.",
+    "The public heatmap supplies a visual reference. Ordinary passive frequencies and investment order require further evidence.",
+    "The current source graph allows two-handed martial weapons to be held in one hand with Giant's Blood. Its adoption is a high-level build reference."
+  ]
+}

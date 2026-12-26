@@ -1,0 +1,129 @@
+{
+  "status": "CATALOGUE_IDENTITIES_MATCH",
+  "patch": "1.0.1.2.2",
+  "items": [
+    {
+      "name": "Bat Idol",
+      "id": "Metadata/Items/SoulCores/IdolBat",
+      "row": 738
+    },
+    {
+      "name": "Enriched Crimson Amulet",
+      "id": "Metadata/Items/Amulets/FourAmuletVampire1",
+      "row": 2622
+    },
+    {
+      "name": "Enriched Bloodstone Amulet",
+      "id": "Metadata/Items/Amulets/FourAmuletVampire2",
+      "row": 2623
+    }
+  ],
+  "lookups": [
+    {
+      "name": "박쥐 우상",
+      "kind": "ACQUISITION",
+      "status": "SUPPORTED_CONTEXT",
+      "candidates": [
+        "Conquerors of Wraeclast",
+        "Standard"
+      ],
+      "unknown": [
+        [
+          "Metadata/Items/SoulCores/IdolBat",
+          "poe2-standard"
+        ]
+      ],
+      "conflicts": [],
+      "universe_complete": true,
+      "supported": {
+        "Conquerors of Wraeclast": [
+          "https://pathofexile2.com/br/community/post/24252"
+        ]
+      },
+      "items": [
+        "Metadata/Items/SoulCores/IdolBat"
+      ]
+    },
+    {
+      "name": "Bat Idol",
+      "kind": "POSSESSION",
+      "status": "UNVERIFIED_CONTEXT",
+      "candidates": [
+        "Conquerors of Wraeclast",
+        "Standard"
+      ],
+      "unknown": [
+        [
+          "Metadata/Items/SoulCores/IdolBat",
+          "poe2-conquerors-of-wraeclast"
+        ],
+        [
+          "Metadata/Items/SoulCores/IdolBat",
+          "poe2-standard"
+        ]
+      ],
+      "conflicts": [],
+      "universe_complete": true,
+      "supported": {},
+      "items": [
+        "Metadata/Items/SoulCores/IdolBat"
+      ]
+    },
+    {
+      "name": "Lordsworn Armour Set",
+      "kind": "ACQUISITION",
+      "status": "UNIQUE_CONTEXT",
+      "candidates": [
+        "Conquerors of Wraeclast"
+      ],
+      "unknown": [],
+      "conflicts": [],
+      "universe_complete": true,
+      "supported": {
+        "Conquerors of Wraeclast": [
+          "https://pathofexile2.com/community/post/683/comment/1569"
+        ]
+      },
+      "items": [
+        "challenge-reward:lordsworn-armour-set"
+      ]
+    },
+    {
+      "name": "Enriched Crimson Amulet",
+      "kind": "ORIGIN",
+      "status": "SUPPORTED_CONTEXT",
+      "candidates": [
+        "Conquerors of Wraeclast",
+        "Standard"
+      ],
+      "unknown": [
+        [
+          "Metadata/Items/Amulets/FourAmuletVampire1",
+          "poe2-standard"
+        ]
+      ],
+      "conflicts": [],
+      "universe_complete": true,
+      "supported": {
+        "Conquerors of Wraeclast": [
+          "https://pathofexile2.com/br/community/post/24252"
+        ]
+      },
+      "items": [
+        "Metadata/Items/Amulets/FourAmuletVampire1"
+      ]
+    },
+    {
+      "name": "Unreviewed item",
+      "kind": "ACQUISITION",
+      "status": "UNVERIFIED_CONTEXT",
+      "unresolved_items": [
+        "unreviewed item"
+      ],
+      "candidates": [
+        "Conquerors of Wraeclast",
+        "Standard"
+      ]
+    }
+  ]
+}

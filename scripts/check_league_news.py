@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import re
 from urllib.error import URLError
+from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
 
@@ -24,12 +25,22 @@ def publication_time(timestamp):
     return datetime.fromtimestamp(timestamp, tz=timezone.utc).isoformat()
 
 
+def publisher_post(row):
+    if row["feedname"] != "steam_community_announcements":
+        return False
+    link = urlsplit(row["url"])
+    paths = {
+        "steamcommunity.com": (f"/games/{APP_ID}/announcements/", f"/ogg/{APP_ID}/announcements/"),
+        "store.steampowered.com": (f"/news/app/{APP_ID}/",),
+    }
+    return link.scheme in ("http", "https") and link.path.startswith(paths.get(link.hostname, ()))
+
+
 def parse_news(payload):
     news = payload["appnews"]
-    if news["appid"] != APP_ID or not isinstance(news["newsitems"], list):
+    if str(news["appid"]) != str(APP_ID) or not isinstance(news["newsitems"], list):
         raise ValueError("Unexpected Steam News response")
-    posts = [row for row in news["newsitems"]
-             if row["feedname"] == "steam_community_announcements" and not row["is_external_url"]]
+    posts = [row for row in news["newsitems"] if publisher_post(row)]
     if not posts:
         raise ValueError("No publisher announcements")
     published = {str(row["gid"]): publication_time(row["date"]) for row in posts}
@@ -48,6 +59,7 @@ def check_news(previous, now):
     checked_at = now.isoformat()
     report = {**previous, "schema_version": 1, "checked_at": checked_at, "source_url": NEWS_URL}
     report.pop("http_status", None)
+    report.pop("error_reason", None)
     try:
         request = Request(NEWS_URL, headers={"User-Agent": "POE2-Data-Manager"})
         with urlopen(request, timeout=18) as response:
@@ -57,6 +69,8 @@ def check_news(previous, now):
         news = parse_news(json.loads(raw))
     except (URLError, TimeoutError, ValueError, KeyError, TypeError, OverflowError, OSError) as err:
         report.update(status="UNAVAILABLE", error_type=type(err).__name__)
+        if type(err) is ValueError:
+            report["error_reason"] = str(err)
         if hasattr(err, "code"):
             report["http_status"] = err.code
         return report
@@ -77,5 +91,5 @@ if __name__ == "__main__":
     report["client_patch_at_check"] = upstream["CDN"]["patch"]
     STATUS_PATH.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
     print("LEAGUE_NEWS", json.dumps({
-        key: report.get(key) for key in ("status", "checked_at", "last_success_at", "error_type", "http_status")
+        key: report.get(key) for key in ("status", "checked_at", "last_success_at", "error_type", "error_reason", "http_status")
     } | {"announcements": len(report.get("announcements", []))}))

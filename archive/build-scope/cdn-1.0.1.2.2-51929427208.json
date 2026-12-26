@@ -1,0 +1,466 @@
+{
+  "patch": "1.0.1.2.2",
+  "source_run": "51929427208",
+  "version_key": "89b9bb7ea3dab303af0cd3f8f3ca84ee74e147bda7ad70ac7334f9b4c8d88a38",
+  "status": "REFERENCE_CANDIDATES",
+  "scope": "Archived skill effects, weapon gates, stat sets and raw resource rows",
+  "requires_game_evidence": [
+    "actual damage",
+    "skill timing",
+    "resource use and effect stacking"
+  ],
+  "samples": [
+    {
+      "use": "쌍수 검 기본 대조",
+      "active_id": "player_melee_sword_sword",
+      "active_row": 779,
+      "effect_row": 6,
+      "effect_id": "MeleeSwordSwordPlayer",
+      "displayed_name": "Sword Slash",
+      "minion_type": null,
+      "effect_variants": [
+        "MeleeSwordSwordPlayer",
+        "MeleeSwordSwordRogueExile"
+      ],
+      "type_flags": [
+        "Attack",
+        "Hit",
+        "Strike",
+        "Melee",
+        "Area",
+        "AttackInPlace",
+        "ConsumesCoating",
+        "ReadiedSkill",
+        "Sustained",
+        "SpecialAncestralBoost",
+        "CreatesSandDisk",
+        "Duration"
+      ],
+      "weapon_requirements": [
+        "Any Sword"
+      ],
+      "stat_sets": [
+        {
+          "row_index": 5,
+          "field": "StatSet",
+          "stat_set": "MeleeSwordSwordPlayer"
+        },
+        {
+          "row_index": 22,
+          "field": "AdditionalStatSets",
+          "stat_set": "MeleeReadiedSlashPlayer"
+        },
+        {
+          "row_index": 23,
+          "field": "AdditionalStatSets",
+          "stat_set": "MeleeReadiedSlashBloodPlayer"
+        },
+        {
+          "row_index": 24,
+          "field": "AdditionalStatSets",
+          "stat_set": "MeleeReadiedSlashSandPlayer"
+        }
+      ],
+      "tested_stats": [
+        {
+          "source_row": 22,
+          "field": "ImplicitStats",
+          "stat_id": "display_skill_hits_with_both_weapons_when_dual_wielding"
+        }
+      ],
+      "raw_resource_rows": [
+        {
+          "level": 1,
+          "reservation": 0,
+          "cost_amounts": [
+            0
+          ]
+        },
+        {
+          "level": 20,
+          "reservation": 0,
+          "cost_amounts": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "use": "번개 투사체 주문",
+      "active_id": "spark",
+      "active_row": 49,
+      "effect_row": 38,
+      "effect_id": "SparkPlayer",
+      "displayed_name": "Spark",
+      "minion_type": null,
+      "effect_variants": [
+        "SparkPlayer",
+        "SparkRogueExileSorceress2"
+      ],
+      "type_flags": [
+        "Spell",
+        "Projectile",
+        "ProjectilesFromUser",
+        "Hit",
+        "Duration",
+        "Totemable",
+        "Multicastable",
+        "Triggerable",
+        "Lightning",
+        "Unleashable",
+        "Invokable",
+        "UsableWhileMoving",
+        "ConsumesInfusion"
+      ],
+      "weapon_requirements": [],
+      "stat_sets": [
+        {
+          "row_index": 42,
+          "field": "StatSet",
+          "stat_set": "SparkPlayer"
+        },
+        {
+          "row_index": 43,
+          "field": "AdditionalStatSets",
+          "stat_set": "SparkColdInfusedPlayer"
+        }
+      ],
+      "tested_stats": [
+        {
+          "source_row": 42,
+          "field": "ConstantStats",
+          "stat_id": "base_skill_effect_duration"
+        }
+      ],
+      "raw_resource_rows": [
+        {
+          "level": 1,
+          "reservation": 0,
+          "cost_amounts": [
+            5
+          ]
+        },
+        {
+          "level": 20,
+          "reservation": 0,
+          "cost_amounts": [
+            56
+          ]
+        }
+      ]
+    },
+    {
+      "use": "혼돈 타격과 지속 피해",
+      "active_id": "essence_drain",
+      "active_row": 234,
+      "effect_row": 91,
+      "effect_id": "EssenceDrainPlayer",
+      "displayed_name": "Essence Drain",
+      "minion_type": null,
+      "effect_variants": [
+        "EssenceDrainPlayer",
+        "EssenceDrainRogueExileWitch2"
+      ],
+      "type_flags": [
+        "Spell",
+        "Projectile",
+        "ProjectilesFromUser",
+        "Duration",
+        "Totemable",
+        "Multicastable",
+        "DamageOverTime",
+        "Chaos",
+        "Hit",
+        "Triggerable",
+        "Unleashable",
+        "UsableWhileMoving",
+        "AppliesDecay"
+      ],
+      "weapon_requirements": [],
+      "stat_sets": [
+        {
+          "row_index": 105,
+          "field": "StatSet",
+          "stat_set": "EssenceDrainPlayer"
+        },
+        {
+          "row_index": 106,
+          "field": "AdditionalStatSets",
+          "stat_set": "EssenceDrainDotPlayer"
+        }
+      ],
+      "tested_stats": [
+        {
+          "source_row": 106,
+          "field": "ImplicitStats",
+          "stat_id": "inflict_decay_as_dot_child_buff"
+        },
+        {
+          "source_row": 106,
+          "field": "ImplicitStats",
+          "stat_id": "spell_damage_modifiers_apply_to_skill_dot"
+        }
+      ],
+      "raw_resource_rows": [
+        {
+          "level": 1,
+          "reservation": 0,
+          "cost_amounts": [
+            5
+          ]
+        },
+        {
+          "level": 20,
+          "reservation": 0,
+          "cost_amounts": [
+            57
+          ]
+        }
+      ]
+    },
+    {
+      "use": "예약형 소환",
+      "active_id": "summon_skeleton_arsonist",
+      "active_row": 289,
+      "effect_row": 100,
+      "effect_id": "SummonSkeletalArsonistsPlayer",
+      "displayed_name": "Skeletal Arsonist Minion",
+      "minion_type": 9,
+      "effect_variants": [
+        "SummonSkeletalArsonistsPlayer"
+      ],
+      "type_flags": [
+        "Minion",
+        "MinionsCanExplode",
+        "CreatesMinion",
+        "CreatesUndeadMinion",
+        "CreatesSkeletonMinion",
+        "HasReservation",
+        "Persistent",
+        "MultipleReservation",
+        "Fire",
+        "CommandableMinion",
+        "Detonator"
+      ],
+      "weapon_requirements": [],
+      "stat_sets": [
+        {
+          "row_index": 117,
+          "field": "StatSet",
+          "stat_set": "SummonSkeletalArsonistsPlayer"
+        }
+      ],
+      "tested_stats": [
+        {
+          "source_row": 117,
+          "field": "ConstantStats",
+          "stat_id": "display_minion_monster_type"
+        },
+        {
+          "source_row": 117,
+          "field": "ImplicitStats",
+          "stat_id": "is_resummoning_minion"
+        }
+      ],
+      "raw_resource_rows": [
+        {
+          "level": 1,
+          "reservation": 90,
+          "cost_amounts": []
+        },
+        {
+          "level": 20,
+          "reservation": 39,
+          "cost_amounts": []
+        }
+      ]
+    },
+    {
+      "use": "전투 지팡이와 권능 충전",
+      "active_id": "falling_thunder",
+      "active_row": 644,
+      "effect_row": 53,
+      "effect_id": "FallingThunderPlayer",
+      "displayed_name": "Falling Thunder",
+      "minion_type": null,
+      "effect_variants": [
+        "FallingThunderPlayer"
+      ],
+      "type_flags": [
+        "Attack",
+        "Hit",
+        "Melee",
+        "Area",
+        "Slam",
+        "Projectile",
+        "RangedAttack",
+        "ProjectilesNotFromUser",
+        "Lightning",
+        "ConsumesCharges",
+        "SkillConsumesPowerChargesOnUse",
+        "AttackInPlace"
+      ],
+      "weapon_requirements": [
+        "Quarterstaff"
+      ],
+      "stat_sets": [
+        {
+          "row_index": 59,
+          "field": "StatSet",
+          "stat_set": "FallingThunderPlayer"
+        },
+        {
+          "row_index": 60,
+          "field": "AdditionalStatSets",
+          "stat_set": "FallingThunderProjectilePlayer"
+        }
+      ],
+      "tested_stats": [
+        {
+          "source_row": 60,
+          "field": "ConstantStats",
+          "stat_id": "lightning_strike_base_number_of_projectiles_per_power_charge"
+        },
+        {
+          "source_row": 60,
+          "field": "ImplicitStats",
+          "stat_id": "zero_projectiles_if_no_power_charges"
+        }
+      ],
+      "raw_resource_rows": [
+        {
+          "level": 1,
+          "reservation": 0,
+          "cost_amounts": [
+            11
+          ]
+        },
+        {
+          "level": 20,
+          "reservation": 0,
+          "cost_amounts": [
+            76
+          ]
+        }
+      ]
+    },
+    {
+      "use": "방패 방어",
+      "active_id": "shield_block",
+      "active_row": 765,
+      "effect_row": 373,
+      "effect_id": "ShieldBlockPlayer",
+      "displayed_name": "Raise Shield",
+      "minion_type": null,
+      "effect_variants": [
+        "ShieldBlockPlayer",
+        "ShieldBlockRogueExileWarrior2"
+      ],
+      "type_flags": [
+        "Channel",
+        "ShieldSkill",
+        "UsableWhileMoving",
+        "Attack",
+        "Hit",
+        "Area",
+        "Physical",
+        "Melee",
+        "ActiveBlock",
+        "CanCancelActions",
+        "NotUsedByDuplicants",
+        "DoesNotBreakStealth"
+      ],
+      "weapon_requirements": [
+        "Any ArmouredShield or ThrownShield"
+      ],
+      "stat_sets": [
+        {
+          "row_index": 461,
+          "field": "StatSet",
+          "stat_set": "ShieldBlockPlayer"
+        }
+      ],
+      "tested_stats": [
+        {
+          "source_row": 461,
+          "field": "ConstantStats",
+          "stat_id": "active_block_light_stun_threshold_+%_final"
+        }
+      ],
+      "raw_resource_rows": [
+        {
+          "level": 1,
+          "reservation": 0,
+          "cost_amounts": [
+            0,
+            0
+          ]
+        },
+        {
+          "level": 20,
+          "reservation": 0,
+          "cost_amounts": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "use": "창 공격과 출혈",
+      "active_id": "rake",
+      "active_row": 979,
+      "effect_row": 468,
+      "effect_id": "RakePlayer",
+      "displayed_name": "Rake",
+      "minion_type": null,
+      "effect_variants": [
+        "RakePlayer",
+        "RakeRogueExileHuntress2"
+      ],
+      "type_flags": [
+        "Attack",
+        "Hit",
+        "Melee",
+        "Area",
+        "Strike",
+        "Spear",
+        "Physical",
+        "Movement"
+      ],
+      "weapon_requirements": [
+        "Spear"
+      ],
+      "stat_sets": [
+        {
+          "row_index": 591,
+          "field": "StatSet",
+          "stat_set": "RakePlayer"
+        }
+      ],
+      "tested_stats": [
+        {
+          "source_row": 591,
+          "field": "ConstantStats",
+          "stat_id": "base_chance_to_inflict_bleeding_%"
+        }
+      ],
+      "raw_resource_rows": [
+        {
+          "level": 1,
+          "reservation": 0,
+          "cost_amounts": [
+            6
+          ]
+        },
+        {
+          "level": 20,
+          "reservation": 0,
+          "cost_amounts": [
+            40
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -18,7 +18,7 @@
 | 4 | 전투와 아이템 상성 검증 | 툴팁 검산 완료 · 실전 계측 대기 | [전투 회귀 검사 21회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51868629365) 통과. 패시브 공속 13%와 쌍수 조건 17%, 발동 조건 예제 8건을 확인. 실제 타격·폭파·출혈·격노 중첩은 관측 필요 |
 | 5 | 장비·제작 비교 | 완료 · 표시 수치와 일반 옵션 후보 | 두 무기의 표시 피해 DPS와 혼백 가시등의 일반 옵션 후보 6건을 대조했다. [CDN 77회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51870336834)와 [전투 회귀 22회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51870336838) 통과 |
 | 6 | 패시브·빌드 분석 | 완료 · 경로 계산과 공개 표본 확보 | [CDN 78회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51928391156)에서 실제 할당 76개 기준 경로 8개와 조합 3개를 확인. poe.ninja의 두 스냅샷 표본을 저장했고 같은 패치·레벨 범위의 비교는 대기 |
-| 7 | 다른 빌드로 확장 | 로컬 통과 · GitHub 확인 대기 | 일반 공격, 주문, 혼돈 지속 피해, 예약형 소환, 충전 소모, 방패 방어, 창 출혈의 원본 참조 확인 |
+| 7 | 다른 빌드로 확장 | 완료 · 원본 참조 범위 | [빌드 참조 검사 1회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51931182803)에서 Git 보존본 두 개 복원과 실제 스킬 참조 7건 확인 |
 | 8 | 조회의 리그·스탠다드 판별 | 완료 · 일반 거래 리그 조회 | [CDN 79회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51929427208)에서 실제 ID 3개와 조회 5건 검증 |
 | 별도 | 브라우저 서비스 | 별도 논의 | 조회 화면의 범위 결정 |
 
@@ -87,7 +87,7 @@
 ## 공개 빌드 표본
 
 - [poe.ninja 표본 기록](../data/evidence/build-cohorts/2026-12-26-master-at-arms-dual-sword.json)은 Conquerors of Wraeclast에서 마스터 앳 암즈, Dual Sword, 주 스킬 Physical 태그, Rage III를 적용했다. 최신 표본은 1,073명에 표시 레벨 90–99, Week 1은 900명에 표시 레벨 85–97이다.
-- 최신 공개 비율은 거인의 피 86%, Eviscerate 90%, Sword Slash 30%다. 페이지에 표시된 반올림 비율을 보존한다. 일반 패시브 채택률과 투자 순서를 확인하려면 추가 근거가 필요하다. 제공 화면에서 확인 가능한 레벨 범위와 패치 근거가 맞을 때 증감률을 계산한다.
+- 최신 공개 비율은 거인의 피 86%, Eviscerate 90%, Sword Slash 30%다. 페이지에 표시된 반올림 비율을 보존한다. 같은 화면에서 희귀 양손검을 쓰는 프로필도 86%로 표시됐다. 공개 히트맵은 Heavy Blade 45.01%와 Iron Reflexes 43.06%를 표시했다. 제공 화면의 레벨 범위와 패치 근거가 맞을 때 주간 증감률을 계산한다.
 - [poe.ninja API 문서](https://poe.ninja/docs/api)는 외부 사용을 경제 조회 API에 제공한다. 빌드 분석은 공개 화면에서 확인한 수치를 보존하며, 캐릭터 단위 투자 경로와 집계 자동화는 사용할 수 있는 데이터 제공 범위를 확인한 뒤 이어간다.
 
 - [공개 빌드 표본 1회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51930396029)가 레벨 범위 차이와 패치 미확인 상태를 보고했다. 원본 관측과 비교 결과를 다시 수집할 필요 없이 공개 표본 기록과 산출물 `17905028714`에서 확인할 수 있다.
@@ -101,4 +101,10 @@
 
 - [참조 검사 자료](../data/evidence/build-scope/cdn-1.0.1.2.2.json)는 쌍수 검 대조 사례와 Spark, Essence Drain, Skeletal Arsonist, Falling Thunder, Raise Shield, Rake를 다룬다. 스킬 ID를 구분한 뒤 효과, 무기 제한, 타입, 스탯 세트와 원본 자원 행을 연결한다.
 - 로컬에서 7개가 통과했다. Essence Drain의 타격과 지속 피해 스탯 세트, Falling Thunder의 근접과 투사체 스탯 세트가 각각 연결됐다. 실제 피해와 타격 간격, 자원 사용량 및 중첩량은 게임 계측과 연결해야 한다.
-- 다음 재개 지점은 Git의 압축 카탈로그 두 개를 복원하는 GitHub 실행과 결과 확인이다.
+- [빌드 참조 검사 1회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51931182803)가 `catalogue-archive`에서 압축본 해시와 SQLite 복원 해시를 모두 확인했다. [검증한 빌드 참조 결과](../archive/build-scope/cdn-1.0.1.2.2-51929427208.json)는 산출물 `17905955772`와 일치한다.
+
+## 작업 재개 체크포인트
+
+- 공개 최신 표본에서 거인의 피를 제외한 보조 표본은 146명이며 표시 레벨은 90–98이다. 이 그룹에서 희귀 한손검은 71%, 검 베기는 45%로 표시됐다. Heavy Blade 채택률은 41.78%이며 12월 26일 사용자 캡처의 일반 노드 ID 27290에 이미 배정돼 있다. 표본 필터, 공개 URL, 일반 노드 툴팁과 캡처 연결은 [표본 파일](../data/evidence/build-cohorts/2026-12-26-master-at-arms-dual-sword.json)에 있다.
+- 다음 주간 비교에는 같은 리그, 패치, 레벨 범위 및 무기 세트 기준을 확인할 수 있는 빌드 자료가 필요하다. 확인한 일반 노드 채택률은 해당 공개 표본에 한정한다. 실제 투자 순서와 나머지 일반 노드를 검증할 때 이 표본과 6포인트 경로 기록을 재사용한다.
+- 인게임 계측은 4단계의 재현 지점에서 이어간다. 브라우저 서비스의 확인 항목은 [조회 기준](league-query-context.md)에 있다.

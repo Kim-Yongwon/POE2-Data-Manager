@@ -6,6 +6,7 @@ on:
       - 'scripts/build_cohort_history.py'
       - 'scripts/league_context.py'
       - 'data/evidence/build-cohorts/*.json'
+      - 'data/evidence/in-game/*-passive-snapshot.json'
   workflow_dispatch:
 permissions:
   contents: read

@@ -7,6 +7,21 @@ import sqlite3
 from league_context import EVIDENCE_PATH, comparable, load_lookup_evidence
 
 
+def validate_recorded_allocations(capture):
+    observed = capture.get("viewer_allocation")
+    if not observed:
+        return []
+    snapshot = json.loads(Path(observed["evidence"]).read_text())
+    if (snapshot["observed_date"] != observed["observed_on"]
+            or snapshot["graph"]["source_commit"] != observed["graph_revision"]):
+        raise ValueError("Recorded character allocation source differs")
+    allocated = set(snapshot["allocated_node_ids"])
+    for match in observed["expected_allocated"]:
+        if match["passive_id"] not in allocated:
+            raise ValueError(f"Missing recorded allocation for {match['name']}")
+    return observed["expected_allocated"]
+
+
 def reconcile_snapshots(capture, db):
     previous, latest = capture["snapshots"]
     reasons = []
@@ -42,8 +57,10 @@ def reconcile_snapshots(capture, db):
         "status": "REVIEW_REQUIRED" if reasons else "COMPARABLE",
         "comparison_reasons": reasons,
         "snapshots": capture["snapshots"],
+        "supplementary_cohorts": capture.get("supplementary_cohorts", []),
         "change_from_previous": deltas,
         "viewer_level": level,
+        "viewer_recorded_allocations": validate_recorded_allocations(capture),
         "higher_level_reference": level < latest["shown_level_range"][0],
         "scope_notes": capture["scope_notes"],
     }
@@ -66,6 +83,7 @@ if __name__ == "__main__":
         print("BUILD_COHORT", json.dumps({
             "status": report["status"], "reasons": report["comparison_reasons"],
             "sample_sizes": [s["sample_size"] for s in report["snapshots"]],
+            "supplementary_sizes": [s["sample_size"] for s in report["supplementary_cohorts"]],
             "higher_level_reference": report["higher_level_reference"],
         }))
     else:

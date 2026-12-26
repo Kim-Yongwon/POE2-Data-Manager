@@ -1,0 +1,62 @@
+name: Archived build scope audit
+on:
+  workflow_run:
+    workflows: ["Durable client catalogue archive"]
+    types: [completed]
+    branches: [main]
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-scope.yml'
+      - 'scripts/audit_build_scope.py'
+      - 'data/evidence/build-scope/*.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: >
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Restore the archived databases and verify their checksums
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin refs/heads/catalogue-archive
+          subject=$(git log -1 --format=%s FETCH_HEAD)
+          [[ "$subject" =~ ^Archive\ client\ catalogue\ from\ run\ ([0-9]+)$ ]]
+          archived="runs/${BASH_REMATCH[1]}"
+          mkdir -p /tmp/archives /tmp/build-scope
+          git show "FETCH_HEAD:$archived/manifest.json" > /tmp/archives/manifest.json
+          for database in equipment passives; do
+            filename=$(jq -er --arg db "$database" '.databases[$db].file' /tmp/archives/manifest.json)
+            [[ "$filename" =~ ^(optional-catalog|classified-passives)\.sqlite\.zst$ ]]
+            git show "FETCH_HEAD:$archived/$filename" > "/tmp/archives/$filename"
+            compressed=$(jq -er --arg db "$database" '.databases[$db].compressed_sha256' /tmp/archives/manifest.json)
+            echo "$compressed  /tmp/archives/$filename" | sha256sum -c -
+            restored="/tmp/archives/${filename%.zst}"
+            zstd -dq "/tmp/archives/$filename" -o "$restored"
+            raw=$(jq -er --arg db "$database" '.databases[$db].sha256' /tmp/archives/manifest.json)
+            echo "$raw  $restored" | sha256sum -c -
+          done
+      - name: Verify representative build reference cases
+        run: |
+          set -euo pipefail
+          patch=$(jq -er '.sources.CDN.patch' /tmp/archives/manifest.json)
+          [[ "$patch" =~ ^[0-9]+([.][0-9]+)+$ ]]
+          fixture="data/evidence/build-scope/cdn-$patch.json"
+          if test ! -f "$fixture"; then
+            jq -n --arg patch "$patch" '{status:"PATCH_REVIEW_REQUIRED",patch:$patch}' | tee /tmp/build-scope/report.json
+            exit 0
+          fi
+          python3 scripts/audit_build_scope.py /tmp/archives/optional-catalog.sqlite /tmp/archives/manifest.json "$fixture" --output /tmp/build-scope/report.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: archived-build-scope
+          path: /tmp/build-scope/
+          retention-days: 90
+          if-no-files-found: error

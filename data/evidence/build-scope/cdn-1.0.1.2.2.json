@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "patch": "1.0.1.2.2",
+  "scope": "Build reference samples from the archived client catalogue",
+  "cases": [
+    {
+      "use": "쌍수 검 기본 대조",
+      "active": "player_melee_sword_sword",
+      "effect": "MeleeSwordSwordPlayer",
+      "tags": [
+        "Attack",
+        "Strike",
+        "ReadiedSkill"
+      ],
+      "weapon": "Any Sword",
+      "stat_sets": [
+        "MeleeSwordSwordPlayer",
+        "MeleeReadiedSlashPlayer"
+      ],
+      "stats": [
+        "display_skill_hits_with_both_weapons_when_dual_wielding"
+      ]
+    },
+    {
+      "use": "번개 투사체 주문",
+      "active": "spark",
+      "effect": "SparkPlayer",
+      "tags": [
+        "Spell",
+        "Projectile",
+        "Lightning"
+      ],
+      "weapon": null,
+      "stat_sets": [
+        "SparkPlayer",
+        "SparkColdInfusedPlayer"
+      ],
+      "stats": [
+        "base_skill_effect_duration"
+      ]
+    },
+    {
+      "use": "혼돈 타격과 지속 피해",
+      "active": "essence_drain",
+      "effect": "EssenceDrainPlayer",
+      "tags": [
+        "Spell",
+        "Hit",
+        "DamageOverTime",
+        "Chaos"
+      ],
+      "weapon": null,
+      "stat_sets": [
+        "EssenceDrainPlayer",
+        "EssenceDrainDotPlayer"
+      ],
+      "stats": [
+        "spell_damage_modifiers_apply_to_skill_dot",
+        "inflict_decay_as_dot_child_buff"
+      ]
+    },
+    {
+      "use": "예약형 소환",
+      "active": "summon_skeleton_arsonist",
+      "effect": "SummonSkeletalArsonistsPlayer",
+      "tags": [
+        "Minion",
+        "HasReservation",
+        "CreatesMinion"
+      ],
+      "weapon": null,
+      "stat_sets": [
+        "SummonSkeletalArsonistsPlayer"
+      ],
+      "stats": [
+        "is_resummoning_minion",
+        "display_minion_monster_type"
+      ]
+    },
+    {
+      "use": "전투 지팡이와 권능 충전",
+      "active": "falling_thunder",
+      "effect": "FallingThunderPlayer",
+      "tags": [
+        "Attack",
+        "Slam",
+        "ConsumesCharges",
+        "SkillConsumesPowerChargesOnUse"
+      ],
+      "weapon": "Quarterstaff",
+      "stat_sets": [
+        "FallingThunderPlayer",
+        "FallingThunderProjectilePlayer"
+      ],
+      "stats": [
+        "zero_projectiles_if_no_power_charges",
+        "lightning_strike_base_number_of_projectiles_per_power_charge"
+      ]
+    },
+    {
+      "use": "방패 방어",
+      "active": "shield_block",
+      "effect": "ShieldBlockPlayer",
+      "tags": [
+        "ShieldSkill",
+        "Channel",
+        "ActiveBlock"
+      ],
+      "weapon": "Any ArmouredShield or ThrownShield",
+      "stat_sets": [
+        "ShieldBlockPlayer"
+      ],
+      "stats": [
+        "active_block_light_stun_threshold_+%_final"
+      ]
+    },
+    {
+      "use": "창 공격과 출혈",
+      "active": "rake",
+      "effect": "RakePlayer",
+      "tags": [
+        "Attack",
+        "Spear",
+        "Physical"
+      ],
+      "weapon": "Spear",
+      "stat_sets": [
+        "RakePlayer"
+      ],
+      "stats": [
+        "base_chance_to_inflict_bleeding_%"
+      ]
+    }
+  ]
+}

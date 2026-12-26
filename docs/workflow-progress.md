@@ -18,7 +18,7 @@
 | 4 | 전투와 아이템 상성 검증 | 툴팁 검산 완료 · 실전 계측 대기 | [전투 회귀 검사 21회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51868629365) 통과. 패시브 공속 13%와 쌍수 조건 17%, 발동 조건 예제 8건을 확인. 실제 타격·폭파·출혈·격노 중첩은 관측 필요 |
 | 5 | 장비·제작 비교 | 완료 · 표시 수치와 일반 옵션 후보 | 두 무기의 표시 피해 DPS와 혼백 가시등의 일반 옵션 후보 6건을 대조했다. [CDN 77회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51870336834)와 [전투 회귀 22회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51870336838) 통과 |
 | 6 | 패시브·빌드 분석 | 완료 · 경로 계산과 공개 표본 확보 | [CDN 78회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51928391156)에서 실제 할당 76개 기준 경로 8개와 조합 3개를 확인. poe.ninja의 두 스냅샷 표본을 저장했고 같은 패치·레벨 범위의 비교는 대기 |
-| 7 | 다른 빌드로 확장 | 대기 | 무기와 직업을 넓히고 주문·소환·지속 피해·방어·자원 적용 범위를 확인 |
+| 7 | 다른 빌드로 확장 | 로컬 통과 · GitHub 확인 대기 | 일반 공격, 주문, 혼돈 지속 피해, 예약형 소환, 충전 소모, 방패 방어, 창 출혈의 원본 참조 확인 |
 | 8 | 조회의 리그·스탠다드 판별 | 완료 · 일반 거래 리그 조회 | [CDN 79회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51929427208)에서 실제 ID 3개와 조회 5건 검증 |
 | 별도 | 브라우저 서비스 | 별도 논의 | 조회 화면의 범위 결정 |
 
@@ -40,7 +40,7 @@
 
 - 기존 6시간 감시에 공식 CDN 패치 번호를 추가했다. 세 원본의 동일한 조합은 같은 체크섬을 사용하고, 변경된 조합은 `archive/upstream/`에 기록한다.
 - CDN 검증과 GGG 패시브 보존을 필요한 경우 각각 요청한다. 동일 조합의 기존 요청 결과 또는 보존 기록을 확인하고, 요청한 패치가 달라졌으면 해당 실행에서 식별한다. [GitHub Actions 실행 규칙](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow)
-- 자동 요청으로 통과한 CDN 검증의 버전, 데이터 검사 지문, 실행 번호와 산출물 ID를 `archive/upstream-validation/`에 보존한다. 카탈로그 본문은 CI 보존 기간을 따르며, 실제 리그 공지·표준 전환 정보의 수집과 연결은 8단계에 남아 있다.
+- 자동 요청으로 통과한 CDN 검증의 버전, 데이터 검사 지문, 실행 번호와 산출물 ID를 `archive/upstream-validation/`에 보존한다. 2026년 12월 26일 검증 카탈로그 본문은 별도 Git 브랜치의 보존 기록에서 복구할 수 있다. 8단계는 공지 확인과 아이템 조회를 연결했다.
 - 로컬에서 패치 응답, 버전 기록의 반복 실행, 기존 요청 재사용, 다른 패치의 결과 보존 차단과 워크플로우 구문을 확인했다.
 
 ## 전투 계산과 아이템 발동 조건
@@ -95,4 +95,10 @@
 ## 전체 카탈로그 보존
 
 - [보존 워크플로](../.github/workflows/catalogue-archive.yml)는 검증된 CDN 실행에서 스킬·장비·제작 SQLite와 패시브 근거 SQLite를 받아 무결성, 외래 키, 압축 복원 해시를 확인한다. 별도 Git 브랜치 `catalogue-archive`의 실행별 폴더에 데이터베이스 두 개, 원본 버전, 패치 검사와 전체 검증 결과를 저장한다.
-- 로컬에서 두 SQLite의 복원 해시가 같음을 확인했다. 첫 보존 요청은 이미 통과한 CDN 79회차를 사용한다. 재개할 때는 새 수집 대신 초기 보존 실행에서 브랜치와 manifest를 확인한다.
+- [보존 1회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51930797234)는 CDN 79회차 산출물을 재사용했다. [보존 manifest](https://github.com/Kim-Yongwon/POE2-Data-Manager/blob/catalogue-archive/runs/51929427208/manifest.json)에 두 SQLite와 원본·압축본 체크섬을 저장했다. 스킬·장비·제작 DB 원본 행 226,296개, 패시브 DB 10,953개이며 압축본 두 개는 약 26.3 MiB다.
+
+## 다른 빌드 참조 범위
+
+- [참조 검사 자료](../data/evidence/build-scope/cdn-1.0.1.2.2.json)는 쌍수 검 대조 사례와 Spark, Essence Drain, Skeletal Arsonist, Falling Thunder, Raise Shield, Rake를 다룬다. 스킬 ID를 구분한 뒤 효과, 무기 제한, 타입, 스탯 세트와 원본 자원 행을 연결한다.
+- 로컬에서 7개가 통과했다. Essence Drain의 타격과 지속 피해 스탯 세트, Falling Thunder의 근접과 투사체 스탯 세트가 각각 연결됐다. 실제 피해와 타격 간격, 자원 사용량 및 중첩량은 게임 계측과 연결해야 한다.
+- 다음 재개 지점은 Git의 압축 카탈로그 두 개를 복원하는 GitHub 실행과 결과 확인이다.

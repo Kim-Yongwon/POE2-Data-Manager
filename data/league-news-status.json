@@ -1,8 +1,9 @@
 {
   "schema_version": 1,
-  "checked_at": "2026-12-26T09:39:30.387116+00:00",
+  "checked_at": "2026-12-26T09:44:26.765836+00:00",
   "source_url": "https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=2694490&count=30&maxlength=1&feeds=steam_community_announcements",
   "status": "UNAVAILABLE",
   "error_type": "ValueError",
-  "client_patch_at_check": "1.0.1.2.2"
+  "client_patch_at_check": "1.0.1.2.2",
+  "error_reason": "No publisher announcements"
 }

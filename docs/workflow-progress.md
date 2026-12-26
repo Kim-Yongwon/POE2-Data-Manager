@@ -16,8 +16,8 @@
 | 2 | 스킬·아이템 연결 | 완료 · 후보 분류 | 19개 상이 참조와 228개 역방향 미연결 스킬을 분류하고, 관측한 3개 스킬과 장비 부여 후보를 대조. [CDN 74회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51866274861) 통과 |
 | 3 | 업데이트·버전 보존 | 완료 · 버전 감시와 검증 기록 | [감시 4회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51867543231)가 CDN 1.0.1.2.2를 감지해 [CDN 76회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51867568532)를 자동 요청했고 검증 기록을 Git에 보존 |
 | 4 | 전투와 아이템 상성 검증 | 툴팁 검산 완료 · 실전 계측 대기 | [전투 회귀 검사 21회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51868629365) 통과. 패시브 공속 13%와 쌍수 조건 17%, 발동 조건 예제 8건을 확인. 실제 타격·폭파·출혈·격노 중첩은 관측 필요 |
-| 5 | 장비·제작 비교 | 로컬 검증 완료 | 두 무기의 표시 피해 DPS와 혼백 가시등의 일반 옵션 후보 6건을 검산. GitHub 재검증 확인 중 |
-| 6 | 패시브·빌드 분석 | 대기 | 같은 패치와 리그에서 유사 빌드를 골라 채택률, 변경 이력과 표본 한계를 산출 |
+| 5 | 장비·제작 비교 | 완료 · 표시 수치와 일반 옵션 후보 | 두 무기의 표시 피해 DPS와 혼백 가시등의 일반 옵션 후보 6건을 대조했다. [CDN 77회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51870336834)와 [전투 회귀 22회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51870336838) 통과 |
+| 6 | 패시브·빌드 분석 | 진행 중 · 경로 계산 | 일반 포인트 6개로 가능한 경로와 두 목표의 추가 비용을 계산. 유사 빌드의 채택률은 리그·패치 기준 확보 후 진행 |
 | 7 | 다른 빌드로 확장 | 대기 | 무기와 직업을 넓히고 주문·소환·지속 피해·방어·자원 적용 범위를 확인 |
 | 8 | 조회의 리그·스탠다드 판별 | 대기 | 실제 아이템의 출처·획득·보유 근거와 패치를 연결 |
 | 별도 | 브라우저 서비스 | 별도 논의 | 조회 화면의 범위 결정 |
@@ -69,4 +69,6 @@
 - 12월 25일 장비 기록에서 극락의 물리 DPS 138.6, 혼백 가시등의 물리 DPS 194.7과 표시 원소 피해 포함 DPS 250.8을 계산했다. 극락의 모래의 공성전과 혼백 가시등의 근접 스킬 +2·흘려보내기는 각각 장비에 연결해 표시한다.
 - 공식 CDN `1.0.1.2.2` 카탈로그와 PoB `cce19dd`의 커틀라스 태그를 대조했다. 혼백 가시등의 표시 옵션 6줄은 일반 접두 3개·접미 3개 후보와 일치했고, 냉기·번개 피해에서 양손 후보의 첫 일치 가중치는 0이었다. [PoB 모드 원본](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/cce19dded62c037ef570ebbcb7080dc18adb83cb/src/Data/ModItem.lua)
 - 일반 옵션으로 해석한 후보의 최소 아이템 레벨은 46이다. 툴팁의 요구 레벨은 45이고 실제 아이템 레벨과 빈 자리는 미관측 상태로 유지한다. 제작 확률은 전체 후보군과 재화 규칙을 확인한 뒤 계산한다.
-- 재개할 때는 [커틀라스 대조 자료](../data/evidence/in-game/2026-12-25-cutlass-crafting.json)와 GitHub 실행 결과를 확인한다. CDN 산출물 `equipment-crafting-audit.json`에 동일한 버전과 후보 6건이 나오면 다음 작업은 76개 할당 노드에서 시작하는 패시브 경로 계산이다.
+- [커틀라스 대조 자료](../data/evidence/in-game/2026-12-25-cutlass-crafting.json)와 CDN 77회차의 `equipment-crafting-audit.json`을 재사용한다. 장비 검사의 코드 커밋은 `df27a24`이다.
+
+현재 재개 지점은 패시브 경로 계산이다. [CDN 76회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51867568532)의 경로 인덱스와 12월 26일 할당 기록을 사용한다. 기록한 일반 노드 76개 중 75개가 경로 인덱스에 있고, 나머지 하나는 기존에 할당된 끝점 주얼 소켓 ID 36044다. 두 무기의 공속과 제작 옵션 확인은 위 산출물을 사용한다.

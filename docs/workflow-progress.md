@@ -17,9 +17,9 @@
 | 3 | 업데이트·버전 보존 | 완료 · 버전 감시와 검증 기록 | [감시 4회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51867543231)가 CDN 1.0.1.2.2를 감지해 [CDN 76회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51867568532)를 자동 요청했고 검증 기록을 Git에 보존 |
 | 4 | 전투와 아이템 상성 검증 | 툴팁 검산 완료 · 실전 계측 대기 | [전투 회귀 검사 21회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51868629365) 통과. 패시브 공속 13%와 쌍수 조건 17%, 발동 조건 예제 8건을 확인. 실제 타격·폭파·출혈·격노 중첩은 관측 필요 |
 | 5 | 장비·제작 비교 | 완료 · 표시 수치와 일반 옵션 후보 | 두 무기의 표시 피해 DPS와 혼백 가시등의 일반 옵션 후보 6건을 대조했다. [CDN 77회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51870336834)와 [전투 회귀 22회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51870336838) 통과 |
-| 6 | 패시브·빌드 분석 | 경로 계산 완료 · 공개 표본 확보 | [CDN 78회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51928391156)에서 실제 할당 76개 기준 경로 8개와 조합 3개를 확인. poe.ninja의 두 스냅샷 표본을 저장했고 같은 패치·레벨 범위의 비교는 대기 |
+| 6 | 패시브·빌드 분석 | 완료 · 경로 계산과 공개 표본 확보 | [CDN 78회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51928391156)에서 실제 할당 76개 기준 경로 8개와 조합 3개를 확인. poe.ninja의 두 스냅샷 표본을 저장했고 같은 패치·레벨 범위의 비교는 대기 |
 | 7 | 다른 빌드로 확장 | 대기 | 무기와 직업을 넓히고 주문·소환·지속 피해·방어·자원 적용 범위를 확인 |
-| 8 | 조회의 리그·스탠다드 판별 | 아이템 조회 검증 완료 · 공지 확인 연결 점검 | [CDN 79회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51929427208)에서 실제 ID 3개와 조회 5건 검증 |
+| 8 | 조회의 리그·스탠다드 판별 | 완료 · 일반 거래 리그 조회 | [CDN 79회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51929427208)에서 실제 ID 3개와 조회 5건 검증 |
 | 별도 | 브라우저 서비스 | 별도 논의 | 조회 화면의 범위 결정 |
 
 ## 캐릭터 기준값 검증
@@ -82,10 +82,17 @@
 
 - [1.0.1 조회 근거](../data/league-context/poe2-1.0.1.json)의 공식 패치 자료를 기준으로 게임 카탈로그 아이템 ID 3개와 일반 거래 리그 두 곳을 연결했다. 박쥐 우상은 Conquerors of Wraeclast 획득 근거를 확인했고, 보유 가능 리그는 증거를 대기한다. 도전과제 보상 Lordsworn은 획득 리그를 확정한다.
 - 로컬에서 실제 카탈로그의 아이템 ID 3건과 조회 결과 5건을 검사했다. 현재 조회는 CDN 변경과 배급사 공지 확인 상태를 먼저 읽는다. [조회 기준](league-query-context.md)에 표시 패치, 모드, 관측 시각과 보유 근거 기준을 기록했다.
-- [CDN 79회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51929427208)의 통합 산출물 `17905146465`에서 [리그 조회 결과](../archive/league-context/poe2-1.0.1-51929427208.json)가 로컬 결과와 같았다. [버전 감시 6회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51929427156)와 [7회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51929955725)는 CDN이 그대로인 상태에서 공지 확인 실패를 저장하고 현재 조회를 재검토로 표시했다. 다음 실행은 Steam의 앱 공지 피드까지 확인한다.
+- [CDN 79회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51929427208)의 통합 산출물 `17905146465`에서 [리그 조회 결과](../archive/league-context/poe2-1.0.1-51929427208.json)가 로컬 결과와 같았다. [버전 감시 6회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51929427156)와 [7회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51929955725)는 CDN이 그대로인 상태에서 공지 확인 실패를 저장하고 현재 조회를 재검토로 표시했다. [버전 감시 8회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51930396050)는 Steam 배급사 공지 RSS를 읽었고 박쥐 우상 사전 조회에서 Conquerors of Wraeclast 획득 근거를 반환했다.
 
 ## 공개 빌드 표본
 
 - [poe.ninja 표본 기록](../data/evidence/build-cohorts/2026-12-26-master-at-arms-dual-sword.json)은 Conquerors of Wraeclast에서 마스터 앳 암즈, Dual Sword, 주 스킬 Physical 태그, Rage III를 적용했다. 최신 표본은 1,073명에 표시 레벨 90–99, Week 1은 900명에 표시 레벨 85–97이다.
 - 최신 공개 비율은 거인의 피 86%, Eviscerate 90%, Sword Slash 30%다. 페이지에 표시된 반올림 비율을 보존한다. 일반 패시브 채택률과 투자 순서를 확인하려면 추가 근거가 필요하다. 제공 화면에서 확인 가능한 레벨 범위와 패치 근거가 맞을 때 증감률을 계산한다.
 - [poe.ninja API 문서](https://poe.ninja/docs/api)는 외부 사용을 경제 조회 API에 제공한다. 빌드 분석은 공개 화면에서 확인한 수치를 보존하며, 캐릭터 단위 투자 경로와 집계 자동화는 사용할 수 있는 데이터 제공 범위를 확인한 뒤 이어간다.
+
+- [공개 빌드 표본 1회차](https://github.com/Kim-Yongwon/POE2-Data-Manager/actions/runs/51930396029)가 레벨 범위 차이와 패치 미확인 상태를 보고했다. 원본 관측과 비교 결과를 다시 수집할 필요 없이 공개 표본 기록과 산출물 `17905028714`에서 확인할 수 있다.
+
+## 전체 카탈로그 보존
+
+- [보존 워크플로](../.github/workflows/catalogue-archive.yml)는 검증된 CDN 실행에서 스킬·장비·제작 SQLite와 패시브 근거 SQLite를 받아 무결성, 외래 키, 압축 복원 해시를 확인한다. 별도 Git 브랜치 `catalogue-archive`의 실행별 폴더에 데이터베이스 두 개, 원본 버전, 패치 검사와 전체 검증 결과를 저장한다.
+- 로컬에서 두 SQLite의 복원 해시가 같음을 확인했다. 첫 보존 요청은 이미 통과한 CDN 79회차를 사용한다. 재개할 때는 새 수집 대신 초기 보존 실행에서 브랜치와 manifest를 확인한다.

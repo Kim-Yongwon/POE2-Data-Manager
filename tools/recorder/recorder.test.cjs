@@ -38,9 +38,21 @@ const {pathToFileURL}=require('node:url');
  await page.evaluate(()=>document.querySelector('video').play());
  await page.waitForFunction(()=>document.querySelector('video').currentTime>0.1);
  assert.equal(await page.evaluate(()=>document.querySelector('video').videoWidth),480);
+ await page.evaluate(()=>{window.showSaveFilePicker=async()=>{throw new DOMException('cancel','AbortError')};document.querySelector('#pick').hidden=false});
+ await page.click('#pick');
+ assert.match(await page.innerText('#result'),/취소/);
+ await page.evaluate(()=>{window.showSaveFilePicker=async opts=>{
+   if(opts.startIn!=='downloads')throw Error('folder');
+   let blob;
+   return {createWritable:async()=>({write:async b=>{blob=b},close:async()=>{}}),
+           getFile:async()=>new File([blob],opts.suggestedName)};
+ }});
+ await page.click('#pick');
+ assert.match(await page.innerText('#result'),/저장 완료 · POE2-.*webm/);
  const [dl]=await Promise.all([page.waitForEvent('download'),page.click('#save')]);
  assert.match(dl.suggestedFilename(),/\.webm$/);
  assert.equal(await dl.failure(),null);
+ assert.match(await page.innerText('#result'),/Ctrl\+J/);
  console.log('capture scope, stop, playback and download passed');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

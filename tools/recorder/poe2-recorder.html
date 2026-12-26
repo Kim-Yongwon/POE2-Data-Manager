@@ -15,9 +15,9 @@
 <p id="state" role="status">대기 중 · 최대 1080p / 60fps 요청 · 소리 제외</p>
 <p id="stats"></p>
 <video id="player" controls muted playsinline hidden></video>
-<div id="review" hidden><a id="save">WebM 저장</a><button id="slow">0.25배속</button><button id="normal">1배속</button></div>
-</section>
-<p>선택한 창 하나만 녹화해. 창 제목은 직접 확인해 줘. 영상은 이 페이지의 메모리에만 남고 외부로 전송되지 않아. 새로 녹화하거나 창을 닫기 전에 저장해 줘.</p>
+<div id="review" hidden><button id="pick">다른 이름으로 저장</button><a id="save">브라우저 다운로드</a><button id="slow">0.25배속</button><button id="normal">1배속</button></div>
+<p id="result" role="status"></p></section>
+<p>선택한 창 하나만 녹화해. 창 제목은 직접 확인해 줘. 저장 전 영상은 이 페이지의 메모리에만 남고 외부로 전송되지 않아. 새로 녹화하거나 창을 닫기 전에 저장해 줘.</p>
 <p>처음에는 5초 테스트로 캐릭터와 태세 표시가 보이는지 확인해 줘. 검은 화면이면 게임을 창 모드로 전환하고 최소화하지 않은 채 다시 시도해 줘.</p>
 </main>
 <script>
@@ -27,10 +27,36 @@ const start=el('start'), stop=el('stop'), duration=el('duration'), state=el('sta
 const show=msg=>state.textContent=msg;
 el('slow').onclick=()=>player.playbackRate=.25;
 el('normal').onclick=()=>player.playbackRate=1;
-let active=null;
+let active=null, recording=null, saving=false, verified=false;
+const pick=el('pick'),download=el('save'),result=el('result');
+pick.hidden=typeof window.showSaveFilePicker!=='function';
+download.onclick=()=>{
+ result.textContent='다운로드 요청 · '+download.download+' · Ctrl+J에서 완료 여부와 폴더를 확인해 줘. 목록에 없으면 미리보기 영상을 우클릭해서 다른 이름으로 저장해 줘.';
+};
+window.addEventListener('beforeunload',e=>{
+ if(active || saving || (recording && !verified)){e.preventDefault();e.returnValue=true}
+});
+pick.onclick=async()=>{
+ if(!recording || saving || active)return;
+ saving=pick.disabled=start.disabled=true;
+ result.textContent='저장할 위치를 직접 골라 줘. 처음에는 다운로드 폴더를 제안해.';
+ try{
+   const handle=await window.showSaveFilePicker({startIn:'downloads',suggestedName:download.download,
+     types:[{description:'WebM 영상',accept:{'video/webm':['.webm']}}]});
+   const writer=await handle.createWritable();
+   try{await writer.write(recording);await writer.close()}
+   catch(err){try{await writer.abort()}catch{}throw err}
+   const file=await handle.getFile();
+   if(file.size!==recording.size)throw Error('size mismatch');
+   verified=true;
+   result.textContent='저장 완료 · '+file.name+' · '+file.size.toLocaleString('ko-KR')+'바이트 확인 · 저장 창에서 선택한 폴더에 있어.';
+ }catch(err){
+   result.textContent=err.name==='AbortError'?'저장을 취소했어. 미리보기에서 다시 저장할 수 있어.':'저장 완료를 확인하지 못했어. 미리보기를 유지한 채 브라우저 다운로드를 이용해 줘.';
+ }finally{saving=pick.disabled=start.disabled=false}
+};
 window.addEventListener('pagehide',()=>active?.());
 start.onclick=async()=>{
- if(active || start.disabled)return;
+ if(active || start.disabled || saving)return;
  if(player.src && !confirm('기존 미리보기를 지우고 새로 녹화할까? 저장한 파일은 유지돼.'))return;
  let stream,rec,timer,worker,reader,failed=false,ending=false;
  const chunks=[],times=[];
@@ -43,8 +69,8 @@ start.onclick=async()=>{
    stream?.getTracks().forEach(t=>t.stop());
    stop.disabled=true;active=null;
  }
- function unlock(){start.disabled=duration.disabled=false}
- start.disabled=duration.disabled=true;
+ function unlock(){pick.disabled=start.disabled=duration.disabled=false}
+ pick.disabled=start.disabled=duration.disabled=true;
  show('창 목록에서 게임 창을 골라 줘.');
  try{
    const type=['video/webm;codecs=vp8','video/webm;codecs=vp9','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
@@ -60,8 +86,10 @@ start.onclick=async()=>{
      if(!chunks.length){show('영상 데이터가 없어. 창이 열려 있는지 확인해 줘.');return}
      const blob=new Blob(chunks,{type:'video/webm'});
      if(player.src)URL.revokeObjectURL(player.src);
+     recording=blob;verified=false;
      player.src=el('save').href=URL.createObjectURL(blob);
      el('save').download='POE2-'+new Date().toISOString().replace(/[:.]/g,'-')+'.webm';
+     result.textContent='아직 저장 전 · '+download.download+(pick.hidden?' · 다운로드 후 Ctrl+J에서 확인해 줘.':' · 다른 이름으로 저장을 눌러 폴더를 선택해 줘.');
      player.hidden=el('review').hidden=false;
      let msg=settings.width+' × '+settings.height+' · '+(blob.size<1e6?Math.ceil(blob.size/1000)+' KB':(blob.size/1e6).toFixed(1)+' MB');
      if(times.length>1 && times.at(-1)>times[0]){

@@ -1084,7 +1084,14 @@ body:has(#equipmentEditor dialog[open]){overflow:hidden}
 #equipmentEditor.panel{margin-top:0}
 @media(max-width:650px){#equipmentEditor dialog .head9 small{font-size:11px}}
 </style>
-</head>
+<style>
+#desk9 .ring11{font-size:13px;color:#b6cbe9;line-height:1.45}
+#desk9 .alert11{color:#ffc482;border-left:2px solid #d79b51;padding-left:9px}
+#desk9 .instruction11{color:#b7c8ce}
+#desk9.prior11 #card9{border-color:#926335}
+#desk9 #base9:not(:disabled){color:#ffe3ad;border-color:#81623d}
+#side9 .warn5{overflow-wrap:anywhere}
+</style></head>
 
 <body>
 
@@ -1128,7 +1135,7 @@ body:has(#equipmentEditor dialog[open]){overflow:hidden}
             저장소 확인 중
         </span>
         <span id="storageInfo">브라우저 로컬 저장</span>
-        <span>v0.7.1 KO · Equipment Archive</span>
+        <span>v0.8.0 KO · Equipment Archive</span>
     </div>
 </header>
 
@@ -1467,7 +1474,7 @@ body:has(#equipmentEditor dialog[open]){overflow:hidden}
 <select id="pastPick" aria-label="이전 입력 선택"></select><button type="button" id="restoreGear">입력 복구</button></details>
 
 <label for="gClass">02　장비 종류</label>
-<small>종류·베이스·접사는 숫자 또는 #번호로 해당 행만 찾습니다. 베이스는 선택한 종류 안에서 검색합니다.</small>
+<small>슬롯에 해당하는 종류와 베이스를 선택하세요.</small>
 <input type="hidden" id="koClassQuery">
 <select id="gClass"></select><small id="koClassCount" aria-live="polite" hidden></small>
 <input id="gManual" aria-label="종류 직접 입력" placeholder="종류 직접 입력">
@@ -1491,13 +1498,14 @@ body:has(#equipmentEditor dialog[open]){overflow:hidden}
                                placeholder="DB 선택 또는 직접 입력">
                     </div>
 <small id="baseNotice"></small><section id="special" hidden></section><small>한국어 자료 1.0.1.2.2 · 장착 및 현행성 미확인</small>
-<details id="sourcePanel"><summary>원문과 출처 · 검증 범위</summary><small id="gRef"></small>
-<small>RePoE Korean · a81cb43 · 1.0.1.2.2 / #74
+<details id="sourcePanel"><summary>원문과 출처 · 검증 범위</summary><small id="gRef"></small><small>슬롯별 종류를 제한하고 각 베이스의 클래스 관계를 대조했습니다. 호신부는 생명력·마나 플라스크와 별도입니다. 양손 검·도끼·철퇴를 보조 무기에 사용하는 경우 별도 조건을 확인하세요. 장착 판정과 드롭 여부는 확인하지 않습니다.</small>
+<small>황금 고리 등 8개는 RePoE의 고유 전용 표기만으로 다른 희귀도를 제한하지 않습니다. 황금 고리는 PoE2DB에서 네 희귀도가 모두 기재되어 있습니다. 고정 속성의 분류는 베이스의 희귀도 제한이 아닙니다. <a href="https://poe2db.tw/kr/Golden_Hoop" target="_blank" rel="noopener noreferrer">황금 고리 근거</a> · <a href="https://poe2db.tw/kr/Giants_Blood" target="_blank" rel="noopener noreferrer">거인의 피</a></small>
+<small>RePoE Korean · 1.0.1.2.2 / 로컬 DB
 <a href="https://github.com/repoe-fork/poe2/blob/a81cb43/data/Korean/mods_by_base.json" target="_blank" rel="noopener">베이스별 접사</a> · <a href="https://github.com/repoe-fork/poe2/blob/a81cb43/data/Korean/uniques.json" rel="noopener" target="_blank">고유 목록</a>
-베이스 ID로 mods_by_base의 prefix / suffix를 연결합니다. conditional_mods는 조건부입니다. 자료의 요구 레벨은 게임 내 적용 판정이 아닙니다. unique 그룹은 고유 아이템에 귀속하지 않습니다. 생성기 코드와 스냅샷의 정확한 대응은 미확인입니다.
-고유 후보 225종 · 종전 31종은 PoB와 PoE2DB 비교 자료입니다. 추가분은 PoB cce19dde의 현재 분기 또는 단일 수록본을 사용합니다. RePoE의 고유 베이스 연결이 비어 있어 이름·종류, PoB 베이스 ID와 #74, 한영 옵션 문구 및 수치를 대조했습니다. 실제 패치와 적용 여부는 미확인입니다.
-base_items의 properties, requirements, implicits, tags 및 mods의 stats[].id, groups, implicit_tags, spawn_weights를 대조합니다. 기본 태그는 제외하며 양수 태그가 겹쳐도 출현 조건이나 확률을 판정하지 않습니다. 고정 옵션은 #74 Implicit_Mods와 일치한 항목입니다.</small>
-<small>한국어 표시명과 설명은 repoe-fork/poe2의 data/Korean에서 가져왔습니다. 공식 배포 DB로 확인되지 않았습니다. 영어 DB #74의 각 테이블의 ID와 행 번호, 저장된 해시를 확인합니다. 기존 저장 원문은 유지합니다. 한글명이 없으면 미확인으로 표시합니다.</small>
+베이스 연결 정보로 mods_by_base의 prefix / suffix를 연결합니다. conditional_mods는 조건부입니다. 자료의 요구 레벨은 게임 내 적용 판정이 아닙니다. unique 그룹은 고유 아이템에 귀속하지 않습니다. 생성기 코드와 스냅샷의 정확한 대응은 미확인입니다.
+고유 후보 225종 · 종전 31종은 PoB와 PoE2DB 비교 자료입니다. 추가분은 PoB 커뮤니티의 현재 분기 또는 단일 수록본을 사용합니다. RePoE의 고유 베이스 연결이 비어 있어 이름·종류, PoB 베이스 연결 정보와 로컬 DB, 한영 옵션 문구 및 수치를 대조했습니다. 실제 패치와 적용 여부는 미확인입니다.
+base_items의 properties, requirements, implicits, tags 및 mods의 stats[].id, groups, implicit_tags, spawn_weights를 대조합니다. 기본 태그는 제외하며 양수 태그가 겹쳐도 출현 조건이나 확률을 판정하지 않습니다. 고정 옵션은 로컬 DB Implicit_Mods와 일치한 항목입니다.</small>
+<small>한국어 표시명과 설명은 repoe-fork/poe2의 data/Korean에서 가져왔습니다. 공식 배포 DB로 확인되지 않았습니다. 영어 DB 로컬 DB의 연결 정보와 저장된 해시를 확인합니다. 기존 저장 원문은 유지합니다. 한글명이 없으면 미확인으로 표시합니다.</small>
 <small><a href="https://github.com/repoe-fork/poe2/tree/a81cb43/data/Korean" target="_blank" rel="noopener noreferrer">RePoE Korean 원본</a> · <a href="https://github.com/repoe-fork/poe2/blob/a81cb43/exported-version.txt" target="_blank" rel="noopener noreferrer">버전</a> · <a href="https://github.com/repoe-fork/poe2/blob/a81cb43/.github/workflows/export.yml" target="_blank" rel="noopener noreferrer">추출 절차</a></small><small id="gMeta"></small>
 <small>source_rows · BaseItemTypes.ItemClass = ItemClasses.row_index. 게임 미출시 행이 섞일 수 있습니다. 슬롯 장착, 현행성, 접사 조합 및 수치 범위는 검증하지 않습니다. 직접 입력한 값은 그대로 보존합니다.</small></details>
 </section><div class="form-grid">
@@ -1720,7 +1728,7 @@ base_items의 properties, requirements, implicits, tags 및 mods의 stats[].id, 
 </main>
 
 <footer>
-    <span>POE2 Data Manager · Build Archive v0.7.1 KO</span>
+    <span>POE2 Data Manager · Build Archive v0.8.0 KO</span>
     <span>비공식 개인 기록 도구 · Grinding Gear Games와 무관</span>
 </footer>
 
@@ -1793,7 +1801,7 @@ base_items의 properties, requirements, implicits, tags 및 mods의 stats[].id, 
 
 /* =========================================================
    POE2 BUILD ARCHIVE
-   Version: 0.7.1 KO
+   Version: 0.8.0 KO
    Schema: 1
 
    - IndexedDB 기반 로컬 저장
@@ -1803,7 +1811,7 @@ base_items의 properties, requirements, implicits, tags 및 mods의 stats[].id, 
    - 사용자 입력 데이터의 HTML 삽입 금지
    ========================================================= */
 
-const APP_VERSION = "0.7.1";
+const APP_VERSION = "0.8.0";
 const SCHEMA_VERSION = 4;
 
 const DB_NAME = "POE2_BuildArchive";
@@ -2756,9 +2764,38 @@ const catalog=JSON.parse($("gearCatalog").textContent), originDB=catalog.source;
 const gearLayout={mainHand:[1,1,2],helmet:[1,3,1],offHand:[1,5,2],bodyArmour:[2,3,2],
  ring1:[3,1,1],ring2:[3,5,1],gloves:[4,1,2],belt:[4,3,1],boots:[4,5,2],
  amulet:[5,3,1],lifeFlask:[6,1,1,3],manaFlask:[6,4,1,3]};
-const hands=['One Hand Sword','Dagger','Claw','One Hand Axe','One Hand Mace','Spear','Wand','Sceptre','Staff','Warstaff','Bow','Crossbow','Two Hand Sword','Two Hand Axe','Two Hand Mace','Flail'];
-const shortcuts={mainHand:hands,offHand:['TowerShield','Buckler','Focus','Quiver','Targe','CrestShield',...hands],
- helmet:['Helmet'],amulet:['Amulet'],ring1:['Ring'],ring2:['Ring'],bodyArmour:['Body Armour'],gloves:['Gloves'],boots:['Boots'],belt:['Belt'],lifeFlask:['LifeFlask'],manaFlask:['ManaFlask']};
+const slots11={"mainHand":["One Hand Sword","Dagger","Claw","One Hand Axe","One Hand Mace","Spear","Wand","Sceptre","Staff","Warstaff","Bow","Crossbow","Two Hand Sword","Two Hand Axe","Two Hand Mace","Flail","TrapTool","Talisman","FishingRod"],"offHand":["TowerShield","Buckler","Focus","Quiver","Targe","CrestShield","One Hand Sword","Dagger","Claw","One Hand Axe","One Hand Mace","Sceptre","Two Hand Sword","Two Hand Axe","Two Hand Mace"],"helmet":["Helmet"],"amulet":["Amulet"],"ring1":["Ring"],"ring2":["Ring"],"belt":["Belt"],"bodyArmour":["Body Armour"],"gloves":["Gloves"],"boots":["Boots"],"lifeFlask":["LifeFlask"],"manaFlask":["ManaFlask"]};
+const blocked11=new Set(["Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/TwoHandSwordDev","Metadata/Items/Weapons/TwoHandWeapons/Staves/FourStaffUnique2","Metadata/Items/Armours/Shields/FourShieldStrDexUnique1Verisium"]);
+const only11=new Set(["Metadata/Items/Rings/RingDemigods1","Metadata/Items/Belts/BeltDemigods1","Metadata/Items/Armours/Shields/ShieldDemigods","Metadata/Items/Armours/Helmets/HelmetWreath1","Metadata/Items/Armours/Helmets/HelmetDemigods1","Metadata/Items/Armours/BodyArmours/BodyDemigods1","Metadata/Items/Armours/Boots/BootsDemigods1","Metadata/Items/Armours/Gloves/GlovesDemigods1"]);
+const heavy11=new Set(['Two Hand Sword','Two Hand Axe','Two Hand Mace']);
+function slotClasses(slot=selectedSlot){return (slots11[slot]||[]).map(id=>maps.classes.get(id)).filter(Boolean)}
+function allowedClass(i,slot=selectedSlot){return valid(i.classRef,'classes')&&slots11[slot]?.includes(i.classRef.id)}
+function contextClass(i){
+ const rows=slotClasses();
+ return allowedClass(i)?maps.classes.get(i.classRef.id):rows.length===1?rows[0]:null;
+}
+function baseOK(r,c,rarity){
+ return !!(c&&r&&slots11[selectedSlot]?.includes(c.id)&&c.row===r.classRow&&!blocked11.has(r.id));
+}
+function baseRows(c,rarity){return catalog.bases.filter(r=>baseOK(r,c,rarity))}
+function currentBase(i){return allowedClass(i)&&selectedBase(i)&&baseOK(maps.bases.get(i.baseRef.id),i.classRef,i.rarity)?maps.bases.get(i.baseRef.id):null}
+function warning11(i,slot=selectedSlot){
+ if(i.classRef&&!allowedClass(i,slot))return '기존 종류가 슬롯과 맞지 않거나 확인되지 않습니다.';
+ if(i.baseRef&&(!selectedBase(i)||blocked11.has(i.baseRef.id)))return '기존 베이스는 현재 선택 목록에서 제외됐습니다.';
+
+ return '';
+}
+function baseNote(r){
+ const lines=(proof.b[r.id]?.[2]||[]).map(modText).filter(Boolean);
+ return [only11.has(r.id)||r.classRow===37||!koInfo(r).hasKO?'이용 가능성 미확인':'',r.classRow===5?(lines.join(' · ')||'고정 속성 설명 없음'):''].filter(Boolean).join(' · ');
+}
+function condition11(c){
+ if(c.id==='FishingRod')return '특수 무기 · 이용 가능성 미확인';
+ if(selectedSlot!=='offHand')return '';
+ if(heavy11.has(c.id))return '거인의 피 등 별도 조건 필요';
+ if(c.id==='Quiver')return '활 조합용';
+ return '무기 조합 미검증';
+}
 const koData=JSON.parse($('koCatalog').textContent);
 const koIndex=new Map();
 for(const kind of ['bases','classes','mods']){
@@ -2767,7 +2804,7 @@ for(const kind of ['bases','classes','mods']){
   const entry=originDB.sha256===koData.hash && Object.hasOwn(dict,r.id)?dict[r.id]:null;
   const [name,text]=entry||['',''];
   const hasKO=/[가-힣]/.test(name);
-  const label=hasKO?name:[name,r.name||r.id].filter((x,i,a)=>x&&a.indexOf(x)===i).join(' · ')+' (한글명 미확인)';
+  const label=hasKO?name:'한글명 미확인';
   koIndex.set(r,{label,hasKO,text,search:[name,r.name,r.id,text,(text||'').replace(/\[[^\[\]|]+\|([^\[\]|]+)\]/g,'$1').replace(/\[[^\[\]]+\]/g,'')].join(' ').normalize('NFC').toLowerCase()});
  }
 }
@@ -2785,14 +2822,15 @@ function selectedBase(i){
  return valid(i.classRef,'classes')&&valid(i.baseRef,'bases')&&maps.bases.get(i.baseRef.id).classRow===i.classRef.row?proof.b[i.baseRef.id]:null;
 }
 function dbLabel(r,kind){
- const inf=koInfo(r,kind);
- return (inf?.hasKO?inf.label:'한글명 미확인 · '+r.id)+'  #'+r.row;
+ const info=koInfo(r,kind);
+ if(!info?.hasKO||/DONOTUSE|DNT|UNUSED/i.test(r.id+' '+info.label))return '한글명 미확인';
+ return info.label;
 }
-function rawLabel(r){return [r.name,r.id,'#'+r.row,r.version].filter(Boolean).join(' · ')}
+function rawLabel(r){return r.name&&r.name!==r.id&&!/DONOTUSE|DNT|UNUSED/i.test(r.name)?r.name:''}
 const rarityNames={normal:'일반',magic:'마법',rare:'희귀',unique:'고유'};
 const fields=[
  ['공격',[['physical_damage_min','최소 물리 피해'],['physical_damage_max','최대 물리 피해'],['attack_time','공격 시간'],['critical_strike_chance','치명타 확률'],['range','사거리']]],
- ['방어',[['armour','방어도'],['evasion','회피'],['energy_shield','에너지 보호막'],['block','막기'],['ward','한글명 미확인 · ward'],['movement_speed','이동 속도']]],
+ ['방어',[['armour','방어도'],['evasion','회피'],['energy_shield','에너지 보호막'],['block','막기'],['ward','한글명 미확인'],['movement_speed','이동 속도']]],
  ['충전과 회복',[['charges_max','최대 충전'],['charges_per_use','사용당 충전 소모'],['duration','지속시간'],['life_per_use','사용당 생명력'],['mana_per_use','사용당 마나']]],
  ['요구 조건',[['level','레벨'],['strength','힘'],['dexterity','민첩'],['intelligence','지능']]]
 ];
@@ -2893,7 +2931,7 @@ function features(i){
  const box=$('features'),b=selectedBase(i);
  box.replaceChildren();
  const c=valid(i.classRef,'classes')?i.classRef:null;
- const title=c?dbLabel(c,'classes').split('  #')[0]:'장비';
+ const title=c?dbLabel(c,'classes'):'장비';
  box.append(element('strong','',title+' · 기본 특성'));
  if(!b){
   if(c){
@@ -2934,14 +2972,14 @@ function features(i){
    box.append(element('span','implicitLine',line));
    const keys=extra.stats[id]||[];
    const grid=element('div','metricGrid');
-   (keys.length?keys:[[id]]).forEach(([k],n)=>grid.append(measure(statName(k,n,keys.length),i.fixedRolls,id+'@'+n,'고정 '+id+' '+n)));
+   (keys.length?keys:[[id]]).forEach(([k],n)=>grid.append(measure(statName(k,n,keys.length),i.fixedRolls,id+'@'+n,'고정 속성 · '+line+' · '+statName(k,n,keys.length))));
    box.append(grid);
   }
  }
  box.append(element('small','',count||implicit.length?'환산은 베이스 기준입니다. 기존 입력값은 변환하지 않습니다. 원값 표시는 단위 미확인입니다.':'확인된 전용 특성 없음 · 아래에 직접 입력하세요.'));
  const d=element('details'),raw=element('small','koRaw');
  d.append(element('summary','','베이스 원문 · 단위 변환 없음'),raw);
- raw.textContent=[rawLabel(i.baseRef),JSON.stringify(props),JSON.stringify(req),tags.join(', '),...implicit.map(id=>id+' · '+(koInfo(maps.mods.get(id))?.text||''))].join('\n');
+ raw.textContent=[dbLabel(i.baseRef,'bases'),...implicit.map(modText).filter(Boolean)].join('\n');
  unitDetails(d,i.baseRef,props);box.append(d);
 }
 const relationNames=['통계 일치','계열 일치','옵션 태그 일치','베이스 태그 일치'];
@@ -3016,7 +3054,7 @@ function koMatch(r,q){
 }
 function koDisplay(r,kind,original){
  const info=koInfo(r,kind);
- return r&&original===(r.name||r.id)?(info?.hasKO?info.label:'한글명 미확인 · '+r.id):original;
+ return r&&[r.name,r.id].includes(original)?dbLabel(r,kind):original;
 }
 function slotText(item){
  if(!item)return '';
@@ -3050,7 +3088,7 @@ function optionsFor(node,list,q,title){
 }
 function showRefs(item){
  const c=item.classRef,b=item.baseRef;
- $('gRef').textContent=[c&&('ItemClasses · '+c.version+' · '+rawLabel(c)),b&&('BaseItemTypes · '+b.version+' · '+rawLabel(b)),
+ $('gRef').textContent=[c&&('종류 · '+dbLabel(c,'classes')),b&&('베이스 · '+dbLabel(b,'bases')),
  (c&&!sameDB(c)||b&&!sameDB(b))&&'다른 DB의 저장 기록 · 현재 후보와 자동 연결하지 않습니다.',
  !b&&item.base&&'베이스 직접 입력 · DB 연결 없음'].filter(Boolean).join('\n');
 }
@@ -3061,7 +3099,7 @@ function populateBases(){
  $('gLookup').hidden=!active;
  $('gManual').hidden=v!=='';
  status.hidden=true;status.textContent='';
- const rows=active?catalog.bases.filter(b=>b.classRow===Number(v)):[];
+ const rows=active?baseRows(item.classRef,item.rarity):[];
  const query=$('gQuery').value;
  optionsFor(select,rows,query,'베이스 선택');
  // Rebuild the visible selection from the saved snapshot, never from a name or the first hit.
@@ -3108,6 +3146,7 @@ $('gList').onchange=e=>{
 };
 $('gClass').onchange=e=>{
  const i=currentItem(),v=e.target.value;
+ if(!slotClasses().some(c=>String(c.row)===v))return populateClasses(i);
  if(i.classRef&&valid(i.classRef,'classes')&&v===String(i.classRef.row))return;
  if(itemHasContent(i))remember(i,'종류 변경');
  if(i.classRef||i.baseRef||i.manualClass){detach(i);i.manualClass=''}
@@ -3120,7 +3159,7 @@ $('gQuery').oninput=populateBases;
 $('gBase').onchange=e=>{
  if(!e.target.value)return populateBases();
  const i=currentItem(),b=catalog.bases.find(x=>x.row===Number(e.target.value));
- if(!b||!valid(i.classRef,'classes')||b.classRow!==i.classRef.row)return populateBases();
+ if(!allowedClass(i)||!baseOK(b,i.classRef,i.rarity))return populateBases();
  if(valid(i.baseRef,'bases')&&i.baseRef.id===b.id)return populateBases();
  if(itemHasContent(i))remember(i,'베이스 변경');
  if(i.baseRef||i.uniqueKey||i.base)detach(i);
@@ -3129,7 +3168,7 @@ $('gBase').onchange=e=>{
 const extra=JSON.parse($('extraDB').textContent);
 const poolIndex=new Map();
 extra.pools.forEach(([ids,p,s],n)=>{const pool={접두:p,접미:s,conditional:new Set(extra.cond[n])};for(const id of ids)poolIndex.set(id,pool)});
-function poolFor(i){return selectedBase(i)?poolIndex.get(i.baseRef.id):null}
+function poolFor(i){return currentBase(i)?poolIndex.get(i.baseRef.id):null}
 function rawValue(v){return v&&typeof v==='object'?(v.min===v.max?String(v.min):v.min+'~'+v.max):String(v)}
 function modText(id){
  const t=koInfo(maps.mods.get(id))?.text||'';
@@ -3163,10 +3202,10 @@ for(const u of allUnique){
  byBase.get(u.base).push(u);
 }
 function optionsUnique(i){
- if(!valid(i.classRef,'classes'))return [];
+ if(!allowedClass(i)||warning11(i))return [];
  if(selectedBase(i))return byBase.get(i.baseRef.id)||[];
  if(i.baseRef||i.base.trim())return [];
- return allUnique.filter(u=>byBase.get(u.base)?.includes(u)&&maps.bases.get(u.base)?.classRow===i.classRef.row);
+ return allUnique.filter(u=>byBase.get(u.base)?.includes(u)&&baseOK(maps.bases.get(u.base),i.classRef,i.rarity));
 }
 function picked(i){
  return i.rarity==='unique'&&selectedBase(i)&&byBase.get(i.baseRef.id)?.find(u=>u.id===i.uniqueKey&&i.name===u.name);
@@ -3193,9 +3232,9 @@ function readable(b,p){
  return parts;
 }
 function unitDetails(d,b,p){
- d.append(element('small','', '베이스 원자료 · '+JSON.stringify(p)));
+ d.append(element('small','', '베이스 원자료 · '+fields.flatMap(([,cols])=>cols.filter(([k])=>p[k]!=null).map(([k,l])=>l+' '+rawValue(p[k]))).join(' / ')));
  if(!audit.units[b.id])return;
- d.append(element('small','','초당 공격 횟수는 1000 ÷ attack_time을 소수 둘째 자리로 반올림하고, 치명타 확률은 원값 ÷ 100으로 계산했습니다. 같은 ID의 PoB 기본값과 일치하는 항목만 표시합니다. 무기 범위는 PoB에서 120 미만인 경우만 원값 ÷ 10 m로 환산합니다. 장비 옵션, 퀄리티, 캐릭터 효과는 제외합니다.'));
+ d.append(element('small','','초당 공격 횟수는 1000 ÷ attack_time을 소수 둘째 자리로 반올림하고, 치명타 확률은 원값 ÷ 100으로 계산했습니다. 같은 항목의 PoB 기본값과 일치하는 항목만 표시합니다. 무기 범위는 PoB에서 120 미만인 경우만 원값 ÷ 10 m로 환산합니다. 장비 옵션, 퀄리티, 캐릭터 효과는 제외합니다.'));
  const file=b.classRow===13?'bow':'sword';
  d.append(link('PoB 베이스',pobRoot+'Data/Bases/'+file+'.lua'),document.createTextNode(' · '),link('표시 단위',pobRoot+'Classes/ItemsTab.lua#L4108-L4115'));
 }
@@ -3208,15 +3247,14 @@ function caution(u){
  return '';
 }
 function uniqueSources(d,u){
- if(u.id==='Blackheart')d.append(link('PoE2DB · 반지 효과',dbUrl('Blackheart')),document.createTextNode(' · '),link('철제 반지 ID',dbUrl('Iron Ring')),document.createTextNode(' · '),link('위키 · 구판 비교','https://www.poe2wiki.net/wiki/Blackheart'));
+ if(u.id==='Blackheart')d.append(link('PoE2DB · 반지 효과',dbUrl('Blackheart')),document.createTextNode(' · '),link('철제 반지 자료',dbUrl('Iron Ring')),document.createTextNode(' · '),link('위키 · 구판 비교','https://www.poe2wiki.net/wiki/Blackheart'));
  if(u.branch){
-  d.append(element('small','',u.id+' · '+u.b+' · '+u.base+'\nPoB cce19dde · '+u.branch+' / RePoE 1.0.1.2.2 · a81cb43\n이름과 베이스 ID, 영문 명시 효과와 수치를 대조한 후보입니다. 고유별 내부 옵션 ID와 현재 패치 일치는 미확인입니다.'));
+  d.append(element('small','',u.name+' · '+dbLabel(maps.bases.get(u.base))+'\nPoB 커뮤니티 · '+u.branch+' / RePoE 1.0.1.2.2\n이름과 베이스 연결 정보, 영문 명시 효과와 수치를 대조한 후보입니다. 고유별 내부 옵션 연결와 현재 패치 일치는 미확인입니다.'));
   d.append(link('고유 자료',pobRoot+'Data/Uniques/'+u.f+'.lua'),document.createTextNode(' · '),link('베이스 자료',pobRoot+'Data/Bases/'+u.f+'.lua'),document.createTextNode(' · '),link('한국어 효과','https://github.com/repoe-fork/poe2/blob/a81cb43/data/Korean/mods.json'));
-  const refs=element('details');refs.append(element('summary','','대조한 효과 식별자'),element('small','','문구·통계·범위 비교용입니다. 고유에 귀속된 ID는 미확인입니다.'));
-  u.refs.forEach((keys,n)=>refs.append(element('div','',(n+1)+' · '+keys.join(' / '))));d.append(refs);return;
+  return;
  }
- d.append(element('small','',u.id+' · '+u.b+'\nRePoE a81cb43 · PoB cce19dde · PoE2DB 한국어판\nRePoE의 base_version은 비어 있습니다. 베이스 ID·이름·도상 경로 및 공개 옵션을 교차 대조한 후보입니다. 게임 내부의 개별 고유 옵션 ID는 확정하지 않습니다.'));
- d.append(link('베이스 ID',dbUrl(u.b)),document.createTextNode(' · '),link('효과·아이콘 출처',dbUrl(u.id)),document.createTextNode(' · '),link('PoB 항목',pobRoot+'Data/Uniques/'+u.f+'.lua'));
+ d.append(element('small','',u.name+' · '+dbLabel(maps.bases.get(u.base))+'\nRePoE 1.0.1.2.2 · PoB 커뮤니티 · PoE2DB 한국어판\nRePoE의 고유 베이스 필드는 비어 있습니다. 베이스 연결 정보·이름·도상 경로 및 공개 옵션을 교차 대조한 후보입니다. 게임 내부의 개별 고유 옵션 연결는 확정하지 않습니다.'));
+ d.append(link('베이스 자료',dbUrl(u.b)),document.createTextNode(' · '),link('효과·아이콘 출처',dbUrl(u.id)),document.createTextNode(' · '),link('PoB 항목',pobRoot+'Data/Uniques/'+u.f+'.lua'));
 }
 function photoKey(i){
  if(!selectedBase(i))return '';
@@ -3323,6 +3361,7 @@ function preview(dest,i,b,u){
  dest.replaceChildren(thumb(i,b,u),body);
  body.append(element('strong','',u?u.name+' · '+koInfo(b).label:dbLabel(b)));
  artInfo7(body,b,u);
+ if(only11.has(b.id)||!koInfo(b).hasKO||b.classRow===37)body.append(element('small','warn5','희귀도 제한·이용 가능성 미확인'));
  const values=readable(b,p);
  body.append(element('small','',values.length?'베이스 기준 · 효과 적용 전\n'+values.join('  ·  '):'베이스 수치 미확인'));
  const fixed=ids.map(modText).filter(Boolean);
@@ -3333,7 +3372,7 @@ function preview(dest,i,b,u){
   for(const [,line] of u.effects)body.append(element('div','effectLine',line));
  }else if(i.rarity==='unique')body.append(element('small','',byBase.has(b.id)?'고유 후보 · '+byBase.get(b.id).map(x=>x.name).join(' / '):'대조된 고유 없음 · 직접 입력'));
  const d=element('details');d.append(element('summary','','근거와 원문'));
- d.append(element('small','',b.id+'\n'+(u?.visual_identity?.dds_file||extra.vis[b.id]||'이미지 경로 미확인')));
+ d.append(element('small','',dbLabel(b)+' · '+dbLabel(maps.classes.get(catalog.classes.find(c=>c.row===b.classRow)?.id))));
  unitDetails(d,b,p);
  if(u)uniqueSources(d,u);
  else if(byBase.get(b.id)?.some(x=>!x.branch))d.append(link('베이스 자료',dbUrl(b.name)));
@@ -3362,7 +3401,7 @@ function mount9(){
  $('class9').onclick=()=>browse9('class');$('base9').onclick=()=>browse9('base');$('unique9').onclick=()=>browse9('unique');
  $('pre9').onclick=()=>browse9('접두');$('suf9').onclick=()=>browse9('접미');
  $('end9').onclick=()=>editor.close();$('close9').onclick=()=>picker.close();
- editor.addEventListener('close',()=>summary9(currentItem()));
+ editor.addEventListener('input',()=>summary9(currentItem()));editor.addEventListener('close',()=>summary9(currentItem()));
  picker.addEventListener('close',()=>{clearArt9();$('side9').replaceChildren()});
  for(const d of [picker,editor])d.addEventListener('click',e=>{if(e.target!==d)return;const a=d.getBoundingClientRect();if(e.clientX<a.left||e.clientX>a.right||e.clientY<a.top||e.clientY>a.bottom)d.close()});
 }
@@ -3376,10 +3415,10 @@ function edit9(k,focus){
  if(!editor.open)editor.showModal();$('inside9').scrollTop=0;
  if(focus){const row=$('gRows').querySelector('[data-idx="'+focus+'"]');row?.querySelector('input:not([hidden])')?.focus();row?.scrollIntoView({block:'nearest'})}
 }
-function short9(r,kind){const info=koInfo(r,kind);return info?.hasKO?info.label:'한글명 미확인 #'+r.row}
+function short9(r,kind){return dbLabel(r,kind)}
 function summary9(i){
- const validC=valid(i.classRef,'classes'),b=selectedBase(i)&&maps.bases.get(i.baseRef.id),u=picked(i),aff=['rare','magic'].includes(i.rarity),un=i.rarity==='unique',pool=poolFor(i);
- $('class9').textContent=validC?short9(i.classRef,'classes'):'종류 선택';
+ const scoped=contextClass(i),validC=!!scoped,b=currentBase(i),u=b&&picked(i),aff=['rare','magic'].includes(i.rarity),un=i.rarity==='unique',pool=poolFor(i);
+ $('class9').textContent=validC?short9(scoped):'종류 선택';
  $('base9').textContent=b?short9(b):'베이스 선택';$('base9').disabled=!validC;
  $('unique9').hidden=!un;$('unique9').textContent=u?u.name:'고유 선택';$('unique9').disabled=!validC;
  for(const [id,k] of [['pre9','접두'],['suf9','접미']]){const a=$(id);a.hidden=!aff;a.disabled=!pool?.[k]?.length;a.textContent='＋ '+k+' '+(pool?.[k]?.length||0)}
@@ -3387,46 +3426,74 @@ function summary9(i){
  $('pic9').textContent=i.image?'사진 있음':'사진·그림';
  for(const [id,caption] of [['class9','장비 종류'],['base9','베이스'],['unique9','고유 후보']]){$(id).setAttribute('aria-label',caption+' · '+$(id).textContent);$(id).setAttribute('aria-haspopup','dialog')}
  const box=$('card9');box.replaceChildren();
- const h=element('strong','',i.name||(b?dbLabel(b):i.base||'장비를 선택하세요'));
- box.append(h,element('small','',[rarityNames[i.rarity],validC?dbLabel(i.classRef,'classes'):i.manualClass,b&&dbLabel(b),i.itemLevel&&'레벨 '+i.itemLevel,i.quality&&'품질 '+i.quality+'%'].filter(Boolean).join(' · ')));
+ $('desk9').classList.toggle('prior11',!!warning11(i));
+ if(warning11(i))box.append(element('small','alert11','기존 기록 · '+warning11(i)+' 새 선택에는 사용하지 않습니다.'));
+ else if(!b&&scoped&&slotClasses().length===1)box.append(element('small','instruction11',dbLabel(scoped)+' 전용 · 베이스를 바로 선택하세요.'));
+ if(b&&baseNote(b))box.append(element('div','ring11',baseNote(b)));
+
+ const h=element('strong','',i.name||(i.baseRef?dbLabel(i.baseRef,'bases'):i.base||'장비를 선택하세요'));
+ box.append(h,element('small','',[rarityNames[i.rarity],i.classRef?dbLabel(i.classRef,'classes'):i.manualClass,i.name&&i.baseRef&&dbLabel(i.baseRef,'bases'),i.itemLevel&&'레벨 '+i.itemLevel,i.quality&&'품질 '+i.quality+'%'].filter(Boolean).join(' · ')));
  if(b){const p=proof.b[b.id];box.append(element('div','facts9',readable(b,p[0]).join('  ·  ')))}
  const pills=element('div','pills9');box.append(pills);
  if(aff)for(const [n,a] of i.affixes.entries()){
   const linked=valid(a.mod,'mods')&&pool?.[a.kind]?.includes(a.mod.id);
-  const label=[a.kind,linked&&pool.conditional.has(a.mod.id)?'조건부':'',linked?short9(a.mod,'mods'):a.text||'미확인',...(a.rolls||[]),a.value].filter(Boolean).join(' · ');
+  const label=[a.kind,linked&&pool.conditional.has(a.mod.id)?'조건부':'',a.mod?short9(a.mod,'mods'):a.text||'미확인',...(a.rolls||[]),a.value].filter(Boolean).join(' · ');
   pills.append(makeButton((linked?'':'미확인 · ')+label,()=>edit9('roll',n+1),'small'));
  }
  if(u)for(const [key,line,labels] of u.effects){const a=labels.map((_,n)=>i.uniqueRolls[key+n]||'–');pills.append(makeButton(line+'  ·  '+a.join(' / '),()=>edit9('roll'),'small'))}
- $('hint9').textContent=[i.classRef&&!validC?'이전 종류 참조 미확인':'',$('baseNotice').textContent,un&&!u?'고유 미선택 · 미연결 항목은 이름·메모에서 기록':aff&&!pool?'베이스별 접사 자료 없음':!aff&&i.affixes.length?'기존 접사 '+i.affixes.length+'건 보관 중':'','RePoE 1.0.1.2.2 · #74 · 후보의 장착·적용 및 현행성 미확인'].filter(Boolean).join(' / ');
+ $('hint9').textContent=[warning11(i)?warning11(i)+' 원본 보관 중 · 변경 후 이력에서 복구 가능':'',scoped?condition11(scoped):'',$('baseNotice').textContent,un&&!u?'고유 미선택 · 미연결 항목은 이름·메모에서 기록':aff&&!pool?'베이스별 접사 자료 없음':!aff&&i.affixes.length?'기존 접사 '+i.affixes.length+'건 보관 중':'','RePoE 1.0.1.2.2 · 후보의 장착·적용 및 현행성 미확인'].filter(Boolean).join(' / ');
 }
 function clearArt9(){$('side9').querySelector('.candidateArt')?.cancelPreview?.()}
 function dismiss(){if(picker.open)picker.close()}
 function placeFly(){}
 function browse9(mode){
- const i=currentItem(),c=valid(i.classRef,'classes'),b=selectedBase(i)&&maps.bases.get(i.baseRef.id),p=poolFor(i),aff=mode==='접두'||mode==='접미',base=mode==='base',un=mode==='unique',cl=mode==='class';
+ const i=currentItem(),c=contextClass(i),b=currentBase(i),p=poolFor(i),aff=mode==='접두'||mode==='접미',base=mode==='base',un=mode==='unique',cl=mode==='class';
  if(!cl&&!c)return;
  const trigger=document.activeElement.getBoundingClientRect();
- const list=cl?catalog.classes:base?catalog.bases.filter(r=>r.classRow===i.classRef.row):un?allUnique.filter(u=>byBase.get(u.base)?.includes(u)&&maps.bases.get(u.base).classRow===i.classRef.row):(p?.[mode]||[]).map(id=>maps.mods.get(id)).filter(Boolean);
- const bound=cl?i.classRef?.id:base?b?.id:un?picked(i)?.id:null;
+ const list=cl?slotClasses():base?baseRows(c,i.rarity):un?allUnique.filter(u=>byBase.get(u.base)?.includes(u)&&baseOK(maps.bases.get(u.base),c,i.rarity)):(p?.[mode]||[]).map(id=>maps.mods.get(id)).filter(Boolean);
+ const bound=cl&&allowedClass(i)?i.classRef.id:base?b?.id:un&&b?picked(i)?.id:null;
  const filter=$('filter9'),groups=new Map(),all='전체 '+list.length+'건';
  filter.replaceChildren(new Option(all,''));
  function addGroup(label,fn){const k=String(groups.size+1);groups.set(k,fn);filter.add(new Option(label,k));return k}
- if(cl){const fast=shortcuts[selectedSlot]||[];addGroup('슬롯 참고 · 장착 미검증',r=>fast.includes(r.id));list.sort((a,b)=>Number(fast.includes(b.id))-Number(fast.includes(a.id))||a.row-b.row)}
+ if(cl&&selectedSlot==='offHand'){
+  addGroup('방패 · 집중구 · 화살통',r=>['TowerShield','Buckler','CrestShield','Targe','Focus','Quiver'].includes(r.id));
+  addGroup('별도 조건이 필요한 양손 무기',r=>heavy11.has(r.id));
+ }
+ if(base&&c.id==='Ring'){
+  for(const k of ['저항','피해','생명력','마나'])if(list.some(r=>baseNote(r).includes(k)))addGroup('고정 속성 · '+k,r=>baseNote(r).includes(k));
+ }
  if(base&&list.length>50){
    list.sort((a,b)=>Number(koInfo(b).hasKO)-Number(koInfo(a).hasKO)||koInfo(a).label.localeCompare(koInfo(b).label,'ko')||a.row-b.row);
    function initial(r){if(!koInfo(r).hasKO)return '한글명 미확인';const n=koInfo(r).label.charCodeAt(0)-44032;return n>=0&&n<11172?'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'[Math.floor(n/588)]:'기타'}
    for(const k of new Set(list.map(initial)))addGroup(k+' · '+list.filter(r=>initial(r)===k).length+'건',r=>initial(r)===k)
  }
+ if(base&&list.some(r=>!koInfo(r).hasKO))addGroup('한글명 미확인',r=>!koInfo(r).hasKO);
  if(base){addGroup('고유 연결 있음',r=>byBase.has(r.id));addGroup('접사 자료 있음',r=>poolIndex.has(r.id));addGroup('한글명 확인',r=>koInfo(r).hasKO)}
  if(un&&b)filter.value=addGroup(short9(b)+' 기준',r=>r.base===b.id);
  if(aff){addGroup('조건부만',r=>p.conditional.has(r.id));addGroup('조건부 제외',r=>!p.conditional.has(r.id));const types=new Set();for(const r of list){const t=extra.meta[r.id][0];if(types.has(t))continue;types.add(t);addGroup('계열 '+types.size+' · '+(modText(r.id)||short9(r)),x=>extra.meta[x.id][0]===t)}}
  const size=50,side=$('side9');let rows,page=0,active=-1;
- $('title9').textContent=cl?'장비 종류':base?'베이스':un?'고유 후보':mode+' 후보 · '+short9(b);
+ $('title9').textContent=cl?SLOT_DEFINITIONS.find(x=>x.key===selectedSlot).label+' · 종류':base?short9(c)+' · 베이스':un?'고유 후보':mode+' 후보 · '+short9(b);
  function position(){const left=trigger.left+trigger.width/2>innerWidth/2;picker.classList.toggle('flip9',left)}
  position();
  function choose(){
   const r=rows[active];if(!r||!picker.open||currentItem()!==i)return;
   picker.close();
+  if(cl&&!slotClasses().includes(r))return;
+  if(base||un){
+   const target=base?r:maps.bases.get(r.base);
+   if(!baseOK(target,c,i.rarity))return;
+   if(!allowedClass(i)){
+    if(!slotClasses().includes(c))return;
+    if(itemHasContent(i))remember(i,'슬롯 분류 변경');
+    if(i.classRef||i.baseRef||i.manualClass||i.base){detach(i);i.manualClass=''}
+    i.classRef=stamp(c);i.baseRef=stamp(target);i.base=target.name||target.id;
+    if(un){
+     const prev=i.history.find(x=>sameBase(x.record,i)&&x.record.uniqueKey===r.id&&x.record.rarity==='unique')?.record;
+     i.name=r.name;i.uniqueKey=r.id;i.uniqueRolls=clone(prev?.uniqueRolls||{});i.extraLines=clone(prev?.extraLines||[]);i.modifiers=prev?.modifiers||'';
+    }
+    renderEquipment();gearChanged();return;
+   }
+  }
   if(cl||base){const sel=$(cl?'gClass':'gBase');sel.value=String(r.row);if(sel.value!=='')sel.dispatchEvent(new Event('change'));return}
   if(un){
    if(!i.classRef||i.rarity!=='unique')return;
@@ -3447,12 +3514,12 @@ function browse9(mode){
    if(base||un){
     const v=element('div','candidatePreview');side.append(v);preview(v,i,un?maps.bases.get(item.base):item,un?item:null);
     if(un&&b&&b.id!==item.base)side.prepend(element('small','warn5','선택하면 베이스가 변경됩니다. 이전 입력은 이력에 보관합니다.'));
-   }else if(cl){side.append(element('strong','',dbLabel(item)),element('p','',catalog.bases.filter(x=>x.classRow===item.row).length+'개 베이스 · 슬롯 장착 미검증'),element('small','',item.id))}
+   }else if(cl){side.append(element('strong','',dbLabel(item)),element('p','',baseRows(item,i.rarity).length+'개 베이스 · 현재 희귀도 기준'),element('small','',condition11(item)||'종류와 베이스의 DB 관계 기준'))}
    else{
     const stats=extra.stats[item.id]||[];
     side.append(element('strong','',dbLabel(item)),element('p','effectLine',modText(item.id)||'효과 설명 미확인'),element('small','', (p.conditional.has(item.id)?'조건부 후보':'베이스별 후보')+' · 자료 요구 레벨 '+extra.meta[item.id][1]));
     stats.forEach(([k,l,h],j)=>side.append(element('p','',statName(k,j,stats.length)+' · 원값 '+l+(l===h?'':' ~ '+h))));
-    side.append(element('small','','RePoE mods_by_base · 조합 및 실제 적용 미검증'),element('p','koRaw',item.id));
+    side.append(element('small','','RePoE mods_by_base · 조합 및 실제 적용 미검증'));
    }
   }
   if(focus){btn.focus({preventScroll:true});btn.scrollIntoView({block:'nearest',behavior:'instant'})}
@@ -3467,6 +3534,9 @@ function browse9(mode){
   for(const [j,r] of rows.slice(start,start+size).entries()){
    const k=start+j,btn=element('button','row9');btn.type='button';btn.setAttribute('role','option');btn.dataset.id=r.id;btn.tabIndex=-1;
    btn.append(element('span','',(r.id===bound?'✓ ':'')+(un?r.name:dbLabel(r))));
+   if(base&&!koInfo(r).hasKO)btn.append(element('small','',r.name.replace(/^\[DNT\]\s*/,'').trim()));
+   if(base&&baseNote(r))btn.append(element('small','',baseNote(r)));
+   if(cl&&condition11(r))btn.append(element('small','',condition11(r)));
    if(un||aff)btn.append(element('small','',un?dbLabel(maps.bases.get(r.base)):(p.conditional.has(r.id)?'조건부 · ':'')+(modText(r.id)||'효과 미확인')));
    let touch=false;
    btn.onpointerdown=e=>touch=e.pointerType!=='mouse';
@@ -3520,7 +3590,7 @@ function renderSpecial(i){
   if(caution(u))vals.append(element('small','warn5',caution(u)));
   for(const [k,line,labels] of u.effects){
    const g=element('div','metricGrid');
-   labels.forEach((label,n)=>g.append(measure(label,i.uniqueRolls,k+n,u.id+' '+k+n)));
+   labels.forEach((label,n)=>{const m=measure(label,i.uniqueRolls,k+n,u.name+' · '+line+' · '+label);m.querySelector('input').dataset.roll=k+n;g.append(m)});
    vals.append(element('div','effectLine',line),g);
   }
  }else vals.append(element('small','','이름만으로 효과를 연결하지 않습니다. 옵션을 한 줄씩 추가하세요.'));
@@ -3547,7 +3617,7 @@ function renderValues(row,a,meta,i,val){
  const grid=element('div','metricGrid');
  stats.forEach(([k,min,max],n)=>{
   const label=statName(k,n,stats.length);
-  const field=measure(label,rolls,n,'통계 '+id+' '+n);
+  const field=measure(label,rolls,n,dbLabel(a.mod,'mods')+' · '+label);field.querySelector('input').dataset.stat=id+'@'+n;
   field.querySelector('input').addEventListener('input',()=>{
     for(let j=0;j<stats.length;j++)if(rolls[j]==null)rolls[j]='';
     a.rolls=rolls;
@@ -3557,7 +3627,7 @@ function renderValues(row,a,meta,i,val){
  });
  box.append(grid);
  val.placeholder='기존 실측 / 추가 메모 · 단위 포함';
- const d=element('details');d.append(element('summary','','통계 원문과 자료 범위'),element('small','koRaw',JSON.stringify(extra.meta[id]||'기타')+'\n'+JSON.stringify(stats)));
+ const d=element('details');d.append(element('summary','','통계 자료 범위'),element('small','koRaw',stats.map(([k,l,h],n)=>statName(k,n,stats.length)+' '+l+(h===l?'':' ~ '+h)).join(' · ')));
  box.append(d);
 }
 
@@ -3583,7 +3653,7 @@ function drawAffixes(i){
   q.placeholder='기타 직접 기록 · 연결 미확인';q.value=koDisplay(a.mod,'mods',a.text);
   const rawText=element('small','koRaw'),details=element('details'),summary=element('summary','','원문과 연결 근거'),groupNote=element('small');
   details.append(summary,rawText);
-  q.setAttribute('aria-label','접사 이름 또는 ID '+(n+1));
+  q.setAttribute('aria-label','접사 수동 기록 '+(n+1));
   sel.setAttribute('aria-label','Mods 후보 '+(n+1));
   val.placeholder='실측값 · 단위 포함 (예: +12%, 8~16)';val.value=a.value;
   val.setAttribute('aria-label','실측값 '+(n+1));
@@ -3596,7 +3666,7 @@ function drawAffixes(i){
    const why=meta?relation(a.mod,anchors(i,a)):null;
    groupNote.textContent=why?why.title:'';
    groupNote.hidden=!why;
-   rawText.textContent=a.mod?[rawLabel(a.mod),raw||'설명 미확인',meta?'통계 / 계열 / 태그 / 양수 태그 / 분류\\n'+JSON.stringify(meta):'',why?.key||''].join('\\n'):'';
+   rawText.textContent=a.mod?[dbLabel(a.mod,'mods'),meta&&modText(a.mod.id)||'설명 미확인',why?.title||''].join('\n'):'';
    renderValues(row,a,meta,i,val);
    sel.hidden=!!a.mod;
    sel.hidden=true;q.readOnly=!!a.mod;kind.disabled=!!a.mod;
@@ -3609,43 +3679,30 @@ function drawAffixes(i){
   };
   val.oninput=()=>{a.value=val.value;gearChanged()};
   row.dataset.idx=String(n+1);row.append(bar,q,sel,groupNote,desc,val,details);reflect();
-  if(a.mod){const title=element('strong','',valid(a.mod,'mods')?dbLabel(a.mod,'mods'):'이전 기록 · '+(a.text||a.mod.id));bar.prepend(title);q.hidden=true;
+  if(a.mod){const title=element('strong','',valid(a.mod,'mods')?dbLabel(a.mod,'mods'):'이전 기록 · '+(a.text&&a.text!==a.mod.id?a.text:'한글명 미확인'));bar.prepend(title);q.hidden=true;
    if(extra.stats[a.mod.id]?.length&&valid(a.mod,'mods')&&!a.value)val.hidden=true;
-   if(a.text&&a.text!==a.mod.name)details.append(element('small','','기존 기록 · '+a.text));
+   if(a.text&&a.text!==a.mod.name&&a.text!==a.mod.id)details.append(element('small','','기존 기록 · '+a.text));
   }
   wrap.append(row);
  });
 }
 for(const [id,kind] of [['gP','접두'],['gS','접미'],['gU','미확인']])$(id).onclick=()=>{
  const i=currentItem();i.affixes.push({kind,text:'',mod:null,value:''});drawAffixes(i);gearChanged();
- $('gRows').querySelector('[aria-label="접사 이름 또는 ID '+i.affixes.length+'"]').focus();
+ $('gRows').querySelector('[aria-label="접사 수동 기록 '+i.affixes.length+'"]').focus();
 };
 function showGear(i){
- $('gVer').textContent=originDB.version+' · 후보';
- $('gMeta').textContent=originDB.file+' · '+originDB.version+' (스냅샷 표기)\nSHA-256 '+originDB.sha256+'\n생성 '+originDB.created+'\nItemClasses '+catalog.classes.length+' · BaseItemTypes '+catalog.bases.length+' · 연결 제외 '+originDB.unmatchedBases+' · Mods '+catalog.mods.length+' · crafting_mods UNVERIFIED';
+ $('gVer').textContent='DB 후보';
+ $('gMeta').textContent='종류 '+catalog.classes.length+'개 · 베이스 '+catalog.bases.length+'개 · 속성 '+catalog.mods.length+'개 · 제작 자료 미검증';
  $('koClassQuery').value='';
  $('past').open=false;
  populateClasses(i);
  $('gManual').value=i.manualClass;$('gQuery').value='';populateBases();showRefs(i);showUnique(i);formLayout(i);drawAffixes(i);
 }
 function populateClasses(i){
- const select=$('gClass'),first=shortcuts[selectedSlot]||[];
- const query=$('koClassQuery').value.trim();
- const hits=catalog.classes.filter(c=>koMatch(c,query));
- const saved=valid(i.classRef,'classes')&&catalog.classes.find(c=>c.id===i.classRef.id&&c.row===i.classRef.row);
- const pin=saved&&!hits.includes(saved);
- const note=$('koClassCount');
- note.hidden=!query;
- note.textContent='종류 검색 결과 '+hits.length+'건'+(pin?' · 기존 선택 별도 표시':'');
- select.replaceChildren(new Option('종류 선택 / 직접 입력',''));
- for(const [label,rows] of [['빠른 선택 · 장착 미검증',first.map(id=>catalog.classes.find(c=>c.id===id)).filter(Boolean)],['기타 DB 행',catalog.classes.filter(c=>!first.includes(c.id))]]){
-  const group=element('optgroup');group.label=label;
-  for(const c of rows)if(hits.includes(c))group.append(new Option(dbLabel(c),c.row));
-  if(group.children.length)select.append(group);
- }
- if(pin)select.add(new Option(dbLabel(saved)+' · 현재 선택',saved.row),1);
- select.value=saved?String(saved.row):'';
- if(i.classRef&&!saved){select.add(new Option('이전 기록 · '+dbLabel(i.classRef),'old'));select.value='old';select.lastChild.disabled=true}
+ const select=$('gClass');select.replaceChildren(new Option('종류 선택',''));
+ for(const c of slotClasses())select.add(new Option(dbLabel(c),c.row));
+ select.value=allowedClass(i)?String(i.classRef.row):'';
+ $('koClassCount').hidden=true;
 }
 $('koClassQuery').oninput=()=>populateClasses(state.equipment[equipmentKey()]||createEmptyItem());
 
@@ -3682,6 +3739,7 @@ function renderEquipmentBoard() {
         );
 
         button.type = "button";
+        button.dataset.slot=slot.key;
         const [row,col,h,w=2]=gearLayout[slot.key];
         button.style.gridRow=row+" / span "+h;
         button.style.gridColumn=col+" / span "+w;

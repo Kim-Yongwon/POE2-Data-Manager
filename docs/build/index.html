@@ -1153,7 +1153,7 @@ body:has(#equipmentEditor dialog[open]){overflow:hidden}
             저장소 확인 중
         </span>
         <span id="storageInfo">브라우저 로컬 저장</span>
-        <span>v0.9.4 KO · Equipment Archive</span>
+        <span>v0.9.6 KO · Equipment Archive</span>
     </div>
 </header>
 
@@ -1472,9 +1472,9 @@ body:has(#equipmentEditor dialog[open]){overflow:hidden}
 </section>
 <dialog id="chooser9" aria-labelledby="title9">
 <header class="head9"><strong id="title9"></strong><button id="close9" aria-label="목록 닫기">닫기 ×</button></header>
-<div id="find12"><input type="search" id="q12" placeholder="이름 · 효과 검색" aria-label="이름과 효과 검색" autocomplete="off"><select id="scope12" aria-label="근거별 분류"></select></div><div class="line9" id="nav9"><select id="filter9" aria-label="후보 분류"></select><button id="back9" aria-label="이전 페이지">‹</button><small id="total9" role="status"></small><button id="next9" aria-label="다음 페이지">›</button></div>
+<div id="find12"><input type="search" id="q12" placeholder="이름·효과 검색 ↓" aria-label="이름과 효과 검색" aria-describedby="guide95" autocomplete="off"><select id="scope12" aria-label="근거별 분류"></select></div><div class="line9" id="nav9"><select id="filter9" aria-label="후보 분류"></select><button id="back9" aria-label="이전 페이지">‹</button><small id="total9" role="status"></small><button id="next9" aria-label="다음 페이지">›</button></div>
 <div id="split9"><div id="index9" role="listbox" aria-labelledby="title9"></div><aside id="side9" tabindex="0" aria-label="후보 미리보기"></aside></div>
-<div class="head9"><small>행 클릭·탭 고정 · ↑↓ 이동 · Enter 확정 · Esc 닫기</small><button class="primary" id="take9">선택</button></div></dialog>
+<div class="head9"><small id="guide95" style="min-width:0;line-height:1.45;overflow-wrap:anywhere">검색창 ↓ 목록 진입<br>행 클릭·탭 또는 Space 고정<br>목록 Enter 고정 → 다시 Enter 확정 · Esc 닫기</small><button class="primary" id="take9">선택</button></div></dialog>
 <dialog id="edit9" aria-labelledby="caption9"><div class="head9"><strong id="caption9"></strong><button id="end9" class="primary">완료 ×</button></div><div id="inside9"></div><small>입력 즉시 기록 · 자동 저장 · Esc로 닫기</small></dialog>
 <section class="gearBox">
 <div class="gHead"><strong id="gearMode">장비 선택</strong><small id="gVer"></small></div>
@@ -1746,7 +1746,7 @@ base_items의 properties, requirements, implicits, tags 및 mods의 stats[].id, 
 </main>
 
 <footer>
-    <span>POE2 Data Manager · Build Archive v0.9.4 KO</span>
+    <span>POE2 Data Manager · Build Archive v0.9.6 KO</span>
     <span>비공식 개인 기록 도구 · Grinding Gear Games와 무관</span>
 </footer>
 
@@ -3797,6 +3797,14 @@ function preview(dest,i,b,u){
 }
 const desk=$('equipmentEditor'),index9=$('index9'),picker=$('chooser9'),editor=$('edit9'),panes={};
 function mount9(){
+ desk.addEventListener('keydown',e=>{
+  if((e.key==='Enter'||e.key===' ')&&
+     (e.repeat||e.isComposing||e.keyCode===229)&&
+     e.target.closest?.('#class9,#base9,#unique9,#pre9,#suf9,#take9,#index9 button')){
+   e.preventDefault();
+   e.stopPropagation();
+  }
+ },true);
  const gear=desk.querySelector(':scope > .gearBox'),grid=desk.querySelector(':scope > .form-grid');
  const photos=[];for(let x=grid.nextElementSibling;x;x=x.nextElementSibling)photos.push(x);
  gear.hidden=grid.hidden=true;
@@ -3929,7 +3937,54 @@ function browse9(mode){
  $('title9').textContent=cl?SLOT_DEFINITIONS.find(x=>x.key===selectedSlot).label+' · 종류':base?short9(c)+' · 베이스':un?'고유 후보':mode+' 후보 · '+short9(b);
  function position(){const left=trigger.left+trigger.width/2>innerWidth/2;picker.classList.toggle('flip9',left)}
  position();
- let pin93=null;
+ let pin93=null,rev94=0;
+ const slot94=selectedSlot,rarity94=i.rarity;
+
+ function tap94(el,run,hover){
+  let p=null;
+
+  el.onpointerdown=e=>{
+   p=e.isPrimary&&e.button===0?
+    [e.pointerId,e.clientX,e.clientY,index9.scrollTop,rev94]:null;
+  };
+
+  function check(e){
+   if(p&&(e.pointerId!==p[0]||
+      Math.hypot(e.clientX-p[1],e.clientY-p[2])>9||
+      index9.scrollTop!==p[3]||rev94!==p[4]))p=null;
+  }
+
+  el.onpointermove=e=>{
+   check(e);
+   hover?.(e);
+  };
+
+  el.onpointercancel=()=>{
+   p=null;
+  };
+
+  el.onpointerup=e=>{
+   check(e);
+   if(p)p[5]=true;
+  };
+
+  el.onclick=e=>{
+   const start=p;
+   p=null;
+
+   if(e.detail===0&&!e.pointerType){
+    run();
+    return;
+   }
+
+   if(start?.[5]&&
+      start[4]===rev94&&
+      start[3]===index9.scrollTop&&
+      (!e.pointerType||e.pointerId===start[0])){
+    run();
+   }
+  };
+ }
  const take93=$('take9');
 
  function choose(){
@@ -3947,7 +4002,25 @@ function browse9(mode){
    node.getAttribute('aria-disabled')==='true'
   )return;
   if(aff&&(!poolFor(i)?.[mode]?.includes(r.id)||check12(i,mode,r.id).state==='hold'))return;
-  if(base&&!baseOK(r,c,i.rarity)||un&&i.rarity!=='unique')return;
+  if(selectedSlot!==slot94||
+     i.rarity!==rarity94||
+     currentBase(i)!==b)return;
+
+  if(cl&&!slotClasses().includes(r))return;
+
+  if(!cl&&contextClass(i)?.id!==c?.id)return;
+
+  if(base&&!baseOK(r,c,i.rarity))return;
+
+  if(un&&(
+   i.rarity!=='unique'||
+   !byBase.get(r.base)?.includes(r)||
+   !baseOK(maps.bases.get(r.base),c,i.rarity)
+  ))return;
+
+  rev94++;
+  pin93=null;
+  take93.disabled=true;
   picker.close();
   if(cl&&!slotClasses().includes(r))return;
   if(base||un){
@@ -4030,7 +4103,7 @@ for(const [label,url] of [
   take93.textContent=blocked
    ?'선택 보류'
    :!pin93
-    ?'행 선택 필요'
+    ?'후보 고정 필요'
     :aff
      ?'추가 후 실측'
      :'선택 확정';
@@ -4046,6 +4119,7 @@ for(const [label,url] of [
  }
 
  function pageAt(n,focus=true){
+  rev94++;
   pin93=null;
   page=Math.floor(Math.max(0,n)/size);active=-1;index9.replaceChildren();clearArt9();side.replaceChildren();index9.scrollTop=0;
   const start=page*size;
@@ -4085,20 +4159,19 @@ for(const [label,url] of [
    };
 
    btn.onpointerenter=hover;
-   btn.onpointermove=hover;
-
    btn.onfocus=()=>{
-    if(live())highlight(k);
+    if(live()&&!pin93)highlight(k);
    };
 
    function lock93(){
     if(!live())return;
 
+    rev94++;
     pin93=r;
     highlight(k,true);
    }
 
-   btn.onclick=lock93;
+   tap94(btn,lock93,hover);
 
    btn.onkeydown=e=>{
     if(!live()||e.isComposing)return;
@@ -4108,12 +4181,14 @@ for(const [label,url] of [
 
      if(e.repeat)return;
 
-     const seen=active===k;
-
-     lock93();
-
-     if(e.key==='Enter'&&seen){
+     if(
+      e.key==='Enter'&&
+      pin93===r&&
+      active===k
+     ){
       choose();
+     }else{
+      lock93();
      }
 
      return;
@@ -4140,6 +4215,7 @@ for(const [label,url] of [
     if(Math.floor(next/size)!==page){
      pageAt(next);
     }else{
+     rev94++;
      pin93=rows[next];
      highlight(next,true);
     }
@@ -4228,8 +4304,21 @@ q.oninput=()=>{
 
  loadGroup(false);
 };
- q.onkeydown=e=>{if(e.isComposing)return;if(e.key==='Escape'){e.preventDefault();picker.close();return}if(e.key==='ArrowDown'&&rows.length){e.preventDefault();highlight(page*size,true)}};
- filter.onchange=()=>loadGroup(false);$('back9').onclick=()=>pageAt((page-1)*size);$('next9').onclick=()=>pageAt((page+1)*size);$('take9').onclick=choose;
+ q.onkeydown=e=>{
+  if(e.isComposing||e.keyCode===229)return;
+
+  if(e.key==='Escape'){
+   e.preventDefault();
+   picker.close();
+   return;
+  }
+
+  if(e.key==='ArrowDown'&&rows.length){
+   e.preventDefault();
+   highlight(page*size,true);
+  }
+ };
+ filter.onchange=()=>loadGroup(false);$('back9').onclick=()=>pageAt((page-1)*size);$('next9').onclick=()=>pageAt((page+1)*size);tap94(take93,choose);
  picker.showModal();loadGroup(true);
 }
 mount9();

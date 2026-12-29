@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>POE2 · 독립 구제 25</title>
+<style>
+body{margin:clamp(16px,5vw,64px) auto;padding:0 18px;max-width:790px;background:#111719;color:#e1e7e8;font:16px/1.65 system-ui;word-break:keep-all;overflow-wrap:anywhere}h1{font-size:clamp(22px,5vw,32px);margin:0}small{color:#d7b778;letter-spacing:.12em}section{background:#1b2428;padding:18px;border:1px solid #364548;border-radius:12px;margin:20px 0}button,select{display:block;padding:12px;margin:10px 0;width:100%;font:inherit;background:#25353b;color:inherit;border:1px solid #607573;border-radius:7px}button{background:#ecc68b;color:#172026;font-weight:700;cursor:pointer}button:disabled{opacity:.45;cursor:default}#status{color:#9be0c9}#status.bad{color:#ffaf9e}strong{color:#ffe4b5}label{display:block;margin:10px 0}input{max-width:100%}
+</style>
+<main><small>POE2 BUILD ARCHIVE　 /　 25</small>
+<h1>독립 구제 · 읽기 전용</h1>
+<p>기본 화면이 열리지 않을 때 사용합니다. 기존 저장소를 수정하거나 초기화하지 않습니다. 이 창은 편집 중인 탭의 미저장 내용을 볼 수 없습니다.</p>
+<section><strong id="target"></strong><button id="read">기존 저장소 한 번 읽기</button>
+<button id="partial">제어 저장소 오류 시 · 기록만 읽기</button><button disabled id="dump">구제 자료 받기</button>
+<label>이전에 받은 전체 구제 자료 열기 <input type="file" id="input" accept=".json"></label>
+<p id="status" role="status">같은 브라우저 프로필과 주소인지 먼저 확인하세요.</p></section>
+<section><label for="list">추출할 시점 선택</label><select id="list" disabled></select>
+<p id="details"></p><button disabled id="extract">선택한 원본 구조 사본 받기</button>
+<p><strong>미검증 원문입니다.</strong> 전체 구제 자료는 이 화면에서만 엽니다. 선택한 사본은 새 격리 환경의 후보25에서 검증하세요. 구버전에서 열거나 다시 저장하면 표식이 사라질 수 있습니다. 손상 경고가 뜨면 중단하고 모든 사본을 보관하세요.</p></section></main>
+<script>
+'use strict';
+const rc=true,dbName='POE2_BuildArchive',allowed=location.origin==='https://kim-yongwon.github.io'&&["/POE2-Data-Manager/build/rescue.html"].includes(location.pathname);
+const by=id=>document.getElementById(id),types=['archives','head17','vault17','control21'],tag='POE2-RAW-RESCUE-23';
+let snapshot=null,items=[];
+by('target').textContent='운영 저장소'+' · '+dbName;
+const status=(text,bad=false)=>{by('status').textContent=text;by('status').className=bad?'bad':''};
+function encode(value){
+ return JSON.stringify(value,(k,v)=>{
+  if(Object.is(v,-0)){if(!JSON.rawJSON)throw Error('-0 보존 불가');return JSON.rawJSON('-0')}
+  if(v===undefined||typeof v==='number'&&!Number.isFinite(v))throw Error('JSON 변환 불가');
+  return v
+ });
+}
+async function project(v,paths,path=[],ancestors=new Set()){
+ if(v instanceof Blob){
+  paths.push({path,type:v.type,size:v.size,...(v instanceof File?{name:v.name,lastModified:v.lastModified}:{})});
+  return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no(r.error);r.readAsDataURL(v)})
+ }
+ if(!v||typeof v!=='object')return v;
+ if(ancestors.has(v)||!Array.isArray(v)&&![Object.prototype,null].includes(Object.getPrototypeOf(v)))throw Error('지원하지 않는 구조 · 읽기 중지');
+ if(Array.isArray(v)&&(Object.keys(v).length!==v.length||Object.keys(v).some((k,i)=>String(i)!==k)))throw Error('배열 구조 불일치');
+ ancestors.add(v);const out=Array.isArray(v)?[]:Object.create(null);
+ for(const k of Object.keys(v))out[k]=await project(v[k],paths,path.concat(k),ancestors);
+ ancestors.delete(v);return out
+}
+function get(req){return new Promise((ok,no)=>{req.onsuccess=()=>ok(req.result);req.onerror=()=>no(req.error)})}
+async function readOnly(partial=false){
+ if(!allowed||!indexedDB.databases)throw Error('허용된 환경에서 기존 DB 조회가 필요합니다.');
+ const info=(await indexedDB.databases()).find(x=>x.name===dbName);
+ if(!info||![1,2,3].includes(info.version))throw Error('지원하는 기존 저장소가 없습니다. 새로 만들지 않았습니다.');
+ const db=await new Promise((ok,no)=>{
+  const r=indexedDB.open(dbName);let blocked=false;
+  r.onupgradeneeded=()=>r.transaction.abort();
+  r.onblocked=()=>{blocked=true;no(Error('연결 차단 · 다른 탭 확인'))};
+  r.onerror=()=>no(r.error);r.onsuccess=()=>blocked?r.result.close():ok(r.result);
+ });
+ let raw;
+ try{
+  if(db.version!==info.version)throw Error('읽는 중 버전 변경');
+  const names=Array.from(db.objectStoreNames).filter(n=>!partial||n!=='control21');if(!names.length||names.some(n=>!types.includes(n)))throw Error('예상하지 못한 저장소 구성');
+  const tx=db.transaction(names,'readonly'),done=new Promise((ok,no)=>{tx.oncomplete=ok;tx.onabort=()=>no(tx.error||Error('읽기 취소'))});
+  const tasks=names.map(async name=>{const s=tx.objectStore(name),[keys,rows]=await Promise.all([get(s.getAllKeys()),get(s.getAll())]);if(keys.length!==rows.length)throw Error('행 불일치');return {name,keys,rows}});
+  [raw]=await Promise.all([Promise.all(tasks),done]);
+ }finally{db.close()}
+ const blobs=[],stores=await project(raw,blobs);
+ return {format:tag,partial,dbName,version:info.version,at:new Date().toISOString(),blobs,stores}
+}
+function show(obj){
+ if(obj?.format!==tag||obj.dbName!==dbName||!Array.isArray(obj.stores))throw Error('다른 형식 또는 저장소입니다.');
+ const next=[];
+ for(const s of obj.stores){
+  if(!types.includes(s.name)||!Array.isArray(s.rows)||!Array.isArray(s.keys)||s.keys.length!==s.rows.length)throw Error('구제 자료 구조 오류');
+  s.rows.forEach((row,i)=>{
+   const id=s.name+'/'+String(s.keys[i]);
+   if(s.name==='control21'||!row||typeof row!=='object')return;
+   const add=(data,text,label)=>next.push({id,label:id+' · '+label,data,text});
+   if(s.name==='archives')add(row,null,'이전 원본');
+   else{
+    if(row.data&&typeof row.data==='object')add(row.data,null,s.name==='head17'?'현재 개정 '+row.rev:String(row.kind||'보관 자료'));
+    if(typeof row.text==='string')add(null,row.text,'보관한 텍스트 원문');
+   }
+  })
+ }
+ snapshot=obj;items=next;by('list').replaceChildren(...items.map((x,i)=>new Option(x.label,i)));
+ by('dump').disabled=false;by('list').disabled=by('extract').disabled=!items.length;by('list').onchange();
+ by('dump').textContent=obj.partial?'부분 구제 자료 받기 · 제어 정보 제외':'전체 구제 자료 받기';status((obj.partial?'부분 읽기 · control21 제외 · ':'전체 읽기 · ')+obj.at+' · 추출 가능 '+items.length+'건 · 원문 검증 전')
+}
+function send(text,kind){
+ const url=URL.createObjectURL(new Blob([text],{type:'application/json'})),a=document.createElement('a');
+ a.href=url;a.download='POE2-'+kind+'-'+crypto.randomUUID()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)
+}
+function run(fn){return async()=>{by('read').disabled=by('partial').disabled=by('input').disabled=true;try{await fn()}catch(e){status('중단 · '+e.message,true)}finally{by('read').disabled=by('partial').disabled=!allowed;by('input').disabled=false}}}
+by('list').onchange=()=>{const x=items[by('list').selectedIndex];by('details').textContent=x?.data?String(x.data.character?.name||'이름 미확인')+' · 스키마 '+String(x.data.schemaVersion):x?'텍스트 그대로 추출합니다.':''};
+async function replace(fn){
+ snapshot=null;items=[];by('list').replaceChildren();by('details').textContent='';
+ by('dump').disabled=by('extract').disabled=by('list').disabled=true;
+ status('읽는 중');show(await fn())
+}
+by('read').onclick=run(()=>replace(()=>readOnly()));
+by('partial').onclick=run(()=>replace(()=>readOnly(true)));
+by('input').onchange=run(async()=>{const f=by('input').files[0];by('input').value='';if(f)await replace(async()=>JSON.parse(await f.text()))});
+by('dump').onclick=run(()=>send(encode(snapshot),snapshot.partial?'RESCUE-PARTIAL':'RESCUE-ALL'));
+by('extract').onclick=run(()=>{const x=items[by('list').selectedIndex];send(x.text??encode({format:'POE2-BUILD-ARCHIVE',schemaVersion:x.data.schemaVersion,appVersion:x.data.appVersion??null,exportedAt:snapshot.at,data:x.data}),'SOURCE-UNVERIFIED')});
+if(!allowed){by('read').disabled=by('partial').disabled=true;status('허용 주소 외부 · DB 접근 차단',true)}
+</script></html>
